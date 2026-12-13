@@ -1,0 +1,1227 @@
+/* zenX Admin skin. Fully scoped under body.zenx-admin-skin (added in
+   the head, before first paint, only when the skin is enabled for this
+   admin), so turning the skin off restores the stock admin exactly.
+   Colors come from --zenx-primary / --zenx-accent, set per admin. */
+body.zenx-admin-skin { background:#f4f6f9; font-size:14px; }
+body.zenx-admin-skin .navbar, body.zenx-admin-skin #header { background:var(--zenx-primary,#1b3a5c) !important; border-color:var(--zenx-primary,#1b3a5c) !important; }
+body.zenx-admin-skin .navbar a, body.zenx-admin-skin .navbar .navbar-brand { color:#fff !important; }
+body.zenx-admin-skin a { color:var(--zenx-accent,#2f80ed); }
+body.zenx-admin-skin .btn { border-radius:8px; padding:8px 16px; min-height:40px; }
+body.zenx-admin-skin .btn-primary, body.zenx-admin-skin .btn-success { background:var(--zenx-accent,#2f80ed); border-color:var(--zenx-accent,#2f80ed); color:#fff; }
+body.zenx-admin-skin .btn-default { background:#fff; border:1px solid #cfd8e3; color:#223; }
+body.zenx-admin-skin .table { background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+body.zenx-admin-skin .table > thead > tr > th { background:var(--zenx-primary,#1b3a5c); color:#fff; border:none; padding:12px; }
+body.zenx-admin-skin .table > tbody > tr > td { padding:10px 12px; vertical-align:middle; }
+body.zenx-admin-skin .table-striped > tbody > tr:nth-of-type(odd) { background:#f7fafd; }
+body.zenx-admin-skin .form-control { border-radius:8px; min-height:40px; border:1px solid #cfd8e3; box-shadow:none; }
+body.zenx-admin-skin .form-control:focus { border-color:var(--zenx-accent,#2f80ed); box-shadow:0 0 0 3px rgba(47,128,237,.18); }
+body.zenx-admin-skin .panel, body.zenx-admin-skin .well { border-radius:10px; border:1px solid #e1e8f0; box-shadow:0 1px 4px rgba(0,0,0,.06); background:#fff; }
+body.zenx-admin-skin .alert { border-radius:10px; }
+body.zenx-admin-skin h1, body.zenx-admin-skin .pageHeading { color:var(--zenx-primary,#1b3a5c); font-weight:600; }
+body.zenx-admin-skin .dropdown-menu { background:#fff; color:#223; border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.16); }
+/* Dropdown items sit on a white menu, so they must NOT inherit the white
+   navbar-link color above (white-on-white = blank dropdown). */
+body.zenx-admin-skin .navbar .dropdown-menu > li > a,
+body.zenx-admin-skin .dropdown-menu > li > a { color:#223 !important; background:transparent; padding:10px 16px; }
+body.zenx-admin-skin .navbar .dropdown-menu > li > a:hover,
+body.zenx-admin-skin .navbar .dropdown-menu > li > a:focus,
+body.zenx-admin-skin .dropdown-menu > li > a:hover,
+body.zenx-admin-skin .dropdown-menu > li > a:focus { color:var(--zenx-primary,#1b3a5c) !important; background:#eef3f9; }
+body.zenx-admin-skin .navbar .dropdown-menu .version-dropdown-content,
+body.zenx-admin-skin .navbar .dropdown-menu .version-dropdown-footer { color:#333; }
+/* Open/hovered top-level menu toggle: keep it on the dark navbar instead of
+   Bootstrap's light open background (white text on light gray). */
+body.zenx-admin-skin .navbar-nav > li.open > a,
+body.zenx-admin-skin .navbar-nav > li.open > a:hover,
+body.zenx-admin-skin .navbar-nav > li.open > a:focus,
+body.zenx-admin-skin .navbar-nav > li > a:hover,
+body.zenx-admin-skin .navbar-nav > li > a:focus { background:rgba(255,255,255,.16) !important; color:#fff !important; }
+/* Dashboard cards live in .dashboard-wrapper, below the header navbars.
+   Explicit colors/positioning so they can never inherit navbar styling
+   (white text / primary background) or overlap the header. */
+body.zenx-admin-skin .zenx-dashboard { position:static; clear:both; width:auto; margin:0 0 16px; padding:0; background:transparent; color:#223; box-sizing:border-box; }
+body.zenx-admin-skin .zenx-dashboard.container-fluid { padding-left:15px; padding-right:15px; margin-top:16px; }
+body.zenx-admin-skin .zenx-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin:0 0 14px; }
+body.zenx-admin-skin .zenx-card { background:#fff; color:#223; border-top:4px solid var(--zenx-accent,#2f80ed); border-radius:10px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); box-sizing:border-box; min-width:0; }
+body.zenx-admin-skin .zenx-card-value { font-size:26px; font-weight:700; line-height:1.2; color:var(--zenx-primary,#1b3a5c); overflow-wrap:break-word; }
+body.zenx-admin-skin .zenx-card-label { color:#667; margin-top:4px; }
+body.zenx-admin-skin .zenx-recent { background:#fff; color:#223; border-radius:10px; padding:14px 18px; margin:0; box-shadow:0 1px 4px rgba(0,0,0,.08); box-sizing:border-box; }
+body.zenx-admin-skin .zenx-recent ul { margin:8px 0 0; padding-left:18px; }
+@media (max-width:767px) {
+  body.zenx-admin-skin .zenx-cards { grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+  body.zenx-admin-skin .zenx-card { padding:12px; }
+  body.zenx-admin-skin .zenx-card-value { font-size:22px; }
+}
+/* Dark mode */
+body.zenx-admin-skin.zenx-dark { background:#14181f; color:#dde3ea; }
+body.zenx-admin-skin.zenx-dark .table, body.zenx-admin-skin.zenx-dark .panel, body.zenx-admin-skin.zenx-dark .well,
+body.zenx-admin-skin.zenx-dark .zenx-card, body.zenx-admin-skin.zenx-dark .zenx-recent { background:#1e242e; color:#dde3ea; border-color:#333c48; }
+body.zenx-admin-skin.zenx-dark .table-striped > tbody > tr:nth-of-type(odd) { background:#232b36; }
+body.zenx-admin-skin.zenx-dark .form-control { background:#232b36; color:#dde3ea; border-color:#3a4452; }
+body.zenx-admin-skin.zenx-dark .btn-default { background:#232b36; color:#dde3ea; border-color:#3a4452; }
+body.zenx-admin-skin.zenx-dark .zenx-dashboard { color:#dde3ea; }
+body.zenx-admin-skin.zenx-dark .zenx-card-label { color:#9aa7b5; }
+body.zenx-admin-skin.zenx-dark h1, body.zenx-admin-skin.zenx-dark .pageHeading,
+body.zenx-admin-skin.zenx-dark .zenx-card-value { color:#fff; }
+body.zenx-admin-skin.zenx-dark .dropdown-menu { background:#1e242e; color:#dde3ea; }
+body.zenx-admin-skin.zenx-dark .navbar .dropdown-menu > li > a,
+body.zenx-admin-skin.zenx-dark .dropdown-menu > li > a { color:#dde3ea !important; }
+body.zenx-admin-skin.zenx-dark .navbar .dropdown-menu > li > a:hover,
+body.zenx-admin-skin.zenx-dark .navbar .dropdown-menu > li > a:focus,
+body.zenx-admin-skin.zenx-dark .dropdown-menu > li > a:hover,
+body.zenx-admin-skin.zenx-dark .dropdown-menu > li > a:focus { color:#fff !important; background:#2a333f; }
+body.zenx-admin-skin.zenx-dark .navbar .dropdown-menu .version-dropdown-content,
+body.zenx-admin-skin.zenx-dark .navbar .dropdown-menu .version-dropdown-footer { color:#dde3ea; background:transparent; }
+
+/* ===== zenX Admin layout: left sidebar + modern topbar (v1.1 look) =====
+   JS (observer) adds body.zenx-layout and moves nav.main-tier into
+   #zenx-sidebar. Everything scoped, skin off = stock. */
+body.zenx-admin-skin.zenx-layout { padding-left:248px; }
+body.zenx-admin-skin.zenx-layout.zenx-collapsed { padding-left:64px; }
+#zenx-sidebar { position:fixed; top:0; left:0; bottom:0; width:248px; z-index:1035;
+  background:linear-gradient(180deg,var(--zenx-primary,#1b3a5c),rgba(0,0,0,.35) 140%),var(--zenx-primary,#1b3a5c);
+  color:#fff; overflow-y:auto; overflow-x:hidden; box-shadow:2px 0 18px rgba(0,0,0,.18);
+  transition:width .2s ease; font-size:14px; }
+body.zenx-collapsed #zenx-sidebar { width:64px; }
+#zenx-sidebar .zenx-brand { display:flex; align-items:center; justify-content:space-between;
+  padding:16px 18px; font-size:19px; font-weight:800; letter-spacing:.4px; white-space:nowrap;
+  border-bottom:1px solid rgba(255,255,255,.16); }
+#zenx-sidebar .zenx-brand small { display:block; font-size:10px; font-weight:600; opacity:.75; letter-spacing:2px; }
+#zenx-collapse { background:rgba(255,255,255,.14); color:#fff; border:0; border-radius:8px;
+  width:34px; height:34px; font-size:16px; cursor:pointer; flex:0 0 auto; }
+body.zenx-collapsed #zenx-sidebar .zenx-brand-text { display:none; }
+#zenx-sidebar nav.main-tier { position:static; background:transparent !important; border:0; margin:0; min-height:0; }
+#zenx-sidebar nav.main-tier .container-fluid { padding:8px 10px 24px; }
+#zenx-sidebar .navbar-header { display:none; }
+#zenx-sidebar .navbar-collapse { display:block !important; height:auto !important; padding:0; border:0; box-shadow:none; overflow:visible; }
+#zenx-sidebar .navbar-nav { float:none; margin:0; }
+#zenx-sidebar .navbar-nav > li { float:none; }
+#zenx-sidebar .navbar-nav > li > a { color:#eaf1f8 !important; padding:11px 14px; border-radius:10px;
+  font-weight:650; display:flex; justify-content:space-between; align-items:center; white-space:nowrap; }
+#zenx-sidebar .navbar-nav > li > a:hover,
+#zenx-sidebar .navbar-nav > li.open > a { background:rgba(255,255,255,.14) !important; color:#fff !important; }
+#zenx-sidebar .navbar-nav > li.open > a { box-shadow:inset 3px 0 0 var(--zenx-accent,#2f80ed); }
+/* Submenu base = inline accordion (mobile / off-canvas only).
+   On desktop it becomes a flyout panel - see media query below -
+   so opening a section never pushes the sidebar links down. */
+#zenx-sidebar .dropdown-menu { position:static; float:none; display:none; background:rgba(0,0,0,.22);
+  border:0; border-radius:10px; box-shadow:none; margin:2px 0 8px 10px; padding:6px; min-width:0; }
+#zenx-sidebar li.open > .dropdown-menu { display:block; animation:zenx-menu-in .16s ease-out; }
+@keyframes zenx-menu-in { from { opacity:0; transform:translateY(-4px); }
+  to { opacity:1; transform:none; } }
+#zenx-sidebar .navbar-nav > li > a .caret { transition:transform .16s ease; }
+#zenx-sidebar .navbar-nav > li.open > a .caret { transform:rotate(180deg); }
+#zenx-sidebar .dropdown-menu > li > a { color:#dbe7f3 !important; padding:8px 12px; border-radius:8px;
+  white-space:normal; font-size:13px; }
+#zenx-sidebar .dropdown-menu > li > a:hover { background:var(--zenx-accent,#2f80ed); color:#fff !important; }
+#zenx-sidebar .dropdown-menu > li.zenx-flyout-title { display:none; }
+body.zenx-collapsed #zenx-sidebar .navbar-nav > li > a { font-size:0; padding:13px 0; justify-content:center; }
+body.zenx-collapsed #zenx-sidebar .navbar-nav > li > a .caret { display:none; }
+/* Desktop: mega-menu flyout to the RIGHT of the sidebar. The sidebar
+   list stays fixed - nothing moves, nothing to scroll past. The
+   panel is position:fixed (JS sets top/left from the hovered item,
+   clamped to the viewport) so the sidebar's own overflow cannot
+   clip it, and a long list (Tools) scrolls inside the panel only.
+   Flush against the sidebar edge (6px overlap) so the pointer can
+   cross into it without the menu closing. Works collapsed too. */
+@media (min-width:992px) {
+  #zenx-sidebar .dropdown-menu { position:fixed; left:242px; top:8px; z-index:1036;
+    width:300px; max-width:calc(100vw - 260px); max-height:calc(100vh - 16px);
+    overflow-y:auto; overflow-x:hidden; margin:0; padding:10px;
+    background:#fff; color:#223; border:1px solid #e1e8f0; border-radius:0 16px 16px 0;
+    box-shadow:10px 14px 36px rgba(10,25,45,.28); }
+  body.zenx-collapsed #zenx-sidebar .dropdown-menu { left:58px; max-width:calc(100vw - 76px); }
+  #zenx-sidebar li.open > .dropdown-menu { animation:zenx-flyout-in .16s ease-out; }
+  @keyframes zenx-flyout-in { from { opacity:0; transform:translateX(-8px); }
+    to { opacity:1; transform:none; } }
+  /* Long sections (Tools etc.) go two columns instead of one tall list */
+  #zenx-sidebar .dropdown-menu.zenx-flyout-wide { width:560px; }
+  #zenx-sidebar .dropdown-menu.zenx-flyout-wide > li { float:left; width:50%; }
+  #zenx-sidebar .dropdown-menu.zenx-flyout-wide > li.zenx-flyout-title,
+  #zenx-sidebar .dropdown-menu.zenx-flyout-wide > li.divider { float:none; width:auto; clear:both; }
+  #zenx-sidebar .dropdown-menu > li.zenx-flyout-title { display:block; clear:both;
+    font-size:12px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase;
+    color:var(--zenx-primary,#1b3a5c); padding:4px 12px 9px; margin-bottom:6px;
+    border-bottom:2px solid var(--zenx-accent,#2f80ed); }
+  #zenx-sidebar .dropdown-menu > li > a { color:#223 !important; padding:9px 12px; }
+  #zenx-sidebar .dropdown-menu > li > a:hover,
+  #zenx-sidebar .dropdown-menu > li > a:focus { background:var(--zenx-accent,#2f80ed); color:#fff !important; }
+  #zenx-sidebar .dropdown-menu .divider { background:#e1e8f0; margin:6px 4px; }
+  /* Caret points right, toward the flyout */
+  #zenx-sidebar .navbar-nav > li > a .caret { transform:rotate(-90deg); }
+  #zenx-sidebar .navbar-nav > li.open > a .caret { transform:rotate(-90deg); }
+  body.zenx-admin-skin.zenx-dark #zenx-sidebar .dropdown-menu {
+    background:#1e242e; color:#dde3ea; border-color:#333c48; }
+  body.zenx-admin-skin.zenx-dark #zenx-sidebar .dropdown-menu > li.zenx-flyout-title { color:#fff; }
+  body.zenx-admin-skin.zenx-dark #zenx-sidebar .dropdown-menu > li > a { color:#dde3ea !important; }
+  body.zenx-admin-skin.zenx-dark #zenx-sidebar .dropdown-menu > li > a:hover,
+  body.zenx-admin-skin.zenx-dark #zenx-sidebar .dropdown-menu > li > a:focus {
+    background:var(--zenx-accent,#2f80ed); color:#fff !important; }
+  body.zenx-admin-skin.zenx-dark #zenx-sidebar .dropdown-menu .divider { background:#333c48; }
+}
+/* Topbar: stock top-tier, shifted right of sidebar, glassy modern */
+body.zenx-admin-skin.zenx-layout .navbar-fixed-top.top-tier { left:248px; border:0;
+  background:var(--zenx-primary,#1b3a5c) !important; box-shadow:0 2px 14px rgba(0,0,0,.16); }
+body.zenx-admin-skin.zenx-layout.zenx-collapsed .navbar-fixed-top.top-tier { left:64px; }
+body.zenx-admin-skin.zenx-layout .top-tier .navbar-form .form-control { border-radius:999px; border:0;
+  background:rgba(255,255,255,.16); color:#fff; }
+body.zenx-admin-skin.zenx-layout .top-tier .navbar-form .form-control::placeholder { color:rgba(255,255,255,.75); }
+/* Header/topbar styles (per-admin: Tools -> zenX Admin).
+   Gradient is the default; Solid is the previous look. Applied with
+   or without .zenx-layout so the bar is already styled before the
+   footer moves the menu into the sidebar. */
+body.zenx-admin-skin.zenx-topbar-gradient .navbar-fixed-top.top-tier {
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed)) !important; }
+body.zenx-admin-skin.zenx-topbar-solid .navbar-fixed-top.top-tier {
+  background:var(--zenx-primary,#1b3a5c) !important; }
+body.zenx-admin-skin.zenx-topbar-dark .navbar-fixed-top.top-tier {
+  background:#11161d !important; border-bottom:2px solid var(--zenx-accent,#2f80ed);
+  box-shadow:0 2px 14px rgba(0,0,0,.28); }
+body.zenx-admin-skin.zenx-topbar-glass .navbar-fixed-top.top-tier {
+  background:rgba(255,255,255,.72) !important; border-bottom:1px solid rgba(27,58,92,.14);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5); backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:0 2px 14px rgba(10,25,45,.10); }
+body.zenx-admin-skin.zenx-topbar-minimal .navbar-fixed-top.top-tier {
+  background:#fff !important; border-bottom:1px solid #e1e8f0; box-shadow:none; }
+/* Glass/Minimal in light mode: dark text + light search boxes. */
+body.zenx-admin-skin.zenx-topbar-glass:not(.zenx-dark) .top-tier .navbar-brand,
+body.zenx-admin-skin.zenx-topbar-glass:not(.zenx-dark) .top-tier .navbar-nav > li > a,
+body.zenx-admin-skin.zenx-topbar-glass:not(.zenx-dark) .top-tier .currentTime,
+body.zenx-admin-skin.zenx-topbar-minimal:not(.zenx-dark) .top-tier .navbar-brand,
+body.zenx-admin-skin.zenx-topbar-minimal:not(.zenx-dark) .top-tier .navbar-nav > li > a,
+body.zenx-admin-skin.zenx-topbar-minimal:not(.zenx-dark) .top-tier .currentTime {
+  color:#223 !important; }
+body.zenx-admin-skin.zenx-topbar-glass:not(.zenx-dark) .top-tier .navbar-nav > li > a:hover,
+body.zenx-admin-skin.zenx-topbar-glass:not(.zenx-dark) .top-tier .navbar-nav > li.open > a,
+body.zenx-admin-skin.zenx-topbar-minimal:not(.zenx-dark) .top-tier .navbar-nav > li > a:hover,
+body.zenx-admin-skin.zenx-topbar-minimal:not(.zenx-dark) .top-tier .navbar-nav > li.open > a {
+  background:#eef3f9 !important; color:var(--zenx-primary,#1b3a5c) !important; }
+body.zenx-admin-skin.zenx-topbar-glass:not(.zenx-dark) .top-tier .navbar-form .form-control,
+body.zenx-admin-skin.zenx-topbar-minimal:not(.zenx-dark) .top-tier .navbar-form .form-control {
+  background:#eef2f7; color:#223; border:1px solid #dbe4ef; }
+body.zenx-admin-skin.zenx-topbar-glass:not(.zenx-dark) .top-tier .navbar-form .form-control::placeholder,
+body.zenx-admin-skin.zenx-topbar-minimal:not(.zenx-dark) .top-tier .navbar-form .form-control::placeholder {
+  color:#7a8794; }
+/* Glass/Minimal in dark mode: translucent / panel-dark, light text. */
+body.zenx-admin-skin.zenx-dark.zenx-topbar-glass .navbar-fixed-top.top-tier {
+  background:rgba(20,24,31,.72) !important; border-bottom-color:rgba(255,255,255,.12); }
+body.zenx-admin-skin.zenx-dark.zenx-topbar-minimal .navbar-fixed-top.top-tier {
+  background:#1e242e !important; border-bottom-color:#333c48; }
+/* zenX POS pill in the topbar (local header.php markup, styled here) */
+.zenx-pos-pill { transition:transform .15s ease, box-shadow .15s ease; }
+.zenx-pos-pill:hover, .zenx-pos-pill:focus { transform:translateY(-1px);
+  box-shadow:0 6px 16px rgba(0,0,0,.28) !important; color:#fff !important; }
+.zenx-pos-pill:active { transform:none; }
+/* Topbar responsive: stock breakpoints assume the full viewport width,
+   but the 248px sidebar takes that space away - so at laptop widths
+   the brand + date + Home/Storefront labels squeezed the search
+   boxes until "Search Customers..." clipped under the date/time.
+   Give the searches a usable floor and take the space back from the
+   brand (ellipsis), the labels (icons only), then the date itself. */
+@media (min-width:768px) {
+  body.zenx-admin-skin.zenx-layout .top-tier > .container-fluid {
+    display:flex; align-items:center; gap:8px; min-width:0; padding-left:10px; padding-right:10px; }
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-header {
+    flex:0 1 auto; min-width:0; float:none; }
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand {
+    display:block; float:none; max-width:300px; padding:15px 8px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:0; }
+  body.zenx-admin-skin.zenx-layout .top-tier #top-bar-collapse {
+    flex:1 1 auto; min-width:0; align-items:center; gap:6px; }
+  /* POS login button wrapper (float:right inline in stock header) */
+  body.zenx-admin-skin.zenx-layout .top-tier #top-bar-collapse > div {
+    float:none !important; flex:0 0 auto; }
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-left {
+    flex:1 1 auto; min-width:0; align-items:center; overflow:hidden; }
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-right {
+    flex:0 0 auto; align-items:center; margin-left:auto; }
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-orders,
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-customers {
+    flex:0 1 190px; min-width:142px; }
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-goto-category {
+    flex:0 1 175px; min-width:122px; }
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-form {
+    margin:0; padding:0 4px; border:0; box-shadow:none; }
+  body.zenx-admin-skin.zenx-layout .top-tier .header-search { margin:0; min-width:0; }
+  body.zenx-admin-skin.zenx-layout .top-tier .header-search input {
+    width:100%; min-width:0; height:36px; min-height:36px; margin:0; padding:6px 14px; }
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-right > li > a { padding:15px 9px; }
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-current-time { flex:0 0 auto; }
+  body.zenx-admin-skin.zenx-layout .top-tier .currentTime {
+    white-space:nowrap; font-size:12px; line-height:1.15; padding:7px 8px; text-align:right; }
+  body.zenx-admin-skin.zenx-layout .top-tier .currentTime small { font-size:10px; }
+}
+/* Laptop widths (sidebar present): icons only, shorter brand */
+@media (max-width:1500px) and (min-width:768px) {
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand { max-width:238px; font-size:15px; }
+  body.zenx-admin-skin.zenx-layout .top-tier .nav-item-label { display:none; }
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-right > li > a { padding:15px 8px; }
+  body.zenx-admin-skin.zenx-layout .top-tier .currentTime { font-size:11px; padding:7px 6px; }
+}
+/* Narrower: drop the timezone line, keep the date on one line */
+@media (max-width:1380px) and (min-width:768px) {
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand { max-width:205px; }
+  body.zenx-admin-skin.zenx-layout .top-tier .currentTime br,
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-timezone { display:none; }
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-orders,
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-customers {
+    flex-basis:172px; min-width:136px; }
+}
+/* Narrower still: date goes, searches and brand keep their room */
+@media (max-width:1240px) and (min-width:768px) {
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-current-time { display:none !important; }
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand { max-width:185px; }
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-orders,
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-customers {
+    flex-basis:158px; min-width:130px; }
+}
+@media (max-width:1080px) and (min-width:992px) {
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand { max-width:150px; }
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-orders,
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-customers {
+    flex-basis:140px; min-width:122px; }
+}
+/* Sidebar off-canvas (<=991px): topbar has the full width again, so
+   keep both searches (stock hides Search Customers under 940px) */
+@media (max-width:991px) and (min-width:768px) {
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand { max-width:220px; }
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-customers { display:block !important; }
+}
+/* Phones: brand ellipsizes instead of pushing the toggle off-screen */
+@media (max-width:767px) {
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand {
+    max-width:calc(100vw - 76px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.zenx-admin-skin.zenx-layout .top-tier .currentTime { white-space:nowrap; font-size:11px; }
+}
+/* Content breathing room + cards/panels modern */
+body.zenx-admin-skin.zenx-layout .container-fluid { padding-left:22px; padding-right:22px; }
+body.zenx-admin-skin .zenx-card { border-top:0; border-radius:16px; padding:20px;
+  background:linear-gradient(135deg,#fff,#eef4fb); }
+body.zenx-admin-skin .zenx-card-value { font-size:32px; }
+body.zenx-admin-skin .zenx-recent { border-radius:16px; padding:18px 22px; }
+body.zenx-admin-skin .zenx-recent li { padding:4px 0; }
+/* Dashboard: hide stock KPI clutter, restyle chart/status zones */
+body.zenx-admin-skin .dashboard-wrapper .panel,
+body.zenx-admin-skin .dashboard-wrapper .box { border-radius:16px; overflow:hidden; }
+body.zenx-admin-skin .dashboard-wrapper canvas { max-width:100%; }
+/* Mobile: sidebar off-canvas */
+#zenx-scrim { display:none; }
+@media (max-width:991px) {
+  body.zenx-admin-skin.zenx-layout, body.zenx-admin-skin.zenx-layout.zenx-collapsed { padding-left:0; }
+  body.zenx-admin-skin.zenx-layout .navbar-fixed-top.top-tier,
+  body.zenx-admin-skin.zenx-layout.zenx-collapsed .navbar-fixed-top.top-tier { left:0; }
+  #zenx-sidebar { transform:translateX(-100%); transition:transform .22s ease; width:264px; }
+  body.zenx-sidebar-open #zenx-sidebar { transform:none; }
+  body.zenx-sidebar-open #zenx-scrim { display:block; position:fixed; inset:0; z-index:1034; background:rgba(0,0,0,.45); }
+  body.zenx-collapsed #zenx-sidebar .zenx-brand-text { display:block; }
+  body.zenx-collapsed #zenx-sidebar .navbar-nav > li > a { font-size:14px; padding:11px 14px; justify-content:space-between; }
+}
+
+/* ===== Dashboard widgets: zenX panels, not stock look =====
+   Stock KPI bars duplicate the zenX cards, so they hide while cards
+   are on (body.zenx-hide-kpi). Chart / orders-by-status / recent
+   orders / bottom widgets are KEPT and restyled as zenX panels.
+   body.zenx-hide-stock-widgets (settings toggle off) hides the
+   widget zones for a clean cards-only dashboard. */
+body.zenx-admin-skin.zenx-hide-kpi .dashboard-wrapper .zenx-stock-kpi,
+body.zenx-admin-skin.zenx-hide-kpi .dashboard-wrapper > .row:has(.kpi-card) { display:none !important; }
+body.zenx-admin-skin.zenx-hide-stock-widgets .dashboard-wrapper .sortable-list,
+body.zenx-admin-skin.zenx-hide-stock-widgets .dashboard-wrapper > .row:has(.sortable-list) { display:none !important; }
+body.zenx-admin-skin .dashboard-wrapper .sortable-list { margin:0 -7px; padding-bottom:8px !important; min-height:0 !important; }
+body.zenx-admin-skin .dashboard-wrapper .widget-li { padding:0 7px; margin-bottom:14px; }
+/* Every widget becomes a zenX panel */
+body.zenx-admin-skin .dashboard-wrapper .widget-li > .panel,
+body.zenx-admin-skin .dashboard-wrapper .sales-report-widget {
+  background:#fff; border:1px solid #e1e8f0; border-top:4px solid var(--zenx-accent,#2f80ed);
+  border-radius:16px; box-shadow:0 2px 10px rgba(20,40,70,.08); overflow:hidden; margin:0; }
+body.zenx-admin-skin .dashboard-wrapper .sales-report-widget { padding:6px 18px 18px; }
+body.zenx-admin-skin .zenx-widget-title,
+body.zenx-admin-skin .dashboard-wrapper .panel-heading {
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed)) !important;
+  color:#fff !important; border:0 !important; border-radius:0; font-weight:700;
+  font-size:15px; letter-spacing:.3px; padding:13px 18px; }
+body.zenx-admin-skin .zenx-widget-title { margin:0 -18px 12px; }
+body.zenx-admin-skin .dashboard-wrapper .panel-heading a,
+body.zenx-admin-skin .dashboard-wrapper .panel-heading .fa { color:#fff !important; }
+body.zenx-admin-skin .dashboard-wrapper .panel-footer {
+  background:#f4f7fb; border-top:1px solid #e6edf5; padding:10px 18px; }
+/* Orders by status */
+body.zenx-admin-skin .dashboard-wrapper .list-group { margin:0; }
+body.zenx-admin-skin .dashboard-wrapper .list-group-item {
+  border:0; border-bottom:1px solid #edf1f6; padding:10px 18px; background:transparent; }
+body.zenx-admin-skin .dashboard-wrapper .list-group-item:last-child { border-bottom:0; }
+body.zenx-admin-skin .dashboard-wrapper .list-group-item:hover { background:#f0f5fb; }
+body.zenx-admin-skin .dashboard-wrapper .order-status-label,
+body.zenx-admin-skin .dashboard-wrapper .label {
+  border-radius:999px; padding:4px 10px; font-weight:700; }
+/* Recent orders table */
+body.zenx-admin-skin .dashboard-wrapper .recent-orders .table { box-shadow:none; border-radius:0; margin:0; }
+body.zenx-admin-skin .dashboard-wrapper .recent-orders .table > thead > tr > th {
+  background:var(--zenx-primary,#1b3a5c); color:#fff; border:0; padding:11px 14px;
+  font-size:12px; text-transform:uppercase; letter-spacing:.6px; }
+body.zenx-admin-skin .dashboard-wrapper .recent-orders .table > tbody > tr > td {
+  padding:11px 14px; border-top:1px solid #edf1f6; }
+body.zenx-admin-skin .dashboard-wrapper .recent-orders .table-hover > tbody > tr:hover { background:#f0f5fb; }
+body.zenx-admin-skin .dashboard-wrapper .status-pills .label { margin:0 3px; }
+body.zenx-admin-skin .dashboard-wrapper .btn-xs { border-radius:999px; padding:4px 10px; min-height:0; }
+body.zenx-admin-skin .dashboard-wrapper canvas { max-width:100%; }
+/* Dark mode panels */
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .widget-li > .panel,
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .sales-report-widget {
+  background:#1e242e; border-color:#333c48; color:#dde3ea; }
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .list-group-item { border-bottom-color:#2c3542; color:#dde3ea; }
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .list-group-item:hover,
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .recent-orders .table-hover > tbody > tr:hover { background:#252e3a; }
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .panel-footer { background:#232b36; border-top-color:#2c3542; }
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .recent-orders .table > tbody > tr > td { border-top-color:#2c3542; }
+
+/* Top Sellers (MostPopularProducts): compact rows. Stock renders the
+   product image at natural aspect, so tall plank photos make each row
+   huge. Force a small square-cropped thumbnail. */
+body.zenx-admin-skin .dashboard-wrapper .most-popular-item { padding:8px 14px !important; }
+body.zenx-admin-skin .dashboard-wrapper .most-popular-item .media { display:flex; align-items:center; margin:0; }
+body.zenx-admin-skin .dashboard-wrapper .most-popular-item .media-left { padding-right:12px; flex:0 0 auto; }
+body.zenx-admin-skin .dashboard-wrapper .most-popular-item .media-left a { display:block; width:48px; height:48px; overflow:hidden; border-radius:8px; background:#eef2f7; }
+body.zenx-admin-skin .dashboard-wrapper .most-popular-main-image,
+body.zenx-admin-skin .dashboard-wrapper .most-popular-item img {
+  width:48px !important; height:48px !important; max-width:48px !important; max-height:48px !important;
+  object-fit:cover !important; display:block; border-radius:8px; }
+body.zenx-admin-skin .dashboard-wrapper .most-popular-fallback-image {
+  width:48px; height:48px; display:flex; align-items:center; justify-content:center;
+  background:#eef2f7; color:#8a97a8; border-radius:8px; font-size:18px; }
+body.zenx-admin-skin .dashboard-wrapper .most-popular-item .media-body { flex:1 1 auto; min-width:0; width:auto; }
+body.zenx-admin-skin .dashboard-wrapper .most-popular-item .media-heading { font-size:13px; line-height:1.3; margin:0 0 2px; font-weight:650; }
+body.zenx-admin-skin .dashboard-wrapper .most-popular-item .media-right { padding-left:10px; flex:0 0 auto; width:auto; }
+body.zenx-admin-skin .dashboard-wrapper .most-popular-item .badge { white-space:nowrap; font-size:11px; }
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .most-popular-item .media-left a,
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .most-popular-fallback-image { background:#252e3a; }
+
+/* Dashboard panels filling the blank middle (choosable widgets) */
+body.zenx-admin-skin .zenx-panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin:0 0 14px; }
+body.zenx-admin-skin .zenx-panel { background:#fff; color:#223; border-radius:16px; padding:18px 20px; box-shadow:0 1px 4px rgba(0,0,0,.08); border-top:4px solid var(--zenx-accent,#2f80ed); box-sizing:border-box; min-width:0; }
+body.zenx-admin-skin .zenx-panel h3 { margin:0 0 10px; font-size:16px; font-weight:700; color:var(--zenx-primary,#1b3a5c); }
+body.zenx-admin-skin .zenx-panel-big { font-size:30px; font-weight:700; line-height:1.15; color:var(--zenx-primary,#1b3a5c); margin-bottom:8px; }
+body.zenx-admin-skin .zenx-panel-rows { list-style:none; margin:0; padding:0; }
+body.zenx-admin-skin .zenx-panel-rows li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid #eef2f7; }
+body.zenx-admin-skin .zenx-panel-rows li:last-child { border-bottom:0; }
+body.zenx-admin-skin .zenx-panel-rows small { color:#889; }
+body.zenx-admin-skin .zenx-panel-rows strong { white-space:nowrap; }
+body.zenx-admin-skin .zenx-warn { color:#c0392b; }
+body.zenx-admin-skin .zenx-panel-note { color:#667; margin:0; }
+body.zenx-admin-skin .zenx-panel-link { display:inline-block; margin-top:10px; font-weight:600; }
+body.zenx-admin-skin .zenx-quick-links { display:flex; flex-wrap:wrap; gap:8px; }
+body.zenx-admin-skin .zenx-quick-link { padding:8px 14px; border-radius:999px; background:#eef3f9; color:var(--zenx-primary,#1b3a5c); font-weight:600; text-decoration:none; }
+body.zenx-admin-skin .zenx-quick-link:hover { background:var(--zenx-accent,#2f80ed); color:#fff; text-decoration:none; }
+/* Style: list = one full-width column, flat rows */
+body.zenx-admin-skin .zenx-panels-list { grid-template-columns:1fr; gap:0; background:#fff; border-radius:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); overflow:hidden; }
+body.zenx-admin-skin .zenx-panels-list .zenx-panel { border-radius:0; border-top:0; box-shadow:none; border-bottom:1px solid #e8eef5; padding:14px 20px; }
+body.zenx-admin-skin .zenx-panels-list .zenx-panel:last-child { border-bottom:0; }
+body.zenx-admin-skin .zenx-panels-list .zenx-panel-big { font-size:22px; display:inline-block; margin:0 12px 0 0; }
+/* Style: compact = smaller, denser */
+body.zenx-admin-skin .zenx-panels-compact { grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+body.zenx-admin-skin .zenx-panels-compact .zenx-panel { padding:12px 14px; border-radius:10px; border-top-width:3px; }
+body.zenx-admin-skin .zenx-panels-compact .zenx-panel h3 { font-size:14px; margin-bottom:6px; }
+body.zenx-admin-skin .zenx-panels-compact .zenx-panel-big { font-size:22px; margin-bottom:4px; }
+body.zenx-admin-skin .zenx-panels-compact .zenx-panel-rows li { padding:3px 0; font-size:13px; }
+body.zenx-admin-skin .zenx-panels-compact .zenx-quick-link { padding:5px 10px; font-size:13px; }
+/* Dark */
+body.zenx-admin-skin.zenx-dark .zenx-panel, body.zenx-admin-skin.zenx-dark .zenx-panels-list { background:#1e242e; color:#dde3ea; }
+body.zenx-admin-skin.zenx-dark .zenx-panel h3, body.zenx-admin-skin.zenx-dark .zenx-panel-big { color:#fff; }
+body.zenx-admin-skin.zenx-dark .zenx-panel-rows li { border-bottom-color:#2c3542; }
+body.zenx-admin-skin.zenx-dark .zenx-panels-list .zenx-panel { border-bottom-color:#2c3542; }
+body.zenx-admin-skin.zenx-dark .zenx-quick-link { background:#252e3a; color:#dde3ea; }
+@media (max-width:767px){ body.zenx-admin-skin .zenx-panels { grid-template-columns:1fr; } }
+
+/* ===== Categories / Products listing (body.zenx-catprod) ===== */
+body.zenx-admin-skin.zenx-catprod #categories-products-table { border-radius:16px; overflow:hidden; box-shadow:0 2px 14px rgba(20,40,70,.10); border:1px solid #e1e8f0; }
+body.zenx-admin-skin.zenx-catprod #categories-products-table > thead > tr > th {
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed)); color:#fff; border:0;
+  padding:13px 14px; font-size:12px; text-transform:uppercase; letter-spacing:.6px; white-space:nowrap; }
+body.zenx-admin-skin.zenx-catprod #categories-products-table > tbody > tr { transition:background .12s; }
+body.zenx-admin-skin.zenx-catprod #categories-products-table > tbody > tr > td { padding:10px 14px; border-top:1px solid #edf1f6; vertical-align:middle; }
+body.zenx-admin-skin.zenx-catprod #categories-products-table > tbody > tr:hover { background:#f0f5fb; }
+body.zenx-admin-skin.zenx-catprod tr.category-listing-row { background:#f7fafd; }
+body.zenx-admin-skin.zenx-catprod tr.category-listing-row a.folder { font-size:15px; color:var(--zenx-primary,#1b3a5c); }
+body.zenx-admin-skin.zenx-catprod tr.category-listing-row a.folder .fa-folder { color:var(--zenx-accent,#2f80ed); font-size:20px; }
+/* Square thumbnails, plank-proof */
+body.zenx-admin-skin.zenx-catprod td.imageView img {
+  width:56px !important; height:56px !important; max-width:56px; object-fit:cover;
+  border-radius:10px; border:1px solid #e1e8f0; background:#fff; display:block; }
+body.zenx-admin-skin.zenx-catprod tr.category-listing-row td.imageView img { object-fit:contain; padding:4px; }
+/* Status pills */
+body.zenx-admin-skin.zenx-catprod .txt-status-on, body.zenx-admin-skin.zenx-catprod .txt-status-off {
+  display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:999px; }
+body.zenx-admin-skin.zenx-catprod .txt-status-on { background:#e3f6e8; color:#1e8e3e !important; }
+body.zenx-admin-skin.zenx-catprod .txt-status-off { background:#fde8e8; color:#c0392b !important; }
+body.zenx-admin-skin.zenx-catprod .label { border-radius:999px; padding:4px 10px; font-weight:700; }
+/* Action buttons: pill group */
+body.zenx-admin-skin.zenx-catprod td.actions .btn-group { display:inline-flex; gap:4px; }
+body.zenx-admin-skin.zenx-catprod td.actions .btn {
+  border-radius:999px !important; min-height:0; padding:6px 10px; border:1px solid #d7e1ec; background:#fff; color:var(--zenx-primary,#1b3a5c); }
+body.zenx-admin-skin.zenx-catprod td.actions .btn:hover { background:var(--zenx-accent,#2f80ed); color:#fff; border-color:var(--zenx-accent,#2f80ed); }
+body.zenx-admin-skin.zenx-catprod td.actions .btn-delete:hover { background:#c0392b; border-color:#c0392b; }
+body.zenx-admin-skin.zenx-catprod .btn-metatags-on { background:#e3f6e8 !important; color:#1e8e3e !important; }
+body.zenx-admin-skin.zenx-catprod .btn-metatags-off { background:#f1f4f8 !important; color:#8a97a8 !important; }
+/* Search / filter bar: ONE clean card for the whole row.
+   The Text Editor / Sort Order / Search / Go To forms inside it get
+   NO card of their own — nested rounded borders read as stray
+   brace/parenthesis outlines around each form. */
+body.zenx-admin-skin.zenx-catprod .container-fluid > .row:first-of-type {
+  background:#fff; border:1px solid #e1e8f0; border-radius:14px; padding:14px 16px; margin-bottom:14px;
+  box-shadow:0 1px 6px rgba(20,40,70,.06); }
+body.zenx-admin-skin.zenx-catprod form[name="search"], body.zenx-admin-skin.zenx-catprod form[name="goto"],
+body.zenx-admin-skin.zenx-catprod form[name="set_editor_form"],
+body.zenx-admin-skin.zenx-catprod form[name="set_categories_products_sort_order_form"] {
+  background:transparent; border:0; border-radius:0; box-shadow:none; padding:0; margin:0 0 10px; }
+body.zenx-admin-skin.zenx-catprod fieldset { border:0; margin:0; padding:0; min-width:0; }
+body.zenx-admin-skin.zenx-catprod .container-fluid > .row:first-of-type .form-group {
+  margin-left:0; margin-right:0; margin-bottom:10px; }
+body.zenx-admin-skin.zenx-catprod .container-fluid > .row:first-of-type form:last-of-type,
+body.zenx-admin-skin.zenx-catprod .container-fluid > .row:first-of-type .form-group:last-child { margin-bottom:0; }
+body.zenx-admin-skin.zenx-catprod input[type="search"], body.zenx-admin-skin.zenx-catprod input[name="search"] {
+  border-radius:999px; padding-left:16px; min-height:42px; }
+body.zenx-admin-skin.zenx-catprod select.form-control { border-radius:999px; }
+body.zenx-admin-skin.zenx-catprod .pagination > li > a, body.zenx-admin-skin.zenx-catprod .pagination > li > span {
+  border-radius:999px !important; margin:0 2px; border:1px solid #d7e1ec; color:var(--zenx-primary,#1b3a5c); }
+body.zenx-admin-skin.zenx-catprod .pagination > .active > a { background:var(--zenx-accent,#2f80ed); border-color:var(--zenx-accent,#2f80ed); color:#fff; }
+body.zenx-admin-skin.zenx-catprod input[type="checkbox"] { width:18px; height:18px; accent-color:var(--zenx-accent,#2f80ed); vertical-align:middle; }
+body.zenx-admin-skin.zenx-catprod .configurationColumnRight, body.zenx-admin-skin.zenx-catprod .infoBoxContent {
+  background:#fff; border-radius:16px; border:1px solid #e1e8f0; box-shadow:0 2px 12px rgba(20,40,70,.08); padding:16px; }
+@media (max-width:767px){
+  body.zenx-admin-skin.zenx-catprod td.imageView img { width:42px !important; height:42px !important; }
+  body.zenx-admin-skin.zenx-catprod #categories-products-table > tbody > tr > td { padding:8px; }
+}
+/* Dark */
+body.zenx-admin-skin.zenx-dark.zenx-catprod #categories-products-table { border-color:#333c48; }
+body.zenx-admin-skin.zenx-dark.zenx-catprod #categories-products-table > tbody > tr > td { border-top-color:#2c3542; }
+body.zenx-admin-skin.zenx-dark.zenx-catprod #categories-products-table > tbody > tr:hover,
+body.zenx-admin-skin.zenx-dark.zenx-catprod tr.category-listing-row { background:#232b36; }
+body.zenx-admin-skin.zenx-dark.zenx-catprod tr.category-listing-row a.folder { color:#fff; }
+body.zenx-admin-skin.zenx-dark.zenx-catprod td.actions .btn { background:#232b36; color:#dde3ea; border-color:#3a4452; }
+body.zenx-admin-skin.zenx-dark.zenx-catprod .infoBoxContent { background:#1e242e; border-color:#333c48; }
+
+/* ===== Product edit page (body.zenx-prodedit) =====
+   Observer regroups stock fields into section cards + nav + sticky
+   save bar. Overlay only; skin off = stock form. */
+body.zenx-admin-skin.zenx-prodedit form[name="new_product"] { padding-bottom:84px; }
+/* Header row: observer regroups the floated stock heading/buttons
+   here so nothing floats beside the nav/sections. */
+body.zenx-admin-skin .zenx-prod-head { clear:both; width:100%; display:flex; flex-wrap:wrap;
+  align-items:center; gap:10px 14px; margin:0 0 4px; }
+body.zenx-admin-skin .zenx-prod-head h3 { float:none !important; width:auto !important; flex:1 1 320px;
+  margin:6px 0; padding:0; }
+body.zenx-admin-skin .zenx-prod-head .col-sm-1, body.zenx-admin-skin .zenx-prod-head .floatButton {
+  float:none !important; width:auto !important; padding:0; margin:0; }
+body.zenx-admin-skin .zenx-prod-head img { max-height:44px; width:auto; }
+/* Nav: horizontal sticky bar, full width, never a side column. */
+body.zenx-admin-skin .zenx-prod-nav { clear:both; width:100%; position:sticky; top:64px; z-index:1020;
+  display:flex; flex-direction:row; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:8px;
+  background:rgba(244,246,249,.96); padding:12px 4px; margin:6px 0 14px; border-bottom:1px solid #dde5ee; }
+body.zenx-admin-skin .zenx-prod-nav button { flex:0 0 auto; white-space:nowrap;
+  border:1px solid #cfd8e3; background:#fff; color:var(--zenx-primary,#1b3a5c);
+  border-radius:999px; padding:8px 16px; font-weight:700; cursor:pointer; min-height:40px; }
+body.zenx-admin-skin .zenx-prod-sections { clear:both; width:100%; }
+body.zenx-admin-skin .zenx-prod-nav button:hover { border-color:var(--zenx-accent,#2f80ed); }
+body.zenx-admin-skin .zenx-prod-nav button.active { background:var(--zenx-accent,#2f80ed); border-color:var(--zenx-accent,#2f80ed); color:#fff; }
+body.zenx-admin-skin .zenx-prod-section { background:#fff; border:1px solid #e1e8f0; border-radius:16px;
+  box-shadow:0 2px 12px rgba(20,40,70,.07); padding:20px 22px 8px; margin:0 0 18px; scroll-margin-top:140px; }
+body.zenx-admin-skin .zenx-prod-section-title { margin:0 0 16px; padding-bottom:10px; font-size:19px; font-weight:800;
+  color:var(--zenx-primary,#1b3a5c); border-bottom:3px solid var(--zenx-accent,#2f80ed); }
+body.zenx-admin-skin .zenx-prod-section .well { background:#f7fafd; border:1px solid #e6edf5; box-shadow:none; border-radius:12px; }
+body.zenx-admin-skin .zenx-prod-section .form-group { margin:0 0 16px; }
+body.zenx-admin-skin.zenx-prodedit .control-label { font-weight:700; color:#2b3a4a; padding-top:11px; }
+body.zenx-admin-skin.zenx-prodedit .help-block { color:#5b6b7d; }
+body.zenx-admin-skin .zenx-name-input { font-size:19px !important; font-weight:700; min-height:52px !important; }
+/* Radio choices as pills. Bootstrap 3 positions the radio
+   absolutely with margin-left:-20px (for padding-left:20px labels);
+   inside a pill that clips the label text, so reset it to static. */
+body.zenx-admin-skin.zenx-prodedit label.radio-inline { display:inline-flex; align-items:center; gap:8px;
+  position:relative; white-space:nowrap; line-height:1.3;
+  border:1px solid #cfd8e3; border-radius:999px; padding:9px 18px 9px 14px; margin:0 8px 8px 0; background:#fff; cursor:pointer; font-weight:600; }
+body.zenx-admin-skin.zenx-prodedit label.radio-inline input[type="radio"] { position:static !important;
+  margin:0 !important; flex:0 0 auto; width:17px; height:17px; accent-color:var(--zenx-accent,#2f80ed); }
+body.zenx-admin-skin.zenx-prodedit input[type="checkbox"] { width:18px; height:18px; accent-color:var(--zenx-accent,#2f80ed); vertical-align:middle; }
+body.zenx-admin-skin.zenx-prodedit label.checkbox-inline { display:inline-flex; align-items:center; gap:8px;
+  position:relative; padding-left:0; margin:0 14px 8px 0; font-weight:600; cursor:pointer; }
+body.zenx-admin-skin.zenx-prodedit label.checkbox-inline input[type="checkbox"] { position:static !important; margin:0 !important; flex:0 0 auto; }
+/* Price / cost highlighted */
+body.zenx-admin-skin .zenx-prod-section .form-group.zenx-money { background:#fff8e6; border:1px solid #f0d48a;
+  border-radius:12px; padding:12px 8px 4px; }
+body.zenx-admin-skin .zenx-money-input { font-size:20px !important; font-weight:800; min-height:52px !important;
+  border:2px solid var(--zenx-accent,#2f80ed) !important; color:var(--zenx-primary,#1b3a5c); background:#fff; max-width:280px; }
+/* Image preview: square, plank-proof */
+body.zenx-admin-skin.zenx-prodedit .product-images-area img {
+  width:220px !important; height:220px !important; max-width:100%; object-fit:contain;
+  background:#fff; border:1px solid #e1e8f0; border-radius:14px; padding:8px; }
+body.zenx-admin-skin.zenx-prodedit #additional-images-preview img,
+body.zenx-admin-skin.zenx-prodedit .additional-images img {
+  width:96px !important; height:96px !important; object-fit:cover; border-radius:10px; padding:0; }
+body.zenx-admin-skin.zenx-prodedit textarea.form-control { min-height:180px; line-height:1.55; }
+/* Sticky save bar */
+body.zenx-admin-skin .zenx-save-bar { position:sticky; bottom:0; z-index:1025; display:flex; align-items:center; gap:12px;
+  background:var(--zenx-primary,#1b3a5c); color:#fff; border-radius:16px 16px 0 0; padding:14px 20px;
+  box-shadow:0 -6px 24px rgba(0,0,0,.22); margin:10px -6px 0; }
+body.zenx-admin-skin .zenx-save-label { flex:1 1 auto; min-width:0; font-weight:700; font-size:16px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+body.zenx-admin-skin .zenx-save-bar .btn-default { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.4); }
+/* Stock Preview/Cancel (.floatButton is fixed at bottom:100px in
+   core CSS) hidden only when the sticky save bar replaced them. */
+body.zenx-admin-skin form.zenx-has-save-bar .zenx-stock-actions { display:none !important; }
+body.zenx-admin-skin .zenx-save-btn { font-size:17px; font-weight:800; padding:12px 30px; min-height:52px;
+  background:var(--zenx-accent,#2f80ed); border-color:var(--zenx-accent,#2f80ed); color:#fff; border-radius:12px; }
+@media (max-width:767px){
+  body.zenx-admin-skin .zenx-prod-nav { top:56px; }
+  body.zenx-admin-skin .zenx-prod-section { padding:16px 14px 4px; }
+  body.zenx-admin-skin.zenx-prodedit .product-images-area img { width:160px !important; height:160px !important; }
+  body.zenx-admin-skin .zenx-save-label { display:none; }
+  body.zenx-admin-skin .zenx-save-btn { flex:1; }
+}
+
+/* ===== Dark-mode contrast (everywhere) =====
+   Light text on dark panels; never light text on a white card.
+   Also fixes legend/labels in light mode (washed-out stock gray). */
+body.zenx-admin-skin legend { color:var(--zenx-primary,#1b3a5c); font-weight:800; border-bottom:2px solid var(--zenx-accent,#2f80ed); padding-bottom:6px; }
+body.zenx-admin-skin label, body.zenx-admin-skin .control-label { color:#22303f; }
+body.zenx-admin-skin .help-block, body.zenx-admin-skin .text-muted, body.zenx-admin-skin small { color:#526274; }
+body.zenx-admin-skin.zenx-dark { color:#e8eef5; }
+body.zenx-admin-skin.zenx-dark label, body.zenx-admin-skin.zenx-dark .control-label,
+body.zenx-admin-skin.zenx-dark legend, body.zenx-admin-skin.zenx-dark h1, body.zenx-admin-skin.zenx-dark h2,
+body.zenx-admin-skin.zenx-dark h3, body.zenx-admin-skin.zenx-dark h4 { color:#f2f6fb !important; }
+body.zenx-admin-skin.zenx-dark .help-block, body.zenx-admin-skin.zenx-dark .text-muted,
+body.zenx-admin-skin.zenx-dark small, body.zenx-admin-skin.zenx-dark .zenx-panel-note { color:#b9c6d4 !important; }
+body.zenx-admin-skin.zenx-dark .errorText { color:#ffab9e !important; }
+body.zenx-admin-skin.zenx-dark a { color:#8fc2ff; }
+body.zenx-admin-skin.zenx-dark .btn-primary, body.zenx-admin-skin.zenx-dark .btn-success,
+body.zenx-admin-skin.zenx-dark .zenx-save-btn, body.zenx-admin-skin.zenx-dark .zenx-quick-link:hover { color:#fff; }
+body.zenx-admin-skin.zenx-dark .panel, body.zenx-admin-skin.zenx-dark .well,
+body.zenx-admin-skin.zenx-dark .infoBoxContent, body.zenx-admin-skin.zenx-dark .configurationColumnRight,
+body.zenx-admin-skin.zenx-dark .modal-content, body.zenx-admin-skin.zenx-dark fieldset,
+body.zenx-admin-skin.zenx-dark .zenx-prod-section { background:#1e242e; color:#e8eef5; border-color:#39434f; }
+body.zenx-admin-skin.zenx-dark .panel-body, body.zenx-admin-skin.zenx-dark .panel-footer { color:#e8eef5; }
+body.zenx-admin-skin.zenx-dark .zenx-prod-section .well { background:#232b36; border-color:#39434f; }
+body.zenx-admin-skin.zenx-dark .zenx-prod-section-title { color:#fff; }
+body.zenx-admin-skin.zenx-dark .zenx-prod-nav { background:rgba(20,24,31,.97); border-bottom-color:#39434f; }
+body.zenx-admin-skin.zenx-dark .zenx-prod-nav button { background:#232b36; color:#e8eef5; border-color:#465262; }
+body.zenx-admin-skin.zenx-dark .zenx-prod-nav button.active { background:var(--zenx-accent,#2f80ed); color:#fff; }
+body.zenx-admin-skin.zenx-dark.zenx-prodedit label.radio-inline { background:#232b36; color:#e8eef5; border-color:#465262; }
+body.zenx-admin-skin.zenx-dark .zenx-prod-section .form-group.zenx-money { background:#2e2a1c; border-color:#8a7433; }
+body.zenx-admin-skin.zenx-dark .zenx-money-input { background:#14181f; color:#fff; }
+body.zenx-admin-skin.zenx-dark.zenx-prodedit .product-images-area img { background:#14181f; border-color:#39434f; }
+body.zenx-admin-skin.zenx-dark .form-control { background:#14181f; color:#f2f6fb; border-color:#465262; }
+body.zenx-admin-skin.zenx-dark .form-control::placeholder { color:#93a3b5; }
+body.zenx-admin-skin.zenx-dark select.form-control option { background:#1e242e; color:#f2f6fb; }
+body.zenx-admin-skin.zenx-dark .input-group-addon { background:#2a333f; color:#e8eef5; border-color:#465262; }
+body.zenx-admin-skin.zenx-dark .table { background:#1e242e; color:#e8eef5; }
+body.zenx-admin-skin.zenx-dark .table > tbody > tr > td,
+body.zenx-admin-skin.zenx-dark .table > tbody > tr > th { color:#e8eef5; border-top-color:#333c48; }
+body.zenx-admin-skin.zenx-dark .table-hover > tbody > tr:hover { background:#252e3a; }
+body.zenx-admin-skin.zenx-dark .breadcrumb { background:#1e242e; color:#c7d2df; }
+body.zenx-admin-skin.zenx-dark .breadcrumb > .active { color:#f2f6fb; }
+body.zenx-admin-skin.zenx-dark .pagination > li > a, body.zenx-admin-skin.zenx-dark .pagination > li > span {
+  background:#232b36; color:#e8eef5; border-color:#465262; }
+body.zenx-admin-skin.zenx-dark .pagination > .active > a { background:var(--zenx-accent,#2f80ed); color:#fff; }
+body.zenx-admin-skin.zenx-dark .nav-tabs { border-bottom-color:#39434f; }
+body.zenx-admin-skin.zenx-dark .nav-tabs > li > a { color:#c7d2df; }
+body.zenx-admin-skin.zenx-dark .nav-tabs > li.active > a { background:#1e242e; color:#fff; border-color:#39434f; border-bottom-color:#1e242e; }
+body.zenx-admin-skin.zenx-dark .list-group-item { background:transparent; color:#e8eef5; border-color:#333c48; }
+/* Filter/search bar + legend area on listing pages: one dark card,
+   light text; inner forms stay borderless (see light-mode rule). */
+body.zenx-admin-skin.zenx-dark.zenx-catprod .container-fluid > .row:first-of-type,
+body.zenx-admin-skin.zenx-dark.zenx-catprod .configurationColumnRight {
+  background:#1e242e; color:#e8eef5; border-color:#39434f; }
+body.zenx-admin-skin.zenx-dark.zenx-catprod form[name="search"], body.zenx-admin-skin.zenx-dark.zenx-catprod form[name="goto"],
+body.zenx-admin-skin.zenx-dark.zenx-catprod form[name="set_editor_form"],
+body.zenx-admin-skin.zenx-dark.zenx-catprod form[name="set_categories_products_sort_order_form"],
+body.zenx-admin-skin.zenx-dark.zenx-catprod fieldset {
+  background:transparent; border:0; box-shadow:none; }
+body.zenx-admin-skin.zenx-dark.zenx-catprod td.imageView img { background:#14181f; border-color:#39434f; }
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .most-popular-item .media-heading,
+body.zenx-admin-skin.zenx-dark .dashboard-wrapper .widget-li { color:#e8eef5; }
+body.zenx-admin-skin.zenx-dark .alert-info { background:#17324d; color:#d8ecff; border-color:#2c567e; }
+body.zenx-admin-skin.zenx-dark .alert-success { background:#173d24; color:#d9f5e2; border-color:#2c6e42; }
+body.zenx-admin-skin.zenx-dark .alert-warning { background:#453a14; color:#ffefc2; border-color:#7a6524; }
+body.zenx-admin-skin.zenx-dark .alert-danger { background:#4a1f1f; color:#ffd9d4; border-color:#7e3535; }
+
+/* ===== All remaining admin pages: Orders, Customers, Configuration,
+   Modules, Reports + generic tables/forms (zenX style) ===== */
+body.zenx-admin-skin h1,body.zenx-admin-skin .pageHeading{font-size:28px;letter-spacing:-.02em;margin:18px 0 16px}
+body.zenx-admin-skin h2{color:var(--zenx-primary,#1b3a5c);font-weight:700}
+body.zenx-admin-skin .table,body.zenx-admin-skin table.dataTable{border-radius:16px;box-shadow:0 2px 10px rgba(20,40,70,.07)}
+body.zenx-admin-skin .dataTableHeadingRow,body.zenx-admin-skin .table>thead>tr{background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed))}
+body.zenx-admin-skin .dataTableHeadingContent,body.zenx-admin-skin .table>thead>tr>th{color:#fff!important;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em;padding:13px 12px!important;border:0!important}
+body.zenx-admin-skin .dataTableHeadingContent a,body.zenx-admin-skin .SortOrderHeaderLink{color:#fff!important}
+body.zenx-admin-skin .dataTableContent,body.zenx-admin-skin .table>tbody>tr>td{padding:11px 12px!important;vertical-align:middle;border-top:1px solid #e8eef5}
+body.zenx-admin-skin .dataTableRow:hover,body.zenx-admin-skin .table-hover>tbody>tr:hover{background:#eef5fd!important}
+body.zenx-admin-skin .dataTableRowSelected{background:#dbeafe!important}
+body.zenx-admin-skin .infoBoxHeading,body.zenx-admin-skin .formAreaTitle{background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));color:#fff!important;border-radius:14px 14px 0 0;padding:13px 18px;font-weight:700}
+body.zenx-admin-skin .infoBoxContent,body.zenx-admin-skin .formArea{background:#fff;border:1px solid #e1e8f0;border-radius:0 0 14px 14px;padding:18px;box-shadow:0 2px 10px rgba(20,40,70,.06)}
+body.zenx-admin-skin .configurationColumnRight .infoBoxHeading{border-radius:14px 14px 0 0}
+body.zenx-admin-skin label,body.zenx-admin-skin .control-label{font-weight:650;color:#334155}
+body.zenx-admin-skin input[type=text],body.zenx-admin-skin input[type=number],body.zenx-admin-skin input[type=email],body.zenx-admin-skin input[type=tel],body.zenx-admin-skin input[type=password],body.zenx-admin-skin input[type=date],body.zenx-admin-skin select,body.zenx-admin-skin textarea{border-radius:10px;border:1px solid #cbd5e1;min-height:42px;padding:8px 12px;background:#fff;color:#1e293b}
+body.zenx-admin-skin textarea{min-height:110px}
+body.zenx-admin-skin input:focus,body.zenx-admin-skin select:focus,body.zenx-admin-skin textarea:focus{border-color:var(--zenx-accent,#2f80ed);box-shadow:0 0 0 3px rgba(47,128,237,.18);outline:0}
+body.zenx-admin-skin input[type=checkbox],body.zenx-admin-skin input[type=radio]{width:18px;height:18px;accent-color:var(--zenx-accent,#2f80ed);vertical-align:-3px}
+body.zenx-admin-skin .btn{border-radius:999px;font-weight:650}
+body.zenx-admin-skin .btn-info{background:var(--zenx-accent,#2f80ed);border-color:var(--zenx-accent,#2f80ed);color:#fff}
+body.zenx-admin-skin .btn-warning{background:#f59e0b;border-color:#f59e0b;color:#fff}
+body.zenx-admin-skin .btn-danger{background:#dc2626;border-color:#dc2626;color:#fff}
+body.zenx-admin-skin .btn-xs,body.zenx-admin-skin .btn-sm{border-radius:999px;min-height:0;padding:5px 11px}
+body.zenx-admin-skin .label,body.zenx-admin-skin .badge{border-radius:999px;padding:5px 10px;font-weight:700}
+body.zenx-admin-skin .pagination>li>a,body.zenx-admin-skin .pagination>li>span{border-radius:999px!important;margin:0 2px;border:1px solid #dbe3ee;color:var(--zenx-primary,#1b3a5c)}
+body.zenx-admin-skin .pagination>.active>a{background:var(--zenx-accent,#2f80ed);color:#fff;border-color:var(--zenx-accent,#2f80ed)}
+body.zenx-admin-skin .nav-tabs{border:0;gap:6px;display:flex;flex-wrap:wrap}
+body.zenx-admin-skin .nav-tabs>li>a{border:0!important;border-radius:999px;background:#e8eef5;color:#334155;font-weight:650;padding:9px 16px}
+body.zenx-admin-skin .nav-tabs>li.active>a{background:var(--zenx-accent,#2f80ed)!important;color:#fff!important}
+body.zenx-admin-skin .modal-content{border-radius:18px;border:0;overflow:hidden}
+body.zenx-admin-skin .modal-header{background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));color:#fff}
+body.zenx-admin-skin .modal-header .close{color:#fff;opacity:1}
+body.zenx-admin-skin .alert{border:0;border-radius:14px;padding:15px 18px}
+body.zenx-admin-skin .zenx-table-wrap{overflow-x:auto;border-radius:16px;margin-bottom:18px}
+body.zenx-admin-skin .zenx-table-wrap .table{margin:0}
+/* Orders detail */
+body.zenx-admin-skin.zenx-page-orders .panel,body.zenx-admin-skin.zenx-page-orders .well{border-radius:16px}
+body.zenx-admin-skin.zenx-page-orders .order-status-label{border-radius:999px;padding:6px 12px}
+/* Configuration */
+body.zenx-admin-skin.zenx-page-configuration .row-hover{border-radius:12px}
+body.zenx-admin-skin.zenx-page-configuration .row-hover:hover{background:#eef5fd}
+body.zenx-admin-skin.zenx-page-configuration .bg-primary{background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed))!important;color:#fff;border-radius:14px}
+body.zenx-admin-skin.zenx-page-configuration .bg-info{background:#e0f2fe!important;border-radius:14px}
+/* Modules */
+body.zenx-admin-skin.zenx-page-modules .dataTableContent img{max-height:34px;width:auto}
+/* Reports */
+body.zenx-admin-skin.zenx-page-reports .table>tbody>tr>td:last-child{font-weight:700}
+/* Dark contrast everywhere */
+body.zenx-admin-skin.zenx-dark{color:#e8eef6}
+body.zenx-admin-skin.zenx-dark h2,body.zenx-admin-skin.zenx-dark label,body.zenx-admin-skin.zenx-dark .control-label{color:#f1f5f9}
+body.zenx-admin-skin.zenx-dark .dataTableContent,body.zenx-admin-skin.zenx-dark .table>tbody>tr>td{border-top-color:#2c3542;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark .dataTableRow:hover,body.zenx-admin-skin.zenx-dark .table-hover>tbody>tr:hover{background:#252e3a!important}
+body.zenx-admin-skin.zenx-dark .dataTableRowSelected{background:#1d3a5f!important}
+body.zenx-admin-skin.zenx-dark .infoBoxContent,body.zenx-admin-skin.zenx-dark .formArea,body.zenx-admin-skin.zenx-dark .modal-content{background:#1e242e;color:#e8eef6;border-color:#333c48}
+body.zenx-admin-skin.zenx-dark input[type=text],body.zenx-admin-skin.zenx-dark input[type=number],body.zenx-admin-skin.zenx-dark input[type=email],body.zenx-admin-skin.zenx-dark input[type=tel],body.zenx-admin-skin.zenx-dark input[type=password],body.zenx-admin-skin.zenx-dark input[type=date],body.zenx-admin-skin.zenx-dark select,body.zenx-admin-skin.zenx-dark textarea{background:#232b36;color:#f1f5f9;border-color:#3a4452}
+body.zenx-admin-skin.zenx-dark .nav-tabs>li>a{background:#252e3a;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark .pagination>li>a,body.zenx-admin-skin.zenx-dark .pagination>li>span{background:#232b36;color:#e8eef6;border-color:#3a4452}
+body.zenx-admin-skin.zenx-dark .help-block,body.zenx-admin-skin.zenx-dark small,body.zenx-admin-skin.zenx-dark .text-muted{color:#b6c2d2!important}
+body.zenx-admin-skin.zenx-dark.zenx-page-configuration .row-hover:hover{background:#252e3a}
+body.zenx-admin-skin.zenx-dark.zenx-page-configuration .bg-info{background:#17324a!important;color:#e8eef6}
+@media(max-width:767px){body.zenx-admin-skin h1,body.zenx-admin-skin .pageHeading{font-size:23px}body.zenx-admin-skin .btn{min-height:44px}}
+
+/* Dark tables: stock Zen Cart paints .dataTableRow (and Bootstrap paints
+   striped/contextual cells) near-white. Dark text rules alone left light
+   text on those white rows — customer names invisible on Orders. Force
+   every row/cell dark with light text, all tables, final word. */
+body.zenx-admin-skin.zenx-dark table,
+body.zenx-admin-skin.zenx-dark .table,
+body.zenx-admin-skin.zenx-dark table.dataTable{background:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .table>tbody>tr,
+body.zenx-admin-skin.zenx-dark .table>tfoot>tr,
+body.zenx-admin-skin.zenx-dark tr.dataTableRow,
+body.zenx-admin-skin.zenx-dark tr.dataTableRowOver{background:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .table-striped>tbody>tr:nth-of-type(odd),
+body.zenx-admin-skin.zenx-dark .table-striped>tbody>tr:nth-of-type(even){background:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .table>tbody>tr>td,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr>th,
+body.zenx-admin-skin.zenx-dark .table>tfoot>tr>td,
+body.zenx-admin-skin.zenx-dark .table>tfoot>tr>th,
+body.zenx-admin-skin.zenx-dark td.dataTableContent,
+body.zenx-admin-skin.zenx-dark th.dataTableContent{background:transparent!important;color:#e8eef6!important;border-top-color:#2c3542!important}
+body.zenx-admin-skin.zenx-dark .table>tbody>tr.active>td,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr.success>td,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr.info>td,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr.warning>td,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr.danger>td,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr>td.active,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr>td.success,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr>td.info,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr>td.warning,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr>td.danger{background:#232b36!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .table>tbody>tr:hover,
+body.zenx-admin-skin.zenx-dark tr.dataTableRow:hover,
+body.zenx-admin-skin.zenx-dark tr.dataTableRowOver:hover{background:#252e3a!important;color:#fff!important}
+body.zenx-admin-skin.zenx-dark tr.dataTableRowSelected,
+body.zenx-admin-skin.zenx-dark .table>tbody>tr.dataTableRowSelected{background:#1d3a5f!important;color:#fff!important}
+body.zenx-admin-skin.zenx-dark .table>tbody>tr>td a,
+body.zenx-admin-skin.zenx-dark td.dataTableContent a{color:#9ecbff!important}
+body.zenx-admin-skin.zenx-dark .table>tbody>tr>td a:hover,
+body.zenx-admin-skin.zenx-dark td.dataTableContent a:hover{color:#fff!important}
+
+/* ===== Plugin admin pages: Zen Books, House Credit, Time Clock,
+   Template Settings, Additional Images (zenX style) =====
+   These pages carry their own light-only inline styles (zb-/hc-/jns-
+   classes, plain tables/buttons/inputs, Bootstrap-5 utility classes
+   on Time Clock). The rules below out-specify those inline styles so
+   they match the rest of zenX Admin in light AND dark mode. Skin off
+   = each plugin's own stock look. Print pages (Printable Catalog,
+   Barcode Labels sheet) are deliberately left white for printing. */
+
+/* Plain buttons / untyped inputs (Zen Books et al. use bare
+   <button> and <input name=...> with no Bootstrap classes) */
+body.zenx-admin-skin .container-fluid button[type=submit]:not(.btn),
+body.zenx-admin-skin .container-fluid button:not([type]):not(.btn),
+body.zenx-admin-skin .zb-wrap button:not(.btn),
+body.zenx-admin-skin .hc-wrap button:not(.btn){
+  background:var(--zenx-accent,#2f80ed);border:0;color:#fff;border-radius:999px;
+  padding:9px 18px;min-height:42px;font-weight:650;cursor:pointer;
+  box-shadow:0 2px 8px rgba(20,40,70,.14)}
+body.zenx-admin-skin .container-fluid button[type=submit]:not(.btn):hover,
+body.zenx-admin-skin .container-fluid button:not([type]):not(.btn):hover,
+body.zenx-admin-skin .zb-wrap button:not(.btn):hover,
+body.zenx-admin-skin .hc-wrap button:not(.btn):hover{filter:brightness(1.08)}
+body.zenx-admin-skin .zb-wrap button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+body.zenx-admin-skin input:not([type]),body.zenx-admin-skin input[type=file]{
+  border-radius:10px;border:1px solid #cbd5e1;min-height:42px;padding:8px 12px;
+  background:#fff;color:#1e293b;max-width:100%}
+body.zenx-admin-skin.zenx-dark input:not([type]),
+body.zenx-admin-skin.zenx-dark input[type=file]{
+  background:#232b36;color:#f1f5f9;border-color:#3a4452}
+body.zenx-admin-skin details>summary{cursor:pointer;font-weight:650;color:var(--zenx-primary,#1b3a5c);padding:6px 0}
+body.zenx-admin-skin.zenx-dark details>summary{color:#f1f5f9}
+
+/* ---- Zen Books (cmd=jns_checks, .zb-*) ---- */
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap{max-width:1400px;margin:0 auto;padding:20px 22px 44px;color:#22303f}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap h1{margin:4px 0 16px}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-tabs a{display:inline-block;padding:10px 18px;margin:0;
+  background:#fff;color:var(--zenx-primary,#1b3a5c);border:1px solid #dbe3ee;border-radius:999px;
+  font-weight:650;text-decoration:none;box-shadow:0 1px 4px rgba(20,40,70,.06)}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-tabs a:hover{border-color:var(--zenx-accent,#2f80ed);color:var(--zenx-accent,#2f80ed)}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-tabs a.on{
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
+  color:#fff;border-color:transparent}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-card{background:#fff;color:#22303f;border:1px solid #e1e8f0;
+  border-top:4px solid var(--zenx-accent,#2f80ed);border-radius:16px;padding:20px 22px;margin:0 0 18px;
+  box-shadow:0 2px 12px rgba(20,40,70,.07);overflow-x:auto}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-card h2,
+body.zenx-admin-skin.zenx-page-zenbooks .zb-card h3{margin:0 0 14px;color:var(--zenx-primary,#1b3a5c);
+  font-weight:800;padding-bottom:10px;border-bottom:2px solid #e8eef5}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-big{font-size:30px;font-weight:800;color:var(--zenx-primary,#1b3a5c);letter-spacing:-.01em}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap table{width:100%;border-collapse:collapse;background:transparent}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap th{
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
+  color:#fff;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em;
+  padding:12px;border:0;text-align:left}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap th.r{text-align:right}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap td{padding:11px 12px;border:0;border-top:1px solid #e8eef5;vertical-align:middle}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap tr:hover td{background:#eef5fd}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap .void td{color:#8a97a5;text-decoration:line-through}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap input,
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap select,
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap textarea{max-width:100%;margin:2px 0}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap label{margin:0 12px 8px 0}
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap small{color:#526274}
+/* Preview = secondary action; Record/Finalize stay primary accent */
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap button[value=pay_preview],
+body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap button[value=run_preview]{
+  background:#fff;color:var(--zenx-primary,#1b3a5c);border:1px solid #cbd5e1;box-shadow:none}
+/* Zen Books dark */
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap{color:#e8eef6}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-tabs a{background:#232b36;color:#e8eef6;border-color:#3a4452}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-tabs a:hover{color:#fff;border-color:var(--zenx-accent,#2f80ed)}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-tabs a.on{color:#fff}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-card{background:#1e242e;color:#e8eef6;border-color:#39434f;border-top-color:var(--zenx-accent,#2f80ed)}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-card h2,
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-card h3{color:#fff;border-bottom-color:#2c3542}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-big{color:#fff}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap td{border-top-color:#2c3542;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap tr:hover td{background:#252e3a}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap .void td{color:#93a3b5}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap small{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap button[value=pay_preview],
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap button[value=run_preview]{
+  background:#232b36;color:#e8eef6;border-color:#465262}
+/* Overdue (red) / due-soon (yellow) inline row tints stay readable in dark */
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap tr[style*="ffe9e9"] td{background:#4a1f1f!important;color:#ffd9d4!important}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap tr[style*="fff4d6"] td{background:#453a14!important;color:#ffefc2!important}
+
+/* ---- House Credit (cmd=jns_house_credit, .hc-*) ---- */
+body.zenx-admin-skin.zenx-page-housecredit .hc-wrap{max-width:1400px;margin:0 auto;padding:20px 22px 44px}
+body.zenx-admin-skin.zenx-page-housecredit .hc-wrap h2{margin:22px 0 12px}
+body.zenx-admin-skin.zenx-page-housecredit .hc-wrap table{width:100%}
+body.zenx-admin-skin.zenx-page-housecredit .hc-wrap table tr:first-child th{
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
+  color:#fff;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em;padding:12px;border:0}
+body.zenx-admin-skin.zenx-page-housecredit .hc-cust-results{background:#fff;color:#22303f;border:1px solid #dbe3ee;
+  border-radius:12px;box-shadow:0 10px 28px rgba(20,40,70,.16);overflow:hidden}
+body.zenx-admin-skin.zenx-page-housecredit .hc-cust-results li{padding:10px 14px;color:#22303f;background:#fff}
+body.zenx-admin-skin.zenx-page-housecredit .hc-cust-results li:hover,
+body.zenx-admin-skin.zenx-page-housecredit .hc-cust-results li.hc-active{background:#eef5fd}
+body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results{background:#1e242e;color:#e8eef6;border-color:#3a4452}
+body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results li{background:transparent;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results li:hover,
+body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results li.hc-active{background:#252e3a}
+body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results small{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-selected{color:#7ee2a0}
+
+/* ---- Time Clock (cmd=jns_time_clock; Bootstrap-5 classes on a
+   Bootstrap-3 admin, so card/utilities need defining) ---- */
+body.zenx-admin-skin.zenx-page-timeclock .card{background:#fff;color:#22303f;border:1px solid #e1e8f0;
+  border-top:4px solid var(--zenx-accent,#2f80ed);border-radius:16px;
+  box-shadow:0 2px 12px rgba(20,40,70,.07);margin-bottom:18px}
+body.zenx-admin-skin.zenx-page-timeclock .card-body{padding:20px 22px}
+body.zenx-admin-skin.zenx-page-timeclock .card-title{font-weight:800;color:var(--zenx-primary,#1b3a5c)}
+body.zenx-admin-skin.zenx-page-timeclock .h-100{height:100%}
+body.zenx-admin-skin.zenx-page-timeclock .row{display:flex;flex-wrap:wrap;gap:12px;margin-left:0;margin-right:0}
+body.zenx-admin-skin.zenx-page-timeclock .row.align-items-end{align-items:flex-end}
+body.zenx-admin-skin.zenx-page-timeclock .col-auto{flex:0 0 auto;width:auto;padding:0}
+body.zenx-admin-skin.zenx-page-timeclock .col-md-4{flex:1 1 260px;max-width:100%;padding:0}
+body.zenx-admin-skin.zenx-page-timeclock .mb-0{margin-bottom:0!important}
+body.zenx-admin-skin.zenx-page-timeclock .mb-2{margin-bottom:8px!important}
+body.zenx-admin-skin.zenx-page-timeclock .mb-3{margin-bottom:14px!important}
+body.zenx-admin-skin.zenx-page-timeclock .mb-4{margin-bottom:20px!important}
+body.zenx-admin-skin.zenx-page-timeclock .mt-1{margin-top:6px!important}
+body.zenx-admin-skin.zenx-page-timeclock .mt-2{margin-top:10px!important}
+body.zenx-admin-skin.zenx-page-timeclock .mt-3{margin-top:16px!important}
+body.zenx-admin-skin.zenx-page-timeclock .text-center{text-align:center}
+body.zenx-admin-skin.zenx-page-timeclock .h5{font-size:17px;font-weight:800;color:var(--zenx-primary,#1b3a5c)}
+body.zenx-admin-skin.zenx-page-timeclock .w-100{width:100%}
+body.zenx-admin-skin.zenx-page-timeclock .btn-lg{padding:12px 22px;font-size:16px;min-height:52px}
+body.zenx-admin-skin.zenx-page-timeclock .btn-secondary{background:#64748b;border-color:#64748b;color:#fff}
+body.zenx-admin-skin.zenx-page-timeclock .btn-outline-primary{background:#fff;border:1px solid var(--zenx-accent,#2f80ed);color:var(--zenx-accent,#2f80ed)}
+body.zenx-admin-skin.zenx-page-timeclock .btn-outline-warning{background:#fff;border:1px solid #f59e0b;color:#b45309}
+body.zenx-admin-skin.zenx-page-timeclock .btn-outline-danger{background:#fff;border:1px solid #dc2626;color:#dc2626}
+body.zenx-admin-skin.zenx-page-timeclock .badge{border-radius:999px;padding:5px 11px;font-weight:700;color:#fff}
+body.zenx-admin-skin.zenx-page-timeclock .bg-success{background:#16a34a!important}
+body.zenx-admin-skin.zenx-page-timeclock .bg-secondary{background:#64748b!important}
+body.zenx-admin-skin.zenx-page-timeclock .bg-danger{background:#dc2626!important}
+body.zenx-admin-skin.zenx-page-timeclock .bg-warning{background:#f59e0b!important}
+body.zenx-admin-skin.zenx-page-timeclock .text-dark{color:#1e293b!important}
+body.zenx-admin-skin.zenx-page-timeclock .form-control-lg{min-height:52px;font-size:17px}
+body.zenx-admin-skin.zenx-page-timeclock .form-control-sm{min-height:36px;padding:5px 10px}
+body.zenx-admin-skin.zenx-page-timeclock .table-sm>tbody>tr>td,
+body.zenx-admin-skin.zenx-page-timeclock .table-sm>thead>tr>th{padding:7px 10px!important}
+body.zenx-admin-skin.zenx-dark.zenx-page-timeclock .card{background:#1e242e;color:#e8eef6;border-color:#39434f;border-top-color:var(--zenx-accent,#2f80ed)}
+body.zenx-admin-skin.zenx-dark.zenx-page-timeclock .card-title,
+body.zenx-admin-skin.zenx-dark.zenx-page-timeclock .h5{color:#fff}
+body.zenx-admin-skin.zenx-dark.zenx-page-timeclock .btn-outline-primary,
+body.zenx-admin-skin.zenx-dark.zenx-page-timeclock .btn-outline-warning,
+body.zenx-admin-skin.zenx-dark.zenx-page-timeclock .btn-outline-danger{background:#232b36}
+
+/* ---- Template Settings (cmd=jns_template_settings, .jns-*) ---- */
+body.zenx-admin-skin.zenx-page-templatesettings .jns-set{max-width:1400px}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-intro{color:#526274}
+body.zenx-admin-skin.zenx-page-templatesettings #jnsPreview,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-panel,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-tab-nav{
+  background:#fff;border:1px solid #e1e8f0;border-radius:16px;box-shadow:0 2px 12px rgba(20,40,70,.07)}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-panel{padding:22px}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-tab-nav{overflow:hidden}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-tab-nav [role=tab]{
+  background:#fff;color:var(--zenx-primary,#1b3a5c);border-bottom:1px solid #e8eef5;padding:13px 18px}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-tab-nav [role=tab]:hover{background:#eef5fd}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-tab-nav [role=tab][aria-selected=true]{
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));color:#fff}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-panel-desc,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-note{color:#526274}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-layout-card,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-style-group,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-favicon-card,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-banner-overrides,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-hero-slides{
+  background:#f7fafd;border:1px solid #dbe3ee;border-radius:14px}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-layout-card>summary,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-style-group>summary,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-favicon-card h3,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-banner-overrides h3,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-hero-slides h3{color:var(--zenx-primary,#1b3a5c)}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-layout-option,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-style-option,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-image-style-option,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-hero-slide,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-nav-checklist label{
+  background:#fff;border-color:#dbe3ee;border-radius:14px}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-layout-option:has(input:checked),
+body.zenx-admin-skin.zenx-page-templatesettings .jns-style-option:has(input:checked),
+body.zenx-admin-skin.zenx-page-templatesettings .jns-image-style-option:has(input:checked){
+  border-color:var(--zenx-accent,#2f80ed);background:#eef5fd}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-layout-option strong,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-style-option strong,
+body.zenx-admin-skin.zenx-page-templatesettings .jns-image-style-option strong{color:var(--zenx-primary,#1b3a5c)}
+body.zenx-admin-skin.zenx-page-templatesettings .jns-savebar{background:rgba(244,246,249,.96);border-top:1px solid #dbe3ee;padding:14px 4px}
+/* Template Settings dark (storefront preview thumbnails and logo/
+   favicon previews stay light on purpose - they preview the store) */
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-intro,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-panel-desc,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-note{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings #jnsPreview,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-panel,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-tab-nav{
+  background:#1e242e;color:#e8eef6;border-color:#39434f}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-tab-nav [role=tab]{
+  background:transparent;color:#e8eef6;border-bottom-color:#2c3542}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-tab-nav [role=tab]:hover{background:#252e3a}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-tab-nav [role=tab][aria-selected=true]{color:#fff}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-card,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-style-group,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-favicon-card,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-banner-overrides,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-hero-slides{
+  background:#232b36;border-color:#39434f;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-card>summary,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-style-group>summary,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-favicon-card h3,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-banner-overrides h3,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-hero-slides h3{color:#fff}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-option,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-style-option,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-image-style-option,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-hero-slide,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-nav-checklist label{
+  background:#1e242e;border-color:#39434f;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-option:has(input:checked),
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-style-option:has(input:checked),
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-image-style-option:has(input:checked){
+  border-color:var(--zenx-accent,#2f80ed);background:#1d3a5f}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-option strong,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-style-option strong,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-image-style-option strong,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-current{color:#fff}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-option span{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-savebar{background:rgba(20,24,31,.96);border-top-color:#39434f}
+
+/* ---- Additional Images (cmd=jns_additional_images) ---- */
+body.zenx-admin-skin.zenx-page-additionalimages .jns-ai-drop{
+  border:3px dashed #b9c9da;border-radius:16px;background:#f7fafd;color:#334155}
+body.zenx-admin-skin.zenx-page-additionalimages .jns-ai-drop.dragover{
+  border-color:var(--zenx-accent,#2f80ed);background:#eef5fd}
+body.zenx-admin-skin.zenx-page-additionalimages .jns-ai-card{
+  background:#fff;border:1px solid #e1e8f0;border-radius:14px;padding:12px;
+  box-shadow:0 2px 10px rgba(20,40,70,.06)}
+body.zenx-admin-skin.zenx-page-additionalimages .jns-ai-card .fn{color:#526274}
+body.zenx-admin-skin.zenx-page-additionalimages .jns-ai-handle{color:var(--zenx-accent,#2f80ed)}
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-drop{
+  background:#1e242e;border-color:#465262;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-card{
+  background:#1e242e;border-color:#39434f;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-card .fn{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-card img,
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-preview img{background:#14181f;border-color:#39434f}
+@media(max-width:767px){
+  body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap,
+  body.zenx-admin-skin.zenx-page-housecredit .hc-wrap{padding:14px 12px 32px}
+  body.zenx-admin-skin.zenx-page-zenbooks .zb-card{padding:16px 14px}
+  body.zenx-admin-skin.zenx-page-zenbooks .zb-big{font-size:24px}
+}
+
+/* ===== Menu position (per-admin): left (default) / right / top / bottom ===== */
+@media (min-width:992px) {
+  /* Right sidebar: mirror of left */
+  body.zenx-admin-skin.zenx-layout.zenx-menu-right { padding-left:0; padding-right:248px; }
+  body.zenx-admin-skin.zenx-layout.zenx-menu-right.zenx-collapsed { padding-right:64px; }
+  body.zenx-menu-right #zenx-sidebar { left:auto; right:0; box-shadow:-2px 0 18px rgba(0,0,0,.18); }
+  body.zenx-menu-right #zenx-sidebar .navbar-nav > li.open > a { box-shadow:inset -3px 0 0 var(--zenx-accent,#2f80ed); }
+  body.zenx-menu-right #zenx-sidebar .dropdown-menu { border-radius:16px 0 0 16px;
+    box-shadow:-10px 14px 36px rgba(10,25,45,.28); }
+  body.zenx-menu-right #zenx-sidebar .navbar-nav > li > a .caret,
+  body.zenx-menu-right #zenx-sidebar .navbar-nav > li.open > a .caret { transform:rotate(90deg); }
+  body.zenx-admin-skin.zenx-layout.zenx-menu-right .navbar-fixed-top.top-tier { left:0; right:248px; }
+  body.zenx-admin-skin.zenx-layout.zenx-menu-right.zenx-collapsed .navbar-fixed-top.top-tier { right:64px; }
+
+  /* Top / bottom bars: horizontal menu, full width */
+  body.zenx-admin-skin.zenx-layout.zenx-menu-top,
+  body.zenx-admin-skin.zenx-layout.zenx-menu-bottom,
+  body.zenx-admin-skin.zenx-layout.zenx-menu-top.zenx-collapsed,
+  body.zenx-admin-skin.zenx-layout.zenx-menu-bottom.zenx-collapsed { padding-left:0; }
+  body.zenx-admin-skin.zenx-layout.zenx-menu-top .navbar-fixed-top.top-tier,
+  body.zenx-admin-skin.zenx-layout.zenx-menu-bottom .navbar-fixed-top.top-tier,
+  body.zenx-admin-skin.zenx-layout.zenx-menu-top.zenx-collapsed .navbar-fixed-top.top-tier,
+  body.zenx-admin-skin.zenx-layout.zenx-menu-bottom.zenx-collapsed .navbar-fixed-top.top-tier { left:0; right:0; }
+  body.zenx-menu-top #zenx-sidebar, body.zenx-menu-bottom #zenx-sidebar {
+    left:0; right:0; width:auto; height:54px; bottom:auto;
+    display:flex; align-items:center; overflow:visible;
+    background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),rgba(0,0,0,.35) 140%),var(--zenx-primary,#1b3a5c); }
+  body.zenx-menu-bottom #zenx-sidebar { top:auto; bottom:0; box-shadow:0 -2px 18px rgba(0,0,0,.22); }
+  body.zenx-menu-top #zenx-sidebar { box-shadow:0 2px 18px rgba(0,0,0,.22); }
+  body.zenx-menu-top #zenx-sidebar .zenx-brand,
+  body.zenx-menu-bottom #zenx-sidebar .zenx-brand {
+    flex:0 0 auto; border-bottom:0; border-right:1px solid rgba(255,255,255,.16);
+    padding:8px 16px; font-size:16px; }
+  body.zenx-menu-top #zenx-sidebar .zenx-brand small,
+  body.zenx-menu-bottom #zenx-sidebar .zenx-brand small { display:inline; margin-left:6px; }
+  body.zenx-menu-top #zenx-collapse, body.zenx-menu-bottom #zenx-collapse { display:none; }
+  body.zenx-menu-top #zenx-sidebar nav.main-tier,
+  body.zenx-menu-bottom #zenx-sidebar nav.main-tier { flex:1 1 auto; min-width:0; }
+  body.zenx-menu-top #zenx-sidebar nav.main-tier .container-fluid,
+  body.zenx-menu-bottom #zenx-sidebar nav.main-tier .container-fluid {
+    padding:4px 10px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; }
+  body.zenx-menu-top #zenx-sidebar .navbar-nav,
+  body.zenx-menu-bottom #zenx-sidebar .navbar-nav { display:flex; flex-wrap:nowrap; }
+  body.zenx-menu-top #zenx-sidebar .navbar-nav > li,
+  body.zenx-menu-bottom #zenx-sidebar .navbar-nav > li { flex:0 0 auto; }
+  body.zenx-menu-top #zenx-sidebar .navbar-nav > li > a,
+  body.zenx-menu-bottom #zenx-sidebar .navbar-nav > li > a,
+  body.zenx-collapsed.zenx-menu-top #zenx-sidebar .navbar-nav > li > a,
+  body.zenx-collapsed.zenx-menu-bottom #zenx-sidebar .navbar-nav > li > a {
+    font-size:14px; padding:10px 13px; justify-content:flex-start; gap:6px; }
+  body.zenx-collapsed.zenx-menu-top #zenx-sidebar .zenx-brand-text,
+  body.zenx-collapsed.zenx-menu-bottom #zenx-sidebar .zenx-brand-text { display:block; }
+  body.zenx-menu-top #zenx-sidebar .navbar-nav > li > a .caret,
+  body.zenx-menu-bottom #zenx-sidebar .navbar-nav > li > a .caret { display:inline-block; }
+  body.zenx-menu-top #zenx-sidebar .navbar-nav > li > a .caret { transform:none; }
+  body.zenx-menu-top #zenx-sidebar .navbar-nav > li.open > a .caret { transform:rotate(180deg); }
+  body.zenx-menu-bottom #zenx-sidebar .navbar-nav > li > a .caret { transform:rotate(180deg); }
+  body.zenx-menu-bottom #zenx-sidebar .navbar-nav > li.open > a .caret { transform:none; }
+  body.zenx-menu-top #zenx-sidebar .navbar-nav > li.open > a,
+  body.zenx-menu-bottom #zenx-sidebar .navbar-nav > li.open > a {
+    box-shadow:inset 0 -3px 0 var(--zenx-accent,#2f80ed); }
+  body.zenx-menu-top #zenx-sidebar .dropdown-menu { border-radius:0 0 16px 16px; max-width:calc(100vw - 16px); }
+  body.zenx-menu-bottom #zenx-sidebar .dropdown-menu { border-radius:16px 16px 0 0; max-width:calc(100vw - 16px); }
+}
+/* Phones/tablets: slide-in from the chosen side (top/bottom use left) */
+@media (max-width:991px) {
+  body.zenx-admin-skin.zenx-layout.zenx-menu-right,
+  body.zenx-admin-skin.zenx-layout.zenx-menu-top,
+  body.zenx-admin-skin.zenx-layout.zenx-menu-bottom { padding-left:0; padding-right:0; }
+  body.zenx-menu-right #zenx-sidebar { left:auto; right:0; transform:translateX(100%); }
+  body.zenx-menu-right.zenx-sidebar-open #zenx-sidebar { transform:none; }
+  body.zenx-menu-top #zenx-sidebar, body.zenx-menu-bottom #zenx-sidebar {
+    left:0; right:auto; top:0; bottom:0; width:264px; height:auto; display:block; overflow-y:auto; }
+}
+
+/* ===== Admin login / password-forgotten (zenX style) =====
+   These pages render before any admin is signed in, so the observer
+   never adds body.zenx-admin-skin and no per-admin colors exist yet.
+   The stylesheet itself is still auto-loaded in the head (after the
+   stock login.css), so scope to body#login and use the default
+   navy/accent. Disabling the plugin removes this file = stock login. */
+body#login {
+  background:
+    radial-gradient(720px 460px at 12% -8%, rgba(47,128,237,.45), rgba(47,128,237,0) 62%),
+    radial-gradient(640px 420px at 108% 112%, rgba(47,128,237,.34), rgba(47,128,237,0) 60%),
+    linear-gradient(145deg, #0d2138 0%, var(--zenx-primary,#1b3a5c) 46%, #123a63 78%, var(--zenx-accent,#2f80ed) 135%);
+  background-attachment:fixed;
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  margin:0; padding:24px 16px; font-size:14px;
+}
+body#login .login-card {
+  position:relative; overflow:hidden; width:100%; max-width:430px;
+  background:#fff; color:#223; border-radius:20px; padding:44px 38px 34px;
+  box-shadow:0 28px 70px rgba(3,14,28,.5), 0 4px 18px rgba(3,14,28,.35);
+  animation:zenx-login-in .35s ease-out;
+}
+@keyframes zenx-login-in { from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) {
+  body#login .login-card { animation:none; }
+}
+/* Gradient strip across the top of the card */
+body#login .login-card::before {
+  content:""; position:absolute; top:0; left:0; right:0; height:6px;
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
+}
+/* Small zenX mark under the form */
+body#login .login-card::after {
+  content:"zenX  ADMIN"; display:block; text-align:center; margin-top:26px;
+  font-size:10px; font-weight:800; letter-spacing:3px; color:#9aa7b5;
+}
+/* Logo / store-name area */
+body#login .login-brand {
+  display:block; text-align:center; margin:0 0 8px; text-decoration:none;
+  font-size:25px; font-weight:800; letter-spacing:.2px;
+  color:var(--zenx-primary,#1b3a5c);
+}
+body#login .login-brand:hover { text-decoration:none; color:var(--zenx-primary,#1b3a5c); }
+body#login .login-brand .fa, body#login .login-brand .fa-solid {
+  color:var(--zenx-accent,#2f80ed) !important; margin-right:6px;
+}
+body#login .login-brand img {
+  max-width:100%; max-height:72px; margin:0 auto; object-fit:contain;
+}
+body#login .login-card h2 {
+  font-size:13px; font-weight:800; text-align:center; text-transform:uppercase;
+  letter-spacing:2.4px; color:#667; margin:6px 0 28px;
+}
+body#login .login-card h2::after {
+  content:""; display:block; width:46px; height:3px; border-radius:3px;
+  margin:12px auto 0;
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
+}
+body#login .form-group { margin-bottom:16px; }
+/* Pill inputs with icon addon */
+body#login .input-group { width:100%; }
+body#login .input-group-addon {
+  background:#eef3f9; color:var(--zenx-primary,#1b3a5c);
+  border:1px solid #cfd8e3; border-right:0;
+  border-radius:999px 0 0 999px; padding:0 6px 0 18px; min-width:48px;
+}
+body#login .form-control, body#login .form-control.input-lg {
+  height:52px; font-size:16px; color:#223; background:#fbfcfe;
+  border:1px solid #cfd8e3; border-radius:999px; box-shadow:none;
+  padding:10px 20px;
+}
+body#login .input-group .form-control {
+  border-left:0; border-radius:0 999px 999px 0; padding-left:10px;
+}
+body#login .form-control::placeholder { color:#8a97a5; }
+body#login .form-control:focus {
+  border-color:var(--zenx-accent,#2f80ed); background:#fff; outline:0;
+  box-shadow:0 0 0 4px rgba(47,128,237,.18);
+}
+body#login .input-group:focus-within .input-group-addon {
+  border-color:var(--zenx-accent,#2f80ed); background:#e3edfa;
+  box-shadow:0 0 0 4px rgba(47,128,237,.18);
+}
+/* Gradient submit */
+body#login .btn-primary, body#login .btn.btn-primary.btn-lg.btn-block {
+  width:100%; height:52px; margin-top:8px; border:0; border-radius:999px;
+  font-size:16px; font-weight:700; letter-spacing:.4px; color:#fff;
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
+  box-shadow:0 10px 24px rgba(27,58,92,.35);
+  transition:filter .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+body#login .btn-primary:hover, body#login .btn-primary:focus {
+  color:#fff; filter:brightness(1.12); transform:translateY(-1px);
+  box-shadow:0 14px 30px rgba(27,58,92,.4); outline:0;
+}
+body#login .btn-primary:active { transform:none; filter:brightness(.96); }
+body#login .login-forgot-link {
+  display:inline-block; margin-top:20px; font-size:14px; font-weight:600;
+  color:var(--zenx-accent,#2f80ed); text-decoration:none;
+}
+body#login .login-forgot-link:hover {
+  color:var(--zenx-primary,#1b3a5c); text-decoration:underline;
+}
+body#login .login-alert-warning {
+  border-radius:12px; font-size:14px; padding:12px 16px; margin-bottom:20px;
+  color:#7a5200; background:#fff3cd; border:1px solid #ffe08a;
+}
+body#login #loginExpiryPolicy {
+  font-size:12px; color:#8a97a5; text-align:center; margin-top:18px; line-height:1.5;
+}
+@media (max-width:480px) {
+  body#login { padding:14px 10px; }
+  body#login .login-card { padding:36px 24px 28px; border-radius:16px; }
+  body#login .login-brand { font-size:21px; }
+}
+
+/* ===== zenX splash background (login default) =====
+   Big zenX watermark centered behind the login card + corner mark.
+   Choice in Tools > zenX Admin > Login screen background
+   (Splash / Gradient / Plain light / Dark, global because login
+   is pre-auth); non-splash choices are written to a generated
+   global_stylesheet_zenx_login_<choice>.css that overrides this. */
+body#login { position:relative; overflow:hidden; }
+body#login::before {
+  content:"zenX"; position:fixed; left:50%; top:50%; z-index:0;
+  transform:translate(-50%,-50%); width:100%; text-align:center; white-space:nowrap;
+  font-size:34vw; font-weight:900; line-height:.78; letter-spacing:-.045em;
+  color:rgba(255,255,255,.075); pointer-events:none; user-select:none;
+}
+body#login::after {
+  content:"zenX  ADMIN"; position:fixed; top:26px; left:32px; z-index:0;
+  font-size:13px; font-weight:800; letter-spacing:4px;
+  color:rgba(255,255,255,.55); pointer-events:none; user-select:none;
+}
+body#login .login-card { z-index:1; }
+@media (max-width:640px) {
+  body#login::before { font-size:52vw; }
+  body#login::after { top:16px; left:18px; font-size:11px; }
+}
+
+/* No flash of stock admin: the head injection adds html.zenx-pending
+   before the body is parsed; the body stays hidden (behind the
+   zenX-colored background from the inline head style) until the
+   footer observer finishes the sidebar layout and reveals it.
+   Conditional DOMContentLoaded + 12s fallbacks in the head script
+   guarantee the page can never stay hidden, without revealing a
+   slow streaming page (category_product_listing) mid-load. */
+html.zenx-pending body { visibility:hidden !important; opacity:0 !important; }

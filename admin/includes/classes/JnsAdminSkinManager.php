@@ -26,6 +26,13 @@ class JnsAdminSkinManager
                 'recent_customers' => 1, 'quick_links' => 1];
     }
 
+    /** Header/topbar style choices (per-admin). */
+    public static function topbarStyles(): array
+    {
+        return ['gradient' => 'Gradient', 'solid' => 'Solid', 'glass' => 'Glass',
+                'minimal' => 'Minimal', 'dark' => 'Dark'];
+    }
+
     /** Login-screen background choices (global: login is pre-auth). */
     public static function loginBackgrounds(): array
     {
@@ -38,7 +45,7 @@ class JnsAdminSkinManager
         return ['enabled' => 1, 'preset' => 'navy', 'primary' => '#1b3a5c',
                 'accent' => '#2f80ed', 'mode' => 'light', 'cards' => 1, 'stock_widgets' => 1, 'panels' => 1, 'panel_style' => 'cards',
                 'widgets' => self::widgetDefaults(), 'menu_position' => 'left',
-                'login_background' => 'splash'];
+                'login_background' => 'splash', 'topbar_style' => 'gradient'];
     }
 
     public static function ensureSchema(): void
@@ -58,6 +65,7 @@ class JnsAdminSkinManager
             widgets text,
             menu_position varchar(8) NOT NULL DEFAULT 'left',
             login_background varchar(16) NOT NULL DEFAULT 'splash',
+            topbar_style varchar(16) NOT NULL DEFAULT 'gradient',
             date_modified datetime DEFAULT NULL,
             PRIMARY KEY (admin_id)
         ) ENGINE=MyISAM");
@@ -72,7 +80,8 @@ class JnsAdminSkinManager
         $extra = ['panel_style' => "varchar(16) NOT NULL DEFAULT 'cards' AFTER panels",
                   'widgets' => "text AFTER panel_style",
                   'menu_position' => "varchar(8) NOT NULL DEFAULT 'left' AFTER widgets",
-                  'login_background' => "varchar(16) NOT NULL DEFAULT 'splash' AFTER menu_position"];
+                  'login_background' => "varchar(16) NOT NULL DEFAULT 'splash' AFTER menu_position",
+                  'topbar_style' => "varchar(16) NOT NULL DEFAULT 'gradient' AFTER login_background"];
         foreach ($extra as $col => $def) {
             $cols = $db->Execute("SHOW COLUMNS FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " LIKE '" . $col . "'");
             if ($cols->EOF) {
@@ -102,7 +111,8 @@ class JnsAdminSkinManager
                 'panel_style' => in_array($r['panel_style'] ?? '', ['cards','list','compact'], true) ? $r['panel_style'] : 'cards',
                 'widgets' => self::cleanWidgets(isset($r['widgets']) ? json_decode((string)$r['widgets'], true) : null),
                 'menu_position' => in_array($r['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $r['menu_position'] : 'left',
-                'login_background' => isset(self::loginBackgrounds()[$r['login_background'] ?? '']) ? $r['login_background'] : 'splash'];
+                'login_background' => isset(self::loginBackgrounds()[$r['login_background'] ?? '']) ? $r['login_background'] : 'splash',
+                'topbar_style' => isset(self::topbarStyles()[$r['topbar_style'] ?? '']) ? $r['topbar_style'] : 'gradient'];
     }
 
     /** Per-admin prefs, falling back to the global row (admin_id 0), then defaults. */
@@ -135,7 +145,7 @@ class JnsAdminSkinManager
             $accent = self::cleanColor($p['accent'] ?? '', '#2f80ed');
         }
         $db->Execute("REPLACE INTO " . TABLE_JNS_ADMIN_SKIN_PREFS .
-            " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, login_background, date_modified) VALUES (" .
+            " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, login_background, topbar_style, date_modified) VALUES (" .
             (int)$adminId . ", " . (!empty($p['enabled']) ? 1 : 0) . ", '" . zen_db_input($preset) . "', '" .
             $primary . "', '" . $accent . "', '" . (($p['mode'] ?? '') === 'dark' ? 'dark' : 'light') . "', " .
             (!empty($p['cards']) ? 1 : 0) . ", " . (!isset($p['stock_widgets']) || !empty($p['stock_widgets']) ? 1 : 0) . ", " .
@@ -143,7 +153,8 @@ class JnsAdminSkinManager
             (in_array($p['panel_style'] ?? '', ['cards','list','compact'], true) ? $p['panel_style'] : 'cards') . "', '" .
             zen_db_input(json_encode(self::cleanWidgets($p['widgets'] ?? null))) . "', '" .
             (in_array($p['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $p['menu_position'] : 'left') . "', '" .
-            (isset(self::loginBackgrounds()[$p['login_background'] ?? '']) ? $p['login_background'] : 'splash') . "', NOW())");
+            (isset(self::loginBackgrounds()[$p['login_background'] ?? '']) ? $p['login_background'] : 'splash') . "', '" .
+            (isset(self::topbarStyles()[$p['topbar_style'] ?? '']) ? $p['topbar_style'] : 'gradient') . "', NOW())");
         self::saveLoginBackground($p['login_background'] ?? 'splash');
     }
 
@@ -224,7 +235,9 @@ class JnsAdminSkinManager
     {
         $menuPos = in_array($prefs['menu_position'] ?? '', ['left','right','top','bottom'], true)
             ? $prefs['menu_position'] : 'left';
-        $classes = ['zenx-admin-skin', 'zenx-menu-' . $menuPos];
+        $topbar = isset(self::topbarStyles()[$prefs['topbar_style'] ?? ''])
+            ? $prefs['topbar_style'] : 'gradient';
+        $classes = ['zenx-admin-skin', 'zenx-menu-' . $menuPos, 'zenx-topbar-' . $topbar];
         if (($prefs['mode'] ?? '') === 'dark') {
             $classes[] = 'zenx-dark';
         }

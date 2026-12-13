@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
         'widgets' => is_array($_POST['widgets'] ?? null) ? $_POST['widgets'] : [],
         'menu_position' => $_POST['menu_position'] ?? 'left',
         'login_background' => $_POST['login_background'] ?? 'splash',
+        'topbar_style' => $_POST['topbar_style'] ?? 'gradient',
     ]);
     $messageStack->add_session('zenX Admin settings saved for your login.', 'success');
     zen_redirect(zen_href_link(FILENAME_JNS_ADMIN_SKIN));
@@ -71,6 +72,25 @@ $presets = JnsAdminSkinManager::presets();
       <label style="margin-right:16px;"><input type="radio" name="menu_position" value="<?php echo $key; ?>" <?php echo ($prefs['menu_position'] ?? 'left') === $key ? 'checked' : ''; ?>> <?php echo $label; ?></label>
     <?php endforeach; ?>
     <p class="help-block">Where the main menu sits, for your login only. On phones/tablets it becomes a slide-in menu from the side.</p>
+  </div>
+  <div class="form-group">
+    <label>Header / topbar style</label><br>
+    <?php
+      $topbarStyles = [
+        'gradient' => 'background:linear-gradient(90deg,#1b3a5c,#2f80ed);color:#fff;',
+        'solid' => 'background:#1b3a5c;color:#fff;',
+        'glass' => 'background:rgba(255,255,255,.72);color:#223;box-shadow:inset 0 0 0 1px #dbe4ef;',
+        'minimal' => 'background:#fff;color:#223;box-shadow:inset 0 -2px 0 #e1e8f0;',
+        'dark' => 'background:#11161d;color:#fff;box-shadow:inset 0 -2px 0 #2f80ed;',
+      ];
+      foreach (JnsAdminSkinManager::topbarStyles() as $key => $label): ?>
+      <label style="display:inline-block;margin:0 14px 10px 0;text-align:center;cursor:pointer;">
+        <span style="display:flex;align-items:center;padding:0 10px;width:110px;height:34px;border-radius:8px;overflow:hidden;border:2px solid <?php echo ($prefs['topbar_style'] ?? 'gradient') === $key ? '#000' : '#ccc'; ?>;font-size:12px;font-weight:700;<?php echo $topbarStyles[$key]; ?>">Store name</span>
+        <input type="radio" name="topbar_style" value="<?php echo $key; ?>" <?php echo ($prefs['topbar_style'] ?? 'gradient') === $key ? 'checked' : ''; ?>>
+        <?php echo $label; ?>
+      </label>
+    <?php endforeach; ?>
+    <p class="help-block">The header bar across the top, in your theme colors, for your login only. Glass and Minimal use dark text in light mode; Dark stays dark even in light mode.</p>
   </div>
   <div class="form-group">
     <label>Login screen background</label><br>

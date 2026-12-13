@@ -18,8 +18,12 @@
  *     layout, then reveals the finished page in one go.
  *
  * Reveal can never get stuck: the footer observer removes
- * zenx-pending when it is done, and this script also removes it on
- * DOMContentLoaded and after a hard 2s timeout, whichever comes first.
+ * zenx-pending when it is done. DOMContentLoaded only reveals if
+ * the layout is already finished (or the page has no menu to move,
+ * e.g. popups/print sheets); a slow page that is still streaming
+ * (category_product_listing) stays covered - the old unconditional
+ * DOMContentLoaded + 2s reveals fired mid-load and showed the
+ * stock top menu. Hard fallback is 12s.
  * Skin off / not signed in: outputs nothing, stock admin untouched.
  *
  * @license GNU General Public License v2.0
@@ -46,13 +50,17 @@ $zenxClasses = JnsAdminSkinManager::bodyClasses($zenxPrefs, (string)($_GET['cmd'
 ?>
 <style id="zenx-early-style">:root{--zenx-primary:<?php echo $zenxPrimary; ?>;--zenx-accent:<?php echo $zenxAccent; ?>;}
 html.zenx-pending{background:<?php echo $zenxBg; ?>;}
-html.zenx-pending body{visibility:hidden !important;}
+html.zenx-pending body{visibility:hidden !important;opacity:0 !important;}
+html.zenx-pending::after{content:"zenX";position:fixed;inset:0;z-index:2147483647;
+display:flex;align-items:center;justify-content:center;pointer-events:none;
+background:<?php echo $zenxBg; ?>;color:<?php echo $zenxPrimary; ?>;
+font:800 18vw/1 system-ui,sans-serif;letter-spacing:-.04em;opacity:.14;}
 <?php if ($zenxMenuPos === 'left' || $zenxMenuPos === 'right') { ?>
 @media (min-width:992px){
-html.zenx-pending{background:linear-gradient(90deg,<?php echo $zenxMenuPos === 'left'
+html.zenx-pending,html.zenx-pending::after{background:linear-gradient(90deg,<?php echo $zenxMenuPos === 'left'
     ? $zenxPrimary . ' 0 248px,' . $zenxBg . ' 248px'
     : $zenxBg . ' 0 calc(100% - 248px),' . $zenxPrimary . ' calc(100% - 248px)'; ?>);}
-html.zenx-pending.zenx-collapsed{background:linear-gradient(90deg,<?php echo $zenxMenuPos === 'left'
+html.zenx-pending.zenx-collapsed,html.zenx-pending.zenx-collapsed::after{background:linear-gradient(90deg,<?php echo $zenxMenuPos === 'left'
     ? $zenxPrimary . ' 0 64px,' . $zenxBg . ' 64px'
     : $zenxBg . ' 0 calc(100% - 64px),' . $zenxPrimary . ' calc(100% - 64px)'; ?>);}
 }
@@ -85,11 +93,27 @@ html.zenx-pending.zenx-collapsed{background:linear-gradient(90deg,<?php echo $ze
     document.addEventListener('DOMContentLoaded',function(){mo.disconnect();applyBody();});
   }
   // Reveal fallbacks: the footer observer reveals as soon as the
-  // layout is finished; these guarantee the page can never stay
-  // hidden if a page has no footer or a script fails.
+  // layout is finished. DOMContentLoaded must NOT reveal blindly:
+  // on a slow streaming page it (and the old 2s timer) fired before
+  // the footer layout ran, flashing the stock top menu. Reveal at
+  // DOMContentLoaded only if the sidebar exists or there is no menu
+  // to move; otherwise poll briefly for the footer to finish.
+  // Hard 12s fallback guarantees the page can never stay hidden.
   function reveal(){root.classList.remove('zenx-pending');}
-  document.addEventListener('DOMContentLoaded',reveal);
-  setTimeout(reveal,2000);
+  function layoutReady(){
+    return !!document.getElementById('zenx-sidebar')||
+      !document.querySelector('nav.main-tier');
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    applyBody();
+    if(layoutReady()){reveal();return;}
+    var waited=0;
+    var poll=setInterval(function(){
+      waited+=50;
+      if(layoutReady()||waited>=1500){clearInterval(poll);reveal();}
+    },50);
+  });
+  setTimeout(reveal,12000);
 })();</script>
 <?php
 unset($zenxManager, $zenxPrefs, $zenxPrimary, $zenxAccent, $zenxDark, $zenxBg, $zenxMenuPos, $zenxClasses);

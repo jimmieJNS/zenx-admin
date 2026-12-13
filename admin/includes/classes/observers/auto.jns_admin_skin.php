@@ -7,7 +7,7 @@
  * Zen Cart loads in <head>), so there is no flash of stock admin; the
  * class/variable output below is the fallback for pages that never
  * load the head file. The stylesheet is auto-loaded in the head by
- * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261212d.css)
+ * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261212f.css)
  * and is fully scoped under body.zenx-admin-skin, so disabling the
  * skin (or the plugin) restores the stock admin exactly.
  * @license GNU General Public License v2.0
@@ -377,6 +377,15 @@ JS;
 })();</script>
 JS;
         echo "\n";
+
+        // Reveal now on non-dashboard pages: layout + page polish are
+        // done, and the dashboard block below is skipped for them, so
+        // there is nothing left to wait for. (Dashboard keeps the
+        // final reveal, after its cards/panels are inserted.)
+        if (!in_array($cmdEarly, ['', 'index', 'home'], true)) {
+            echo '<script>requestAnimationFrame(function(){'
+                . 'document.documentElement.classList.remove("zenx-pending");});</script>' . "\n";
+        }
 
         // Dashboard cards: admin home only (no cmd, or cmd=index/home).
         $cmd = $_GET['cmd'] ?? '';
