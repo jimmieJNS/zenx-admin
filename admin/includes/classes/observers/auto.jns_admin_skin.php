@@ -7,7 +7,7 @@
  * Zen Cart loads in <head>), so there is no flash of stock admin; the
  * class/variable output below is the fallback for pages that never
  * load the head file. The stylesheet is auto-loaded in the head by
- * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261212f.css)
+ * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261212g.css)
  * and is fully scoped under body.zenx-admin-skin, so disabling the
  * skin (or the plugin) restores the stock admin exactly.
  * @license GNU General Public License v2.0
