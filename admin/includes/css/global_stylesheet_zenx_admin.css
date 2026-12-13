@@ -1030,3 +1030,119 @@ body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-preview img{ba
   body.zenx-menu-top #zenx-sidebar, body.zenx-menu-bottom #zenx-sidebar {
     left:0; right:auto; top:0; bottom:0; width:264px; height:auto; display:block; overflow-y:auto; }
 }
+
+/* ===== Admin login / password-forgotten (zenX style) =====
+   These pages render before any admin is signed in, so the observer
+   never adds body.zenx-admin-skin and no per-admin colors exist yet.
+   The stylesheet itself is still auto-loaded in the head (after the
+   stock login.css), so scope to body#login and use the default
+   navy/accent. Disabling the plugin removes this file = stock login. */
+body#login {
+  background:
+    radial-gradient(720px 460px at 12% -8%, rgba(47,128,237,.45), rgba(47,128,237,0) 62%),
+    radial-gradient(640px 420px at 108% 112%, rgba(47,128,237,.34), rgba(47,128,237,0) 60%),
+    linear-gradient(145deg, #0d2138 0%, var(--zenx-primary,#1b3a5c) 46%, #123a63 78%, var(--zenx-accent,#2f80ed) 135%);
+  background-attachment:fixed;
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  margin:0; padding:24px 16px; font-size:14px;
+}
+body#login .login-card {
+  position:relative; overflow:hidden; width:100%; max-width:430px;
+  background:#fff; color:#223; border-radius:20px; padding:44px 38px 34px;
+  box-shadow:0 28px 70px rgba(3,14,28,.5), 0 4px 18px rgba(3,14,28,.35);
+  animation:zenx-login-in .35s ease-out;
+}
+@keyframes zenx-login-in { from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) {
+  body#login .login-card { animation:none; }
+}
+/* Gradient strip across the top of the card */
+body#login .login-card::before {
+  content:""; position:absolute; top:0; left:0; right:0; height:6px;
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
+}
+/* Small zenX mark under the form */
+body#login .login-card::after {
+  content:"zenX  ADMIN"; display:block; text-align:center; margin-top:26px;
+  font-size:10px; font-weight:800; letter-spacing:3px; color:#9aa7b5;
+}
+/* Logo / store-name area */
+body#login .login-brand {
+  display:block; text-align:center; margin:0 0 8px; text-decoration:none;
+  font-size:25px; font-weight:800; letter-spacing:.2px;
+  color:var(--zenx-primary,#1b3a5c);
+}
+body#login .login-brand:hover { text-decoration:none; color:var(--zenx-primary,#1b3a5c); }
+body#login .login-brand .fa, body#login .login-brand .fa-solid {
+  color:var(--zenx-accent,#2f80ed) !important; margin-right:6px;
+}
+body#login .login-brand img {
+  max-width:100%; max-height:72px; margin:0 auto; object-fit:contain;
+}
+body#login .login-card h2 {
+  font-size:13px; font-weight:800; text-align:center; text-transform:uppercase;
+  letter-spacing:2.4px; color:#667; margin:6px 0 28px;
+}
+body#login .login-card h2::after {
+  content:""; display:block; width:46px; height:3px; border-radius:3px;
+  margin:12px auto 0;
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
+}
+body#login .form-group { margin-bottom:16px; }
+/* Pill inputs with icon addon */
+body#login .input-group { width:100%; }
+body#login .input-group-addon {
+  background:#eef3f9; color:var(--zenx-primary,#1b3a5c);
+  border:1px solid #cfd8e3; border-right:0;
+  border-radius:999px 0 0 999px; padding:0 6px 0 18px; min-width:48px;
+}
+body#login .form-control, body#login .form-control.input-lg {
+  height:52px; font-size:16px; color:#223; background:#fbfcfe;
+  border:1px solid #cfd8e3; border-radius:999px; box-shadow:none;
+  padding:10px 20px;
+}
+body#login .input-group .form-control {
+  border-left:0; border-radius:0 999px 999px 0; padding-left:10px;
+}
+body#login .form-control::placeholder { color:#8a97a5; }
+body#login .form-control:focus {
+  border-color:var(--zenx-accent,#2f80ed); background:#fff; outline:0;
+  box-shadow:0 0 0 4px rgba(47,128,237,.18);
+}
+body#login .input-group:focus-within .input-group-addon {
+  border-color:var(--zenx-accent,#2f80ed); background:#e3edfa;
+  box-shadow:0 0 0 4px rgba(47,128,237,.18);
+}
+/* Gradient submit */
+body#login .btn-primary, body#login .btn.btn-primary.btn-lg.btn-block {
+  width:100%; height:52px; margin-top:8px; border:0; border-radius:999px;
+  font-size:16px; font-weight:700; letter-spacing:.4px; color:#fff;
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
+  box-shadow:0 10px 24px rgba(27,58,92,.35);
+  transition:filter .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+body#login .btn-primary:hover, body#login .btn-primary:focus {
+  color:#fff; filter:brightness(1.12); transform:translateY(-1px);
+  box-shadow:0 14px 30px rgba(27,58,92,.4); outline:0;
+}
+body#login .btn-primary:active { transform:none; filter:brightness(.96); }
+body#login .login-forgot-link {
+  display:inline-block; margin-top:20px; font-size:14px; font-weight:600;
+  color:var(--zenx-accent,#2f80ed); text-decoration:none;
+}
+body#login .login-forgot-link:hover {
+  color:var(--zenx-primary,#1b3a5c); text-decoration:underline;
+}
+body#login .login-alert-warning {
+  border-radius:12px; font-size:14px; padding:12px 16px; margin-bottom:20px;
+  color:#7a5200; background:#fff3cd; border:1px solid #ffe08a;
+}
+body#login #loginExpiryPolicy {
+  font-size:12px; color:#8a97a5; text-align:center; margin-top:18px; line-height:1.5;
+}
+@media (max-width:480px) {
+  body#login { padding:14px 10px; }
+  body#login .login-card { padding:36px 24px 28px; border-radius:16px; }
+  body#login .login-brand { font-size:21px; }
+}
