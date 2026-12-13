@@ -3,7 +3,7 @@
  * zenX Admin observer: applies the skin (CSS variables + body class),
  * light/dark mode, and dashboard cards at NOTIFY_ADMIN_FOOTER_END.
  * The stylesheet itself is auto-loaded in the head by Zen Cart
- * (admin/includes/css/global_stylesheet_zenx_admin.css) and is fully
+ * (admin/includes/css/global_stylesheet_zenx_admin_20261212.css) and is fully
  * scoped under body.zenx-admin-skin, so disabling the skin (or the
  * plugin) restores the stock admin exactly.
  * @license GNU General Public License v2.0
