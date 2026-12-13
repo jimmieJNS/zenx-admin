@@ -214,6 +214,55 @@ class JnsAdminSkinManager
         return preg_match('/^#[0-9a-fA-F]{6}$/', trim($c)) ? strtolower(trim($c)) : $fallback;
     }
 
+    /**
+     * Body classes for the current admin page. Shared by the head
+     * injection (global_jscript_zenx_admin_head.php, applies the skin
+     * before first paint) and the footer observer (fallback + layout),
+     * so the two can never drift apart.
+     */
+    public static function bodyClasses(array $prefs, string $cmd): array
+    {
+        $menuPos = in_array($prefs['menu_position'] ?? '', ['left','right','top','bottom'], true)
+            ? $prefs['menu_position'] : 'left';
+        $classes = ['zenx-admin-skin', 'zenx-menu-' . $menuPos];
+        if (($prefs['mode'] ?? '') === 'dark') {
+            $classes[] = 'zenx-dark';
+        }
+        // KPI bars duplicate the zenX cards; widgets are kept (restyled)
+        // unless the admin turned them off for a clean dashboard.
+        if (!empty($prefs['cards'])) {
+            $classes[] = 'zenx-hide-kpi';
+        }
+        if (empty($prefs['stock_widgets'])) {
+            $classes[] = 'zenx-hide-stock-widgets';
+        }
+        if (in_array($cmd, ['category_product_listing','categories','product','products_price_manager'], true)) {
+            $classes[] = 'zenx-catprod';
+        }
+        if ($cmd === 'product') {
+            $classes[] = 'zenx-prodedit';
+        }
+        // Page family classes for the all-pages redesign.
+        $pageMap = [
+            'orders' => 'orders', 'invoice' => 'orders', 'packingslip' => 'orders',
+            'customers' => 'customers', 'customer_groups' => 'customers',
+            'configuration' => 'configuration',
+            'modules' => 'modules', 'plugin_manager' => 'modules',
+            'jns_checks' => 'zenbooks', 'jns_house_credit' => 'housecredit',
+            'jns_time_clock' => 'timeclock',
+            'jns_template_settings' => 'templatesettings',
+            'jns_additional_images' => 'additionalimages',
+        ];
+        if (isset($pageMap[$cmd])) {
+            $classes[] = 'zenx-page-' . $pageMap[$cmd];
+        } elseif (strpos($cmd, 'stats_') === 0 || strpos($cmd, 'report') !== false) {
+            $classes[] = 'zenx-page-reports';
+        } elseif ($cmd !== '') {
+            $classes[] = 'zenx-page-generic';
+        }
+        return $classes;
+    }
+
     /** Dashboard card data from existing store tables only. */
     public static function dashboardData(): array
     {

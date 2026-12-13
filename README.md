@@ -51,3 +51,5 @@ labels, legends, panels, and filter bars.
 Admin login: the sign-in and password-forgotten screens get the zenX look too - gradient background, rounded card with gradient strip, pill inputs, gradient button (default navy/accent, since nobody is signed in yet to load per-admin colors). Disabling the plugin restores the stock login.
 
 Login screen background: Tools > zenX Admin - zenX Splash (big zenX watermark, default), Gradient, Plain light, or Dark. This one setting is global (nobody is signed in yet when the login screen shows); all other settings are per admin login.
+
+No flash of stock admin: the skin (colors, light/dark, menu position) is applied in the page head before first paint, and the page is revealed only once the sidebar layout is finished - page-to-page navigation goes straight to the zenX look.

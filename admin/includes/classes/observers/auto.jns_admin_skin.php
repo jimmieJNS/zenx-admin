@@ -1,11 +1,15 @@
 <?php
 /**
- * zenX Admin observer: applies the skin (CSS variables + body class),
- * light/dark mode, and dashboard cards at NOTIFY_ADMIN_FOOTER_END.
- * The stylesheet itself is auto-loaded in the head by Zen Cart
- * (admin/includes/css/global_stylesheet_zenx_admin_20261212c.css) and is fully
- * scoped under body.zenx-admin-skin, so disabling the skin (or the
- * plugin) restores the stock admin exactly.
+ * zenX Admin observer: layout (sidebar move), dashboard cards/panels
+ * and page polish at NOTIFY_ADMIN_FOOTER_END, then reveals the page.
+ * The skin itself is applied before first paint by the head injection
+ * (admin/includes/javascript/global_jscript_zenx_admin_head.php, which
+ * Zen Cart loads in <head>), so there is no flash of stock admin; the
+ * class/variable output below is the fallback for pages that never
+ * load the head file. The stylesheet is auto-loaded in the head by
+ * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261212d.css)
+ * and is fully scoped under body.zenx-admin-skin, so disabling the
+ * skin (or the plugin) restores the stock admin exactly.
  * @license GNU General Public License v2.0
  */
 class zcObserverJnsAdminSkin extends base
@@ -31,43 +35,11 @@ class zcObserverJnsAdminSkin extends base
         }
         $primary = JnsAdminSkinManager::cleanColor($prefs['primary'], '#1b3a5c');
         $accent = JnsAdminSkinManager::cleanColor($prefs['accent'], '#2f80ed');
-        $dark = $prefs['mode'] === 'dark';
+        // Normally already set in the head (no flash); repeated here as
+        // the fallback for pages that never load the head injection.
         echo '<style>:root{--zenx-primary:' . $primary . ';--zenx-accent:' . $accent . ';}</style>' . "\n";
-        $menuPos = in_array($prefs['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $prefs['menu_position'] : 'left';
-        $bodyClasses = '"zenx-admin-skin","zenx-menu-' . $menuPos . '"' . ($dark ? ',"zenx-dark"' : '');
-        // KPI bars duplicate the zenX cards; widgets are kept (restyled)
-        // unless the admin turned them off for a clean dashboard.
-        if (!empty($prefs['cards'])) {
-            $bodyClasses .= ',"zenx-hide-kpi"';
-        }
-        if (empty($prefs['stock_widgets'])) {
-            $bodyClasses .= ',"zenx-hide-stock-widgets"';
-        }
         $cmdEarly = $_GET['cmd'] ?? '';
-        if (in_array($cmdEarly, ['category_product_listing','categories','product','products_price_manager'], true)) {
-            $bodyClasses .= ',"zenx-catprod"';
-        }
-        if ($cmdEarly === 'product') {
-            $bodyClasses .= ',"zenx-prodedit"';
-        }
-        // Page family classes for the all-pages redesign.
-        $pageMap = [
-            'orders' => 'orders', 'invoice' => 'orders', 'packingslip' => 'orders',
-            'customers' => 'customers', 'customer_groups' => 'customers',
-            'configuration' => 'configuration',
-            'modules' => 'modules', 'plugin_manager' => 'modules',
-            'jns_checks' => 'zenbooks', 'jns_house_credit' => 'housecredit',
-            'jns_time_clock' => 'timeclock',
-            'jns_template_settings' => 'templatesettings',
-            'jns_additional_images' => 'additionalimages',
-        ];
-        if (isset($pageMap[$cmdEarly])) {
-            $bodyClasses .= ',"zenx-page-' . $pageMap[$cmdEarly] . '"';
-        } elseif (strpos($cmdEarly, 'stats_') === 0 || strpos($cmdEarly, 'report') !== false) {
-            $bodyClasses .= ',"zenx-page-reports"';
-        } elseif ($cmdEarly !== '') {
-            $bodyClasses .= ',"zenx-page-generic"';
-        }
+        $bodyClasses = '"' . implode('","', JnsAdminSkinManager::bodyClasses($prefs, (string)$cmdEarly)) . '"';
         echo '<script>document.body.classList.add(' . $bodyClasses . ');</script>' . "\n";
         // Layout: move the stock main-tier menu into a left sidebar.
         // Pure DOM move - every link/permission is the stock menu's own.
@@ -600,5 +572,10 @@ JS;
             }
         }
         }
+        // Layout finished: reveal the page (the head injection hid the
+        // stock-layout body behind html.zenx-pending to kill the flash).
+        echo '<script>requestAnimationFrame(function(){'
+            . 'document.documentElement.classList.remove("zenx-pending");});</script>' . "\n";
+
     }
 }
