@@ -9,6 +9,7 @@ light/dark mode, and dashboard cards - without touching core files.
   plus a **Custom** theme with primary + accent color pickers.
 - **Per admin:** every admin login saves its own theme, colors, and mode.
 - **Light / dark mode**, remembered per admin.
+- **Menu position**: left sidebar, right sidebar, top bar, or bottom bar, per admin.
 - **Dashboard cards** on the admin home: orders/sales (7 days),
   low-stock count, recent orders. (The stock dashboard already shows
   orders/sales/new customers today, so those are not repeated.)
@@ -27,7 +28,7 @@ light/dark mode, and dashboard cards - without touching core files.
 Licensed under the **GNU General Public License v2.0** - see [LICENSE](LICENSE).
 
 ## Layout
-Completely different from stock: left sidebar navigation (the stock menu, moved - same links and permissions, sections that fly out to the right on hover like a mega menu - the sidebar list never moves, long sections go two columns and scroll inside the panel (click still works on touch, inline accordion on mobile), collapse button, off-canvas on mobile), modern topbar with pill search boxes (responsive: brand ellipsizes, Home/Storefront go icons-only, then timezone/date drop at narrow widths so the searches never clip under the date), new dashboard (today + 7-day cards, low stock, recent orders; stock KPI bars hidden, chart/status zones restyled). Color presets/custom colors and light/dark still apply. Skin off = stock admin exactly.
+Completely different from stock: menu where you want it - left sidebar (default), right sidebar, top bar, or bottom bar, per admin in Tools > zenX Admin (the stock menu, moved - same links and permissions, sections that fly out to the right on hover like a mega menu - the sidebar list never moves, long sections go two columns and scroll inside the panel (click still works on touch, inline accordion on mobile), collapse button, off-canvas on mobile), modern topbar with pill search boxes (responsive: brand ellipsizes, Home/Storefront go icons-only, then timezone/date drop at narrow widths so the searches never clip under the date), new dashboard (today + 7-day cards, low stock, recent orders; stock KPI bars hidden, chart/status zones restyled). Color presets/custom colors and light/dark still apply. Skin off = stock admin exactly.
 
 Dashboard: zenX cards on top (stock colored KPI bars hidden - they duplicate the cards); sales chart, Orders by Status, recent-orders table and bottom widgets are kept and restyled as zenX panels in your theme colors. Tools > zenX Admin has a toggle to hide those panels for a clean cards-only dashboard (recent orders list then shows under the cards, so nothing is lost or duplicated).
 Top Sellers widget rows are compact: 48px square-cropped thumbnails (tall plank photos no longer stretch the panel) and sold quantities are rounded to whole numbers.

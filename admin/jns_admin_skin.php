@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
         'panels' => !empty($_POST['panels']),
         'panel_style' => $_POST['panel_style'] ?? 'cards',
         'widgets' => is_array($_POST['widgets'] ?? null) ? $_POST['widgets'] : [],
+        'menu_position' => $_POST['menu_position'] ?? 'left',
     ]);
     $messageStack->add_session('zenX Admin settings saved for your login.', 'success');
     zen_redirect(zen_href_link(FILENAME_JNS_ADMIN_SKIN));
@@ -61,6 +62,13 @@ $presets = JnsAdminSkinManager::presets();
     <?php foreach (['cards' => 'Cards', 'list' => 'List', 'compact' => 'Compact'] as $key => $label): ?>
       <label style="margin-right:16px;"><input type="radio" name="panel_style" value="<?php echo $key; ?>" <?php echo ($prefs['panel_style'] ?? 'cards') === $key ? 'checked' : ''; ?>> <?php echo $label; ?></label>
     <?php endforeach; ?>
+  </div>
+  <div class="form-group">
+    <label>Menu position</label><br>
+    <?php foreach (['left' => 'Left sidebar', 'right' => 'Right sidebar', 'top' => 'Top bar', 'bottom' => 'Bottom bar'] as $key => $label): ?>
+      <label style="margin-right:16px;"><input type="radio" name="menu_position" value="<?php echo $key; ?>" <?php echo ($prefs['menu_position'] ?? 'left') === $key ? 'checked' : ''; ?>> <?php echo $label; ?></label>
+    <?php endforeach; ?>
+    <p class="help-block">Where the main menu sits, for your login only. On phones/tablets it becomes a slide-in menu from the side.</p>
   </div>
   <div class="form-group">
     <label>Theme</label><br>

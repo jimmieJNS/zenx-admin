@@ -33,7 +33,8 @@ class zcObserverJnsAdminSkin extends base
         $accent = JnsAdminSkinManager::cleanColor($prefs['accent'], '#2f80ed');
         $dark = $prefs['mode'] === 'dark';
         echo '<style>:root{--zenx-primary:' . $primary . ';--zenx-accent:' . $accent . ';}</style>' . "\n";
-        $bodyClasses = '"zenx-admin-skin"' . ($dark ? ',"zenx-dark"' : '');
+        $menuPos = in_array($prefs['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $prefs['menu_position'] : 'left';
+        $bodyClasses = '"zenx-admin-skin","zenx-menu-' . $menuPos . '"' . ($dark ? ',"zenx-dark"' : '');
         // KPI bars duplicate the zenX cards; widgets are kept (restyled)
         // unless the admin turned them off for a clean dashboard.
         if (!empty($prefs['cards'])) {
@@ -82,6 +83,26 @@ class zcObserverJnsAdminSkin extends base
   side.appendChild(nav);
   var scrim=document.createElement('div');scrim.id='zenx-scrim';document.body.appendChild(scrim);
   document.body.classList.add('zenx-layout');
+  // Top/bottom menu bars sit under the stock topbar / at the foot;
+  // measure the topbar so nothing overlaps at any width.
+  var basePadTop=parseFloat(getComputedStyle(document.body).paddingTop)||50;
+  function layoutOffsets(){
+    var pos=document.body.classList.contains('zenx-menu-top')?'top':
+      document.body.classList.contains('zenx-menu-bottom')?'bottom':'';
+    document.body.style.paddingTop='';document.body.style.paddingBottom='';
+    side.style.top='';
+    if(!pos||window.innerWidth<=991)return;
+    if(pos==='top'){
+      var tt=document.querySelector('.top-tier');
+      var h=tt?tt.getBoundingClientRect().height:50;
+      side.style.top=h+'px';
+      document.body.style.paddingTop=(basePadTop+54)+'px';
+    }else{
+      document.body.style.paddingBottom='54px';
+    }
+  }
+  layoutOffsets();
+  window.addEventListener('resize',layoutOffsets);
   try{if(localStorage.getItem('zenx-collapsed')==='1')document.body.classList.add('zenx-collapsed');}catch(e){}
   document.getElementById('zenx-collapse').addEventListener('click',function(){
     if(window.innerWidth<=991){document.body.classList.remove('zenx-sidebar-open');return;}
@@ -130,11 +151,19 @@ class zcObserverJnsAdminSkin extends base
     if(!menu)return;
     var sideRect=side.getBoundingClientRect();
     var liRect=li.getBoundingClientRect();
-    menu.style.left=Math.max(0,sideRect.right-6)+'px';
-    menu.style.top=Math.max(8,liRect.top)+'px';
-    var h=menu.offsetHeight;
-    if(liRect.top+h>window.innerHeight-8){
-      menu.style.top=Math.max(8,window.innerHeight-h-8)+'px';
+    var h=menu.offsetHeight, w=menu.offsetWidth;
+    if(document.body.classList.contains('zenx-menu-right')){
+      menu.style.left=Math.max(8,sideRect.left-w+6)+'px';
+      menu.style.top=Math.max(8,Math.min(liRect.top,window.innerHeight-h-8))+'px';
+    }else if(document.body.classList.contains('zenx-menu-top')){
+      menu.style.left=Math.max(8,Math.min(liRect.left,window.innerWidth-w-8))+'px';
+      menu.style.top=(sideRect.bottom-6)+'px';
+    }else if(document.body.classList.contains('zenx-menu-bottom')){
+      menu.style.left=Math.max(8,Math.min(liRect.left,window.innerWidth-w-8))+'px';
+      menu.style.top=Math.max(8,sideRect.top-h+6)+'px';
+    }else{
+      menu.style.left=Math.max(0,sideRect.right-6)+'px';
+      menu.style.top=Math.max(8,Math.min(liRect.top,window.innerHeight-h-8))+'px';
     }
   }
   function setOpen(li,open){

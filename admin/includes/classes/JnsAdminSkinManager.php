@@ -30,7 +30,7 @@ class JnsAdminSkinManager
     {
         return ['enabled' => 1, 'preset' => 'navy', 'primary' => '#1b3a5c',
                 'accent' => '#2f80ed', 'mode' => 'light', 'cards' => 1, 'stock_widgets' => 1, 'panels' => 1, 'panel_style' => 'cards',
-                'widgets' => self::widgetDefaults()];
+                'widgets' => self::widgetDefaults(), 'menu_position' => 'left'];
     }
 
     public static function ensureSchema(): void
@@ -48,6 +48,7 @@ class JnsAdminSkinManager
             panels tinyint NOT NULL DEFAULT 1,
             panel_style varchar(16) NOT NULL DEFAULT 'cards',
             widgets text,
+            menu_position varchar(8) NOT NULL DEFAULT 'left',
             date_modified datetime DEFAULT NULL,
             PRIMARY KEY (admin_id)
         ) ENGINE=MyISAM");
@@ -60,7 +61,8 @@ class JnsAdminSkinManager
             }
         }
         $extra = ['panel_style' => "varchar(16) NOT NULL DEFAULT 'cards' AFTER panels",
-                  'widgets' => "text AFTER panel_style"];
+                  'widgets' => "text AFTER panel_style",
+                  'menu_position' => "varchar(8) NOT NULL DEFAULT 'left' AFTER widgets"];
         foreach ($extra as $col => $def) {
             $cols = $db->Execute("SHOW COLUMNS FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " LIKE '" . $col . "'");
             if ($cols->EOF) {
@@ -88,7 +90,8 @@ class JnsAdminSkinManager
                 'stock_widgets' => isset($r['stock_widgets']) ? (int)$r['stock_widgets'] : 1,
                 'panels' => isset($r['panels']) ? (int)$r['panels'] : 1,
                 'panel_style' => in_array($r['panel_style'] ?? '', ['cards','list','compact'], true) ? $r['panel_style'] : 'cards',
-                'widgets' => self::cleanWidgets(isset($r['widgets']) ? json_decode((string)$r['widgets'], true) : null)];
+                'widgets' => self::cleanWidgets(isset($r['widgets']) ? json_decode((string)$r['widgets'], true) : null),
+                'menu_position' => in_array($r['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $r['menu_position'] : 'left'];
     }
 
     /** Per-admin prefs, falling back to the global row (admin_id 0), then defaults. */
@@ -121,13 +124,14 @@ class JnsAdminSkinManager
             $accent = self::cleanColor($p['accent'] ?? '', '#2f80ed');
         }
         $db->Execute("REPLACE INTO " . TABLE_JNS_ADMIN_SKIN_PREFS .
-            " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, date_modified) VALUES (" .
+            " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, date_modified) VALUES (" .
             (int)$adminId . ", " . (!empty($p['enabled']) ? 1 : 0) . ", '" . zen_db_input($preset) . "', '" .
             $primary . "', '" . $accent . "', '" . (($p['mode'] ?? '') === 'dark' ? 'dark' : 'light') . "', " .
             (!empty($p['cards']) ? 1 : 0) . ", " . (!isset($p['stock_widgets']) || !empty($p['stock_widgets']) ? 1 : 0) . ", " .
             (!isset($p['panels']) || !empty($p['panels']) ? 1 : 0) . ", '" .
             (in_array($p['panel_style'] ?? '', ['cards','list','compact'], true) ? $p['panel_style'] : 'cards') . "', '" .
-            zen_db_input(json_encode(self::cleanWidgets($p['widgets'] ?? null))) . "', NOW())");
+            zen_db_input(json_encode(self::cleanWidgets($p['widgets'] ?? null))) . "', '" .
+            (in_array($p['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $p['menu_position'] : 'left') . "', NOW())");
     }
 
     public static function cleanColor(string $c, string $fallback): string
