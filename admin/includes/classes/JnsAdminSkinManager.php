@@ -26,11 +26,19 @@ class JnsAdminSkinManager
                 'recent_customers' => 1, 'quick_links' => 1];
     }
 
+    /** Login-screen background choices (global: login is pre-auth). */
+    public static function loginBackgrounds(): array
+    {
+        return ['splash' => 'zenX Splash', 'gradient' => 'Gradient',
+                'plain' => 'Plain light', 'dark' => 'Dark'];
+    }
+
     public static function defaults(): array
     {
         return ['enabled' => 1, 'preset' => 'navy', 'primary' => '#1b3a5c',
                 'accent' => '#2f80ed', 'mode' => 'light', 'cards' => 1, 'stock_widgets' => 1, 'panels' => 1, 'panel_style' => 'cards',
-                'widgets' => self::widgetDefaults(), 'menu_position' => 'left'];
+                'widgets' => self::widgetDefaults(), 'menu_position' => 'left',
+                'login_background' => 'splash'];
     }
 
     public static function ensureSchema(): void
@@ -49,6 +57,7 @@ class JnsAdminSkinManager
             panel_style varchar(16) NOT NULL DEFAULT 'cards',
             widgets text,
             menu_position varchar(8) NOT NULL DEFAULT 'left',
+            login_background varchar(16) NOT NULL DEFAULT 'splash',
             date_modified datetime DEFAULT NULL,
             PRIMARY KEY (admin_id)
         ) ENGINE=MyISAM");
@@ -62,7 +71,8 @@ class JnsAdminSkinManager
         }
         $extra = ['panel_style' => "varchar(16) NOT NULL DEFAULT 'cards' AFTER panels",
                   'widgets' => "text AFTER panel_style",
-                  'menu_position' => "varchar(8) NOT NULL DEFAULT 'left' AFTER widgets"];
+                  'menu_position' => "varchar(8) NOT NULL DEFAULT 'left' AFTER widgets",
+                  'login_background' => "varchar(16) NOT NULL DEFAULT 'splash' AFTER menu_position"];
         foreach ($extra as $col => $def) {
             $cols = $db->Execute("SHOW COLUMNS FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " LIKE '" . $col . "'");
             if ($cols->EOF) {
@@ -91,7 +101,8 @@ class JnsAdminSkinManager
                 'panels' => isset($r['panels']) ? (int)$r['panels'] : 1,
                 'panel_style' => in_array($r['panel_style'] ?? '', ['cards','list','compact'], true) ? $r['panel_style'] : 'cards',
                 'widgets' => self::cleanWidgets(isset($r['widgets']) ? json_decode((string)$r['widgets'], true) : null),
-                'menu_position' => in_array($r['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $r['menu_position'] : 'left'];
+                'menu_position' => in_array($r['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $r['menu_position'] : 'left',
+                'login_background' => isset(self::loginBackgrounds()[$r['login_background'] ?? '']) ? $r['login_background'] : 'splash'];
     }
 
     /** Per-admin prefs, falling back to the global row (admin_id 0), then defaults. */
@@ -124,14 +135,78 @@ class JnsAdminSkinManager
             $accent = self::cleanColor($p['accent'] ?? '', '#2f80ed');
         }
         $db->Execute("REPLACE INTO " . TABLE_JNS_ADMIN_SKIN_PREFS .
-            " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, date_modified) VALUES (" .
+            " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, login_background, date_modified) VALUES (" .
             (int)$adminId . ", " . (!empty($p['enabled']) ? 1 : 0) . ", '" . zen_db_input($preset) . "', '" .
             $primary . "', '" . $accent . "', '" . (($p['mode'] ?? '') === 'dark' ? 'dark' : 'light') . "', " .
             (!empty($p['cards']) ? 1 : 0) . ", " . (!isset($p['stock_widgets']) || !empty($p['stock_widgets']) ? 1 : 0) . ", " .
             (!isset($p['panels']) || !empty($p['panels']) ? 1 : 0) . ", '" .
             (in_array($p['panel_style'] ?? '', ['cards','list','compact'], true) ? $p['panel_style'] : 'cards') . "', '" .
             zen_db_input(json_encode(self::cleanWidgets($p['widgets'] ?? null))) . "', '" .
-            (in_array($p['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $p['menu_position'] : 'left') . "', NOW())");
+            (in_array($p['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $p['menu_position'] : 'left') . "', '" .
+            (isset(self::loginBackgrounds()[$p['login_background'] ?? '']) ? $p['login_background'] : 'splash') . "', NOW())");
+        self::saveLoginBackground($p['login_background'] ?? 'splash');
+    }
+
+    /** Current global login background (admin_id 0 row, default splash). */
+    public static function getLoginBackground(): string
+    {
+        global $db;
+        try {
+            self::ensureSchema();
+            $q = $db->Execute("SELECT login_background FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " WHERE admin_id = 0");
+            if (!$q->EOF && isset(self::loginBackgrounds()[$q->fields['login_background'] ?? ''])) {
+                return $q->fields['login_background'];
+            }
+        } catch (Throwable $e) {
+        }
+        return 'splash';
+    }
+
+    /**
+     * Store the login background globally and write the generated
+     * stylesheet the (pre-auth) login page auto-loads. The choice is
+     * in the filename, so switching is never stuck behind CSS cache.
+     */
+    public static function saveLoginBackground(string $choice): void
+    {
+        global $db;
+        if (!isset(self::loginBackgrounds()[$choice])) $choice = 'splash';
+        try {
+            self::ensureSchema();
+            $q = $db->Execute("SELECT admin_id FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " WHERE admin_id = 0");
+            if ($q->EOF) {
+                $db->Execute("INSERT INTO " . TABLE_JNS_ADMIN_SKIN_PREFS .
+                    " (admin_id, login_background, date_modified) VALUES (0, '" . $choice . "', NOW())");
+            } else {
+                $db->Execute("UPDATE " . TABLE_JNS_ADMIN_SKIN_PREFS .
+                    " SET login_background = '" . $choice . "', date_modified = NOW() WHERE admin_id = 0");
+            }
+        } catch (Throwable $e) {
+        }
+        self::writeLoginBackgroundCss($choice);
+    }
+
+    public static function writeLoginBackgroundCss(string $choice): void
+    {
+        if (!isset(self::loginBackgrounds()[$choice])) $choice = 'splash';
+        $dir = dirname(__DIR__) . '/css';
+        $rules = [
+            'splash' => "/* zenX Admin login background: splash (default rules live in the main stylesheet) */\n",
+            'gradient' => "html body#login::before, html body#login::after { content:none !important; }\n",
+            'plain' => "html body#login { background:#eef2f7 !important; }\n" .
+                "html body#login::before, html body#login::after { content:none !important; }\n" .
+                "html body#login .login-card { box-shadow:0 18px 44px rgba(27,58,92,.18) !important; }\n",
+            'dark' => "html body#login { background:radial-gradient(720px 460px at 12% -8%, rgba(47,128,237,.28), rgba(47,128,237,0) 62%), linear-gradient(145deg,#05080d 0%,#0b1119 55%,#101a26 100%) !important; }\n" .
+                "html body#login::before, html body#login::after { content:none !important; }\n",
+        ];
+        foreach (array_keys(self::loginBackgrounds()) as $key) {
+            $file = $dir . '/global_stylesheet_zenx_login_' . $key . '.css';
+            if ($key === $choice) {
+                @file_put_contents($file, $rules[$key]);
+            } elseif (file_exists($file)) {
+                @unlink($file);
+            }
+        }
     }
 
     public static function cleanColor(string $c, string $fallback): string

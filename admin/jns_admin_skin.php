@@ -20,11 +20,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
         'panel_style' => $_POST['panel_style'] ?? 'cards',
         'widgets' => is_array($_POST['widgets'] ?? null) ? $_POST['widgets'] : [],
         'menu_position' => $_POST['menu_position'] ?? 'left',
+        'login_background' => $_POST['login_background'] ?? 'splash',
     ]);
     $messageStack->add_session('zenX Admin settings saved for your login.', 'success');
     zen_redirect(zen_href_link(FILENAME_JNS_ADMIN_SKIN));
 }
 $prefs = JnsAdminSkinManager::getPrefs($adminId);
+$prefs['login_background'] = JnsAdminSkinManager::getLoginBackground();
 $presets = JnsAdminSkinManager::presets();
 ?>
 <!doctype html>
@@ -69,6 +71,24 @@ $presets = JnsAdminSkinManager::presets();
       <label style="margin-right:16px;"><input type="radio" name="menu_position" value="<?php echo $key; ?>" <?php echo ($prefs['menu_position'] ?? 'left') === $key ? 'checked' : ''; ?>> <?php echo $label; ?></label>
     <?php endforeach; ?>
     <p class="help-block">Where the main menu sits, for your login only. On phones/tablets it becomes a slide-in menu from the side.</p>
+  </div>
+  <div class="form-group">
+    <label>Login screen background</label><br>
+    <?php
+      $loginBgStyles = [
+        'splash' => 'background:linear-gradient(145deg,#0d2138,#1b3a5c 55%,#2f80ed);color:rgba(255,255,255,.75);',
+        'gradient' => 'background:linear-gradient(145deg,#0d2138,#1b3a5c 55%,#2f80ed);color:transparent;',
+        'plain' => 'background:#eef2f7;color:transparent;',
+        'dark' => 'background:linear-gradient(145deg,#05080d,#101a26);color:transparent;',
+      ];
+      foreach (JnsAdminSkinManager::loginBackgrounds() as $key => $label): ?>
+      <label style="display:inline-block;margin:0 14px 10px 0;text-align:center;cursor:pointer;">
+        <span style="display:flex;align-items:flex-end;justify-content:flex-end;width:96px;height:56px;padding:2px 6px;border-radius:8px;overflow:hidden;border:2px solid <?php echo $prefs['login_background'] === $key ? '#000' : '#ccc'; ?>;font-size:20px;font-weight:900;letter-spacing:-1px;<?php echo $loginBgStyles[$key]; ?>">zenX</span>
+        <input type="radio" name="login_background" value="<?php echo $key; ?>" <?php echo $prefs['login_background'] === $key ? 'checked' : ''; ?>>
+        <?php echo $label; ?>
+      </label>
+    <?php endforeach; ?>
+    <p class="help-block">The sign-in screen background. This one is for <strong>everybody</strong> - nobody is signed in yet when it shows, so it can't be per-login. Everything else on this page is yours only.</p>
   </div>
   <div class="form-group">
     <label>Theme</label><br>
