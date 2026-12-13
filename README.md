@@ -1,0 +1,48 @@
+# zenX Admin
+
+A modern skin for the Zen Cart admin: color themes, your own colors,
+light/dark mode, and dashboard cards - without touching core files.
+
+## What it does
+
+- **Color themes:** Navy, Teal, Burgundy, Forest, Charcoal, Purple, Slate -
+  plus a **Custom** theme with primary + accent color pickers.
+- **Per admin:** every admin login saves its own theme, colors, and mode.
+- **Light / dark mode**, remembered per admin.
+- **Dashboard cards** on the admin home: orders/sales (7 days),
+  low-stock count, recent orders. (The stock dashboard already shows
+  orders/sales/new customers today, so those are not repeated.)
+- **Bigger buttons and touch targets**, cleaner tables, forms, and menus.
+- **Non-destructive:** it is a CSS/JS overlay scoped to a body class.
+  Turn the skin off (or uninstall) and the stock admin is back exactly.
+
+## Install
+
+1. Copy `JnsAdminSkin` into `zc_plugins/` (keep the `v1.0.0` folder inside).
+2. Admin > Modules > Plugin Manager > zenX Admin > Install.
+3. Admin > Tools > zenX Admin - pick your theme/colors/mode, Save.
+
+## License
+
+Licensed under the **GNU General Public License v2.0** - see [LICENSE](LICENSE).
+
+## Layout
+Completely different from stock: left sidebar navigation (the stock menu, moved - same links and permissions, sections that fly out to the right on hover like a mega menu - the sidebar list never moves, long sections go two columns and scroll inside the panel (click still works on touch, inline accordion on mobile), collapse button, off-canvas on mobile), modern topbar with pill search boxes (responsive: brand ellipsizes, Home/Storefront go icons-only, then timezone/date drop at narrow widths so the searches never clip under the date), new dashboard (today + 7-day cards, low stock, recent orders; stock KPI bars hidden, chart/status zones restyled). Color presets/custom colors and light/dark still apply. Skin off = stock admin exactly.
+
+Dashboard: zenX cards on top (stock colored KPI bars hidden - they duplicate the cards); sales chart, Orders by Status, recent-orders table and bottom widgets are kept and restyled as zenX panels in your theme colors. Tools > zenX Admin has a toggle to hide those panels for a clean cards-only dashboard (recent orders list then shows under the cards, so nothing is lost or duplicated).
+Top Sellers widget rows are compact: 48px square-cropped thumbnails (tall plank photos no longer stretch the panel) and sold quantities are rounded to whole numbers.
+
+Dashboard widgets are choosable per admin (tax set-aside, house credit, low stock, recent customers, quick links) with Cards / List / Compact styles, filling the blank middle of the admin home.
+
+Categories/Products listing is restyled too: gradient table header, square
+thumbnails, status pills, pill action buttons, card-style search/filter bar.
+
+Product edit page is redesigned too: fields regrouped into section
+cards (Basics, Pricing, Inventory & IDs, Description, Images,
+Shipping, More fields) with a sticky section nav and sticky save
+bar, square image preview, and price/cost fields highlighted.
+It is a DOM regroup of the stock form - field names and saving are
+unchanged. Light mode is the default; dark mode has high-contrast
+labels, legends, panels, and filter bars.
+
+- Redesign covers all remaining admin pages: Orders list/detail, Customers, Configuration, Modules, Reports, and generic tables/forms, in the same zenX style with dark-mode contrast. Plugin admin pages match too: Zen Books, House Credit, Time Clock, Template Settings and Additional Images get the same cards/tables/buttons in light and dark (print pages like Printable Catalog and barcode label sheets stay white for printing).
