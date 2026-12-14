@@ -40,7 +40,12 @@ $presets = JnsAdminSkinManager::presets();
 <div class="container-fluid">
   <h1>zenX Admin</h1>
   <p>Pick your colors. These settings are saved for <strong>your admin login only</strong> -
-     every admin can have their own. Turn the skin off and the stock admin is back exactly as it was.</p>
+     every admin can have their own. Turn the skin off and the stock admin is back, with one
+     exception: if the Zen Books plugin is installed, its <strong>Zen Books</strong> shortcut
+     pill stays in the top header for signed-in admins whose profile may open Zen Books
+     (checked with <code>check_page()</code>), even with the skin off. Uninstalling zenX Admin
+     removes the pill; your saved settings are kept unless you purge them (see the
+     Uninstall section in the plugin README).</p>
   <?php echo zen_draw_form('zenx_admin', FILENAME_JNS_ADMIN_SKIN, '', 'post'); ?>
   <div class="form-group">
     <label><input type="checkbox" name="enabled" value="1" <?php echo $prefs['enabled'] ? 'checked' : ''; ?>> Skin on</label>

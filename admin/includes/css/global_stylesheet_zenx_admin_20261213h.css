@@ -1,6 +1,9 @@
 /* zenX Admin skin. Fully scoped under body.zenx-admin-skin (added in
    the head, before first paint, only when the skin is enabled for this
-   admin), so turning the skin off restores the stock admin exactly.
+   admin), so turning the skin off restores the stock admin - except
+   for the guarded Zen Books header pill (Zen Books installed +
+   signed-in admin with check_page permission; see the observer).
+   Uninstalling removes the pill; saved prefs are kept unless purged.
    Colors come from --zenx-primary / --zenx-accent, set per admin. */
 body.zenx-admin-skin { background:#f4f6f9; font-size:14px; }
 body.zenx-admin-skin .navbar, body.zenx-admin-skin #header { background:var(--zenx-primary,#1b3a5c) !important; border-color:var(--zenx-primary,#1b3a5c) !important; }

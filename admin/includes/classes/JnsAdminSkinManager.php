@@ -48,44 +48,63 @@ class JnsAdminSkinManager
                 'login_background' => 'splash', 'topbar_style' => 'gradient'];
     }
 
+    /**
+     * Create / migrate the preferences table. Idempotent and
+     * non-destructive: CREATE TABLE IF NOT EXISTS, then add only the
+     * columns that are missing (existing rows keep their saved
+     * preferences; new columns take their defaults).
+     *
+     * Called ONLY from the installer's executeInstall() and
+     * executeUpgrade() - never at runtime. Ordinary admin page loads
+     * must not run DDL; the read paths below fail soft to defaults if
+     * the table is missing or not yet upgraded.
+     */
     public static function ensureSchema(): void
     {
         global $db;
-        $db->Execute("CREATE TABLE IF NOT EXISTS " . TABLE_JNS_ADMIN_SKIN_PREFS . " (
-            admin_id int NOT NULL DEFAULT 0,
-            enabled tinyint NOT NULL DEFAULT 1,
-            preset varchar(32) NOT NULL DEFAULT 'navy',
-            primary_color varchar(7) NOT NULL DEFAULT '#1b3a5c',
-            accent_color varchar(7) NOT NULL DEFAULT '#2f80ed',
-            mode varchar(8) NOT NULL DEFAULT 'light',
-            cards tinyint NOT NULL DEFAULT 1,
-            stock_widgets tinyint NOT NULL DEFAULT 1,
-            panels tinyint NOT NULL DEFAULT 1,
-            panel_style varchar(16) NOT NULL DEFAULT 'cards',
-            widgets text,
-            menu_position varchar(8) NOT NULL DEFAULT 'left',
-            login_background varchar(16) NOT NULL DEFAULT 'splash',
-            topbar_style varchar(16) NOT NULL DEFAULT 'gradient',
-            date_modified datetime DEFAULT NULL,
-            PRIMARY KEY (admin_id)
-        ) ENGINE=MyISAM");
-        // Migrations for installs created before these columns existed.
-        foreach (['stock_widgets' => 'cards', 'panels' => 'stock_widgets'] as $col => $after) {
-            $cols = $db->Execute("SHOW COLUMNS FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " LIKE '" . $col . "'");
-            if ($cols->EOF) {
-                $db->Execute("ALTER TABLE " . TABLE_JNS_ADMIN_SKIN_PREFS .
-                    " ADD " . $col . " tinyint NOT NULL DEFAULT 1 AFTER " . $after);
+        if (!defined('TABLE_JNS_ADMIN_SKIN_PREFS')) {
+            if (!defined('DB_PREFIX')) {
+                return;
             }
+            define('TABLE_JNS_ADMIN_SKIN_PREFS', DB_PREFIX . 'jns_admin_skin_prefs');
         }
-        $extra = ['panel_style' => "varchar(16) NOT NULL DEFAULT 'cards' AFTER panels",
-                  'widgets' => "text AFTER panel_style",
-                  'menu_position' => "varchar(8) NOT NULL DEFAULT 'left' AFTER widgets",
-                  'login_background' => "varchar(16) NOT NULL DEFAULT 'splash' AFTER menu_position",
-                  'topbar_style' => "varchar(16) NOT NULL DEFAULT 'gradient' AFTER login_background"];
-        foreach ($extra as $col => $def) {
-            $cols = $db->Execute("SHOW COLUMNS FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " LIKE '" . $col . "'");
-            if ($cols->EOF) {
-                $db->Execute("ALTER TABLE " . TABLE_JNS_ADMIN_SKIN_PREFS . " ADD " . $col . " " . $def);
+        $columns = [
+            'admin_id' => 'int NOT NULL DEFAULT 0',
+            'enabled' => 'tinyint NOT NULL DEFAULT 1',
+            'preset' => "varchar(32) NOT NULL DEFAULT 'navy'",
+            'primary_color' => "varchar(7) NOT NULL DEFAULT '#1b3a5c'",
+            'accent_color' => "varchar(7) NOT NULL DEFAULT '#2f80ed'",
+            'mode' => "varchar(8) NOT NULL DEFAULT 'light'",
+            'cards' => 'tinyint NOT NULL DEFAULT 1',
+            'stock_widgets' => 'tinyint NOT NULL DEFAULT 1',
+            'panels' => 'tinyint NOT NULL DEFAULT 1',
+            'panel_style' => "varchar(16) NOT NULL DEFAULT 'cards'",
+            'widgets' => 'text',
+            'menu_position' => "varchar(8) NOT NULL DEFAULT 'left'",
+            'login_background' => "varchar(16) NOT NULL DEFAULT 'splash'",
+            'topbar_style' => "varchar(16) NOT NULL DEFAULT 'gradient'",
+            'date_modified' => 'datetime DEFAULT NULL',
+        ];
+        $defs = [];
+        foreach ($columns as $col => $def) {
+            $defs[] = $col . ' ' . $def;
+        }
+        $db->Execute("CREATE TABLE IF NOT EXISTS " . TABLE_JNS_ADMIN_SKIN_PREFS . " (" .
+            implode(', ', $defs) . ", PRIMARY KEY (admin_id)) ENGINE=MyISAM");
+        // Migration for tables created by older versions: add any
+        // missing columns (appended; column order does not matter,
+        // every query names its columns). Existing rows are untouched
+        // apart from the new columns' defaults.
+        $existing = [];
+        $cols = $db->Execute("SHOW COLUMNS FROM " . TABLE_JNS_ADMIN_SKIN_PREFS);
+        while (!$cols->EOF) {
+            $existing[strtolower((string)$cols->fields['Field'])] = true;
+            $cols->MoveNext();
+        }
+        foreach ($columns as $col => $def) {
+            if (!isset($existing[$col])) {
+                $db->Execute("ALTER TABLE " . TABLE_JNS_ADMIN_SKIN_PREFS .
+                    " ADD " . $col . " " . $def);
             }
         }
     }
@@ -103,9 +122,16 @@ class JnsAdminSkinManager
 
     private static function rowToPrefs(array $r): array
     {
-        return ['enabled' => (int)$r['enabled'], 'preset' => $r['preset'],
-                'primary' => $r['primary_color'], 'accent' => $r['accent_color'],
-                'mode' => $r['mode'] === 'dark' ? 'dark' : 'light', 'cards' => (int)$r['cards'],
+        // Every field is optional here: a table that predates a column
+        // (upgrade not run yet) must still read as sane defaults
+        // instead of raising undefined-key warnings.
+        $d = self::defaults();
+        return ['enabled' => isset($r['enabled']) ? (int)$r['enabled'] : $d['enabled'],
+                'preset' => isset(self::presets()[$r['preset'] ?? '']) ? $r['preset'] : $d['preset'],
+                'primary' => self::cleanColor((string)($r['primary_color'] ?? ''), $d['primary']),
+                'accent' => self::cleanColor((string)($r['accent_color'] ?? ''), $d['accent']),
+                'mode' => ($r['mode'] ?? '') === 'dark' ? 'dark' : 'light',
+                'cards' => isset($r['cards']) ? (int)$r['cards'] : $d['cards'],
                 'stock_widgets' => isset($r['stock_widgets']) ? (int)$r['stock_widgets'] : 1,
                 'panels' => isset($r['panels']) ? (int)$r['panels'] : 1,
                 'panel_style' => in_array($r['panel_style'] ?? '', ['cards','list','compact'], true) ? $r['panel_style'] : 'cards',
@@ -115,12 +141,19 @@ class JnsAdminSkinManager
                 'topbar_style' => isset(self::topbarStyles()[$r['topbar_style'] ?? '']) ? $r['topbar_style'] : 'gradient'];
     }
 
-    /** Per-admin prefs, falling back to the global row (admin_id 0), then defaults. */
+    /**
+     * Per-admin prefs, falling back to the global row (admin_id 0),
+     * then defaults. Read-only and fail-soft: if the table does not
+     * exist yet (install/upgrade not run), defaults are returned -
+     * schema is created by the installer only, never here.
+     */
     public static function getPrefs(int $adminId): array
     {
         global $db;
+        if (!self::prefsTableExists()) {
+            return self::defaults();
+        }
         try {
-            self::ensureSchema();
             foreach ([$adminId, 0] as $id) {
                 if ($id < 0) continue;
                 $q = $db->Execute("SELECT * FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " WHERE admin_id = " . (int)$id);
@@ -134,7 +167,11 @@ class JnsAdminSkinManager
     public static function savePrefs(int $adminId, array $p): void
     {
         global $db;
-        self::ensureSchema();
+        // No schema work here: the table is created/migrated by the
+        // installer (install + upgrade) only. If it is missing or
+        // behind, the write below fails soft instead of fataling the
+        // settings page; running Install/Upgrade in Plugin Manager
+        // creates the table and saving then works.
         $presets = self::presets();
         $preset = isset($presets[$p['preset'] ?? '']) ? $p['preset'] : 'navy';
         if ($preset !== 'custom') {
@@ -144,27 +181,44 @@ class JnsAdminSkinManager
             $primary = self::cleanColor($p['primary'] ?? '', '#1b3a5c');
             $accent = self::cleanColor($p['accent'] ?? '', '#2f80ed');
         }
-        $db->Execute("REPLACE INTO " . TABLE_JNS_ADMIN_SKIN_PREFS .
-            " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, login_background, topbar_style, date_modified) VALUES (" .
-            (int)$adminId . ", " . (!empty($p['enabled']) ? 1 : 0) . ", '" . zen_db_input($preset) . "', '" .
-            $primary . "', '" . $accent . "', '" . (($p['mode'] ?? '') === 'dark' ? 'dark' : 'light') . "', " .
-            (!empty($p['cards']) ? 1 : 0) . ", " . (!isset($p['stock_widgets']) || !empty($p['stock_widgets']) ? 1 : 0) . ", " .
-            (!isset($p['panels']) || !empty($p['panels']) ? 1 : 0) . ", '" .
-            (in_array($p['panel_style'] ?? '', ['cards','list','compact'], true) ? $p['panel_style'] : 'cards') . "', '" .
-            zen_db_input(json_encode(self::cleanWidgets($p['widgets'] ?? null))) . "', '" .
-            (in_array($p['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $p['menu_position'] : 'left') . "', '" .
-            (isset(self::loginBackgrounds()[$p['login_background'] ?? '']) ? $p['login_background'] : 'splash') . "', '" .
-            (isset(self::topbarStyles()[$p['topbar_style'] ?? '']) ? $p['topbar_style'] : 'gradient') . "', NOW())");
+        try {
+            if (!self::prefsColumnsExist(['admin_id', 'enabled', 'preset', 'primary_color',
+                    'accent_color', 'mode', 'cards', 'stock_widgets', 'panels', 'panel_style',
+                    'widgets', 'menu_position', 'login_background', 'topbar_style', 'date_modified'])) {
+                throw new RuntimeException('zenX Admin prefs table missing or not upgraded');
+            }
+            $db->Execute("REPLACE INTO " . TABLE_JNS_ADMIN_SKIN_PREFS .
+                " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, login_background, topbar_style, date_modified) VALUES (" .
+                (int)$adminId . ", " . (!empty($p['enabled']) ? 1 : 0) . ", '" . zen_db_input($preset) . "', '" .
+                $primary . "', '" . $accent . "', '" . (($p['mode'] ?? '') === 'dark' ? 'dark' : 'light') . "', " .
+                (!empty($p['cards']) ? 1 : 0) . ", " . (!isset($p['stock_widgets']) || !empty($p['stock_widgets']) ? 1 : 0) . ", " .
+                (!isset($p['panels']) || !empty($p['panels']) ? 1 : 0) . ", '" .
+                (in_array($p['panel_style'] ?? '', ['cards','list','compact'], true) ? $p['panel_style'] : 'cards') . "', '" .
+                zen_db_input(json_encode(self::cleanWidgets($p['widgets'] ?? null))) . "', '" .
+                (in_array($p['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $p['menu_position'] : 'left') . "', '" .
+                (isset(self::loginBackgrounds()[$p['login_background'] ?? '']) ? $p['login_background'] : 'splash') . "', '" .
+                (isset(self::topbarStyles()[$p['topbar_style'] ?? '']) ? $p['topbar_style'] : 'gradient') . "', NOW())");
+        } catch (Throwable $e) {
+        }
         self::saveLoginBackground($p['login_background'] ?? 'splash');
     }
 
-    /** Current global login background (admin_id 0 row, default splash). */
+    /**
+     * Current global login background (admin_id 0 row, default
+     * splash). Read-only and fail-soft to the default if the table
+     * is missing - schema is the installer's job, never runtime.
+     */
     public static function getLoginBackground(): string
     {
         global $db;
+        if (!self::prefsTableExists()) {
+            return 'splash';
+        }
         try {
-            self::ensureSchema();
-            $q = $db->Execute("SELECT login_background FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " WHERE admin_id = 0");
+            // SELECT * (not the login_background column by name) so a
+            // table that predates that column reads as the default
+            // instead of erroring.
+            $q = $db->Execute("SELECT * FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " WHERE admin_id = 0");
             if (!$q->EOF && isset(self::loginBackgrounds()[$q->fields['login_background'] ?? ''])) {
                 return $q->fields['login_background'];
             }
@@ -183,7 +237,12 @@ class JnsAdminSkinManager
         global $db;
         if (!isset(self::loginBackgrounds()[$choice])) $choice = 'splash';
         try {
-            self::ensureSchema();
+            // No schema work at runtime (installer only); if the table
+            // is missing or behind, the DB write is skipped and the
+            // generated stylesheet below still carries the choice.
+            if (!self::prefsColumnsExist(['admin_id', 'login_background', 'date_modified'])) {
+                throw new RuntimeException('zenX Admin prefs table missing or not upgraded');
+            }
             $q = $db->Execute("SELECT admin_id FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " WHERE admin_id = 0");
             if ($q->EOF) {
                 $db->Execute("INSERT INTO " . TABLE_JNS_ADMIN_SKIN_PREFS .
@@ -308,10 +367,162 @@ class JnsAdminSkinManager
     {
         global $db;
         try {
-            $q = $db->Execute("SHOW TABLES LIKE '" . zen_db_input($table) . "'");
+            // Escape LIKE wildcards so underscores in the table name
+            // match literally.
+            $like = str_replace(['\\', '_', '%'], ['\\\\', '\\_', '\\%'], $table);
+            $q = $db->Execute("SHOW TABLES LIKE '" . zen_db_input($like) . "'");
             return !$q->EOF;
         } catch (Throwable $e) {
             return false;
+        }
+    }
+
+    /**
+     * Does the preferences table exist? Checked once per request
+     * (cached) so the read paths can fail soft to defaults when the
+     * table is missing - install/upgrade not run, or purged while
+     * the plugin is still installed - without running any schema
+     * changes at runtime and without depending on the DB layer
+     * throwing on a missing-table SELECT.
+     */
+    private static function prefsTableExists(): bool
+    {
+        static $exists = null;
+        if ($exists === null) {
+            $exists = defined('TABLE_JNS_ADMIN_SKIN_PREFS')
+                && self::tableExists(TABLE_JNS_ADMIN_SKIN_PREFS);
+        }
+        return $exists;
+    }
+
+    /**
+     * Are all of these prefs columns present? Used only on the
+     * (infrequent) save paths, so a table that predates a column
+     * fails soft instead of erroring on a write that names it.
+     * Column list is read once per request.
+     */
+    private static function prefsColumnsExist(array $required): bool
+    {
+        if (!self::prefsTableExists()) {
+            return false;
+        }
+        static $columns = null;
+        if ($columns === null) {
+            global $db;
+            $columns = [];
+            try {
+                $q = $db->Execute("SHOW COLUMNS FROM " . TABLE_JNS_ADMIN_SKIN_PREFS);
+                while (!$q->EOF) {
+                    $columns[strtolower((string)$q->fields['Field'])] = true;
+                    $q->MoveNext();
+                }
+            } catch (Throwable $e) {
+                $columns = [];
+            }
+        }
+        foreach ($required as $col) {
+            if (!isset($columns[$col])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Language to read product / order-status names in, on any store:
+     * the admin session's language first, then the store's
+     * DEFAULT_LANGUAGE (matched against languages.code), then the
+     * first language in the table. Null only if no language can be
+     * resolved at all - callers then fall back to a name in any
+     * language. Never assumes a specific language_id exists.
+     */
+    private static function resolveLanguageId(): ?int
+    {
+        static $resolved = false;
+        static $languageId = null;
+        if ($resolved) {
+            return $languageId;
+        }
+        $resolved = true;
+        if (!empty($_SESSION['languages_id']) && (int)$_SESSION['languages_id'] > 0) {
+            $languageId = (int)$_SESSION['languages_id'];
+            return $languageId;
+        }
+        global $db;
+        if (!defined('TABLE_LANGUAGES') || empty($db)) {
+            return null;
+        }
+        try {
+            if (defined('DEFAULT_LANGUAGE') && trim((string)DEFAULT_LANGUAGE) !== '') {
+                $code = preg_replace('/[^A-Za-z0-9_-]/', '', (string)DEFAULT_LANGUAGE);
+                if ($code !== '') {
+                    $q = $db->Execute("SELECT languages_id FROM " . TABLE_LANGUAGES .
+                        " WHERE code = '" . $code . "' LIMIT 1");
+                    if (!$q->EOF && (int)$q->fields['languages_id'] > 0) {
+                        $languageId = (int)$q->fields['languages_id'];
+                        return $languageId;
+                    }
+                }
+            }
+            $q = $db->Execute("SELECT languages_id FROM " . TABLE_LANGUAGES .
+                " ORDER BY languages_id ASC LIMIT 1");
+            if (!$q->EOF && (int)$q->fields['languages_id'] > 0) {
+                $languageId = (int)$q->fields['languages_id'];
+            }
+        } catch (Throwable $e) {
+            $languageId = null;
+        }
+        return $languageId;
+    }
+
+    /**
+     * Order statuses that are not real sales for the tax panel -
+     * cancelled / refunded / quote / void - detected by NAME on
+     * whatever store this runs on, never by hardcoded status IDs
+     * (IDs differ per store; a vanilla store's cancelled status is
+     * not the same ID as a customized store's). Names are checked in
+     * the resolved language first, then in any other language the
+     * status has a name in. If nothing matches, or the lookup fails,
+     * nothing is excluded.
+     */
+    private static function excludedOrderStatusIds(): array
+    {
+        global $db;
+        if (!defined('TABLE_ORDERS_STATUS') || empty($db)) {
+            return [];
+        }
+        try {
+            $namesById = [];
+            $q = $db->Execute("SELECT orders_status_id, language_id, orders_status_name FROM " .
+                TABLE_ORDERS_STATUS);
+            while (!$q->EOF) {
+                $namesById[(int)$q->fields['orders_status_id']][(int)$q->fields['language_id']] =
+                    (string)$q->fields['orders_status_name'];
+                $q->MoveNext();
+            }
+            $languageId = self::resolveLanguageId();
+            $excluded = [];
+            foreach ($namesById as $statusId => $names) {
+                // Resolved language first, then any other language.
+                $ordered = [];
+                if ($languageId !== null && isset($names[$languageId])) {
+                    $ordered[] = $names[$languageId];
+                    unset($names[$languageId]);
+                }
+                $ordered = array_merge($ordered, array_values($names));
+                foreach ($ordered as $name) {
+                    // Word-start match, case-insensitive: Cancel,
+                    // Cancelled, Canceled, Refund(ed), Quote, Void(ed).
+                    if (preg_match('/\b(?:cancel|cancelled|canceled|refund|quote|void)/i', $name)) {
+                        $excluded[] = $statusId;
+                        break;
+                    }
+                }
+            }
+            sort($excluded);
+            return $excluded;
+        } catch (Throwable $e) {
+            return [];
         }
     }
 
@@ -331,9 +542,16 @@ class JnsAdminSkinManager
             $weekEnd = (clone $today)->modify('monday next week')->format('Y-m-d');
             $monthStart = (clone $today)->modify('first day of this month')->format('Y-m-d');
             $monthEnd = (clone $today)->modify('first day of next month')->format('Y-m-d');
-            $collected = function ($start, $end) use ($db) {
+            // Exclude cancelled/refunded/quote/void orders from the tax
+            // figures, detected by status name on this store (see
+            // excludedOrderStatusIds). No match / lookup failure means
+            // exclude nothing.
+            $excludedStatusIds = self::excludedOrderStatusIds();
+            $statusClause = $excludedStatusIds === [] ? ''
+                : "orders_status NOT IN (" . implode(',', $excludedStatusIds) . ") AND ";
+            $collected = function ($start, $end) use ($db, $statusClause) {
                 $q = $db->Execute("SELECT COUNT(*) n, COALESCE(SUM(order_tax),0) tax FROM " . TABLE_ORDERS .
-                    " WHERE orders_status NOT IN (8,9,12) AND date_purchased >= '" . $start .
+                    " WHERE " . $statusClause . "date_purchased >= '" . $start .
                     " 00:00:00' AND date_purchased < '" . $end . " 00:00:00'");
                 return ['cents' => (int)round(((float)$q->fields['tax']) * 100), 'n' => (int)$q->fields['n']];
             };
@@ -385,9 +603,18 @@ class JnsAdminSkinManager
         } catch (Throwable $e) {
         }
         try {
-            $q = $db->Execute("SELECT p.products_id, p.products_model, p.products_quantity, pd.products_name" .
+            // Product names in the resolved language (session, else
+            // DEFAULT_LANGUAGE, else first language), falling back to
+            // the name in any language when there is no description in
+            // the resolved one. No assumed language_id.
+            $languageId = self::resolveLanguageId();
+            $q = $db->Execute("SELECT p.products_id, p.products_model, p.products_quantity," .
+                " COALESCE(NULLIF(pd.products_name, ''), (SELECT pd2.products_name FROM " .
+                TABLE_PRODUCTS_DESCRIPTION . " pd2 WHERE pd2.products_id = p.products_id" .
+                " AND pd2.products_name <> '' ORDER BY pd2.language_id ASC LIMIT 1)) AS products_name" .
                 " FROM " . TABLE_PRODUCTS . " p" .
-                " LEFT JOIN " . TABLE_PRODUCTS_DESCRIPTION . " pd ON pd.products_id = p.products_id AND pd.language_id = 1" .
+                " LEFT JOIN " . TABLE_PRODUCTS_DESCRIPTION . " pd ON pd.products_id = p.products_id" .
+                " AND pd.language_id = " . (int)($languageId ?? 0) .
                 " WHERE p.products_status = 1 AND p.products_quantity BETWEEN 1 AND 5" .
                 " ORDER BY p.products_quantity ASC, p.products_id ASC LIMIT 8");
             while (!$q->EOF) { $p['low_stock'][] = $q->fields; $q->MoveNext(); }

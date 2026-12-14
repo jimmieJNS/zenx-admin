@@ -24,7 +24,12 @@
  * (category_product_listing) stays covered - the old unconditional
  * DOMContentLoaded + 2s reveals fired mid-load and showed the
  * stock top menu. Hard fallback is 12s.
- * Skin off / not signed in: outputs nothing, stock admin untouched.
+ * Skin off / not signed in: this file outputs nothing and the stock
+ * admin is restored - except for the guarded Zen Books header pill
+ * the footer observer injects when the Zen Books plugin is
+ * installed and the signed-in admin may open it (check_page); it
+ * shows even with the skin off. Uninstalling zenX Admin removes
+ * the pill; saved preferences are kept unless purged (see README).
  *
  * @license GNU General Public License v2.0
  */

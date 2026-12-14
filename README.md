@@ -18,8 +18,11 @@ light/dark mode, and dashboard cards - without touching core files.
 - **Non-destructive:** it is a CSS/JS overlay scoped to a body class.
   Turn the skin off and the stock admin is back - with one exception:
   if the Zen Books plugin is also installed, its header shortcut pill
-  (below) stays visible even with the skin off. Uninstalling zenX Admin
-  removes everything, shortcut included.
+  (below) stays visible even with the skin off, for signed-in admins
+  whose profile may open Zen Books (`check_page()`). Uninstalling
+  zenX Admin removes the skin and the shortcut pill, but deliberately
+  keeps everyone's saved preferences (see Uninstall below) - it does
+  not remove everything unless you purge it.
 - **Zen Books shortcut:** when the Zen Books plugin is installed, a pill
   labeled **Zen Books** sits in the admin top header for quick access.
   It only appears for signed-in admins whose profile is allowed to open
@@ -32,6 +35,34 @@ light/dark mode, and dashboard cards - without touching core files.
 1. Copy `JnsAdminSkin` into `zc_plugins/` (keep the `v1.0.0` folder inside).
 2. Admin > Modules > Plugin Manager > zenX Admin > Install.
 3. Admin > Tools > zenX Admin - pick your theme/colors/mode, Save.
+
+Installing (and upgrading) is the only time the plugin touches the
+database schema: it creates its preferences table if needed and adds
+any missing columns, preserving existing saved preferences. Normal
+admin page loads never run schema changes.
+
+## Uninstall
+
+Admin > Modules > Plugin Manager > zenX Admin > Uninstall is
+**non-destructive**: it only deregisters the Tools > zenX Admin page.
+The skin and the Zen Books header pill stop showing, but the
+preferences table (every admin's saved theme/colors/mode) and the
+generated login-background stylesheet are kept on purpose, so
+reinstalling later restores everyone's settings.
+
+To remove zenX Admin completely (purge), after uninstalling:
+
+1. Drop the preferences table. Replace `<prefix>` with your store's
+   database table prefix (`DB_PREFIX` in
+   `includes/configure.php` - often `zen_`, sometimes empty):
+
+   ```sql
+   DROP TABLE IF EXISTS <prefix>jns_admin_skin_prefs;
+   ```
+
+2. Delete the generated login-background stylesheet(s):
+   `zc_plugins/JnsAdminSkin/v1.0.0/admin/includes/css/global_stylesheet_zenx_login_*.css`
+3. Remove the plugin folder: `zc_plugins/JnsAdminSkin/`
 
 ## License
 

@@ -20,17 +20,44 @@
 
 ## Notes
 
-- Nothing in core Zen Cart is modified. Disabling the skin restores
+- Nothing in core Zen Cart is modified. Turning the skin off restores
   the stock admin, except for the Zen Books shortcut below.
-  Uninstalling the plugin in Plugin Manager removes everything,
-  shortcut included.
+  Uninstalling the plugin in Plugin Manager removes the skin and the
+  shortcut pill, but keeps everyone's saved preferences (see
+  Uninstall below) - it does not remove everything unless you purge it.
 - **Zen Books shortcut:** if the Zen Books plugin is installed, a pill
   labeled **Zen Books** appears in the admin top header. It is only
   shown to signed-in admins whose profile may open the Zen Books page
   (`check_page()`), and it stays visible even when the skin is switched
   off for that admin. If Zen Books is not installed, no button appears.
-- Saved color preferences are kept if you uninstall and reinstall.
+- Saved color preferences are kept if you uninstall and reinstall,
+  unless you purge them (below).
 - The skin applies on the next page load after saving.
+
+## Uninstall
+
+Admin > Modules > Plugin Manager > zenX Admin > Uninstall is
+**non-destructive**: it only deregisters the Tools > zenX Admin page.
+The skin and the Zen Books header pill stop showing, but the
+preferences table (every admin's saved theme/colors/mode) and the
+generated login-background stylesheet are kept on purpose, so
+reinstalling later restores everyone's settings. Installing and
+upgrading are the only times the plugin creates/migrates that table;
+normal admin page loads never run schema changes.
+
+To remove zenX Admin completely (purge), after uninstalling:
+
+1. Drop the preferences table. Replace `<prefix>` with your store's
+   database table prefix (`DB_PREFIX` in
+   `includes/configure.php` - often `zen_`, sometimes empty):
+
+   ```sql
+   DROP TABLE IF EXISTS <prefix>jns_admin_skin_prefs;
+   ```
+
+2. Delete the generated login-background stylesheet(s):
+   `zc_plugins/JnsAdminSkin/v1.0.0/admin/includes/css/global_stylesheet_zenx_login_*.css`
+3. Remove the plugin folder: `zc_plugins/JnsAdminSkin/`
 
 ## Layout
 Completely different from stock: menu where you want it - left sidebar (default), right sidebar, top bar, or bottom bar, per admin in Tools > zenX Admin (the stock menu, moved - same links and permissions, sections that fly out to the right on hover like a mega menu - the sidebar list never moves, long sections go two columns and scroll inside the panel (click still works on touch, inline accordion on mobile), collapse button, off-canvas on mobile), modern topbar with pill search boxes and a per-admin header style (Gradient default, Solid, Glass, Minimal, or Dark - Tools > zenX Admin) (responsive: brand ellipsizes, Home/Storefront go icons-only, then timezone/date drop at narrow widths so the searches never clip under the date), new dashboard (today + 7-day cards, low stock, recent orders; stock KPI bars hidden, chart/status zones restyled). Color presets/custom colors and light/dark still apply. Skin off = stock admin, apart from the Zen Books header shortcut when Zen Books is installed (see Notes above).
@@ -53,7 +80,7 @@ section cards (Basics, Pricing, Inventory & IDs, Description,
 Images, Shipping, More fields). Use the pill nav at the top to jump
 to a section; the save bar sticks to the bottom. Price/cost fields
 are highlighted, the product picture shows square. Saving works
-exactly as stock (Preview, then confirm).
+the same as stock (Preview, then confirm).
 
 ## Light / dark
 Light is the default for new admins. Dark mode (Tools > zenX Admin)

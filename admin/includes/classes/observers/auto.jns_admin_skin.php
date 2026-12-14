@@ -8,8 +8,13 @@
  * class/variable output below is the fallback for pages that never
  * load the head file. The stylesheet is auto-loaded in the head by
  * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261213h.css)
- * and is fully scoped under body.zenx-admin-skin, so disabling the
- * skin (or the plugin) restores the stock admin exactly.
+ * and is fully scoped under body.zenx-admin-skin, so turning the
+ * skin off restores the stock admin - with one exception: the
+ * guarded Zen Books header pill below, shown only when the Zen
+ * Books plugin is installed and this signed-in admin's profile may
+ * open it (check_page), even with the skin off. Uninstalling zenX
+ * Admin removes the pill; saved preferences are kept unless purged
+ * (see README, Uninstall).
  * @license GNU General Public License v2.0
  */
 class zcObserverJnsAdminSkin extends base
@@ -233,7 +238,7 @@ JS;
         // Product edit page redesign: regroup the stock form's fields
         // into section cards with a section nav + sticky save bar.
         // Pure DOM move of the existing fields - names/values/submit
-        // are untouched, so saving works exactly as stock.
+        // are untouched, so saving works the same as stock.
         if ($cmdEarly === 'product') {
             echo <<<'JS'
 <script>(function(){
