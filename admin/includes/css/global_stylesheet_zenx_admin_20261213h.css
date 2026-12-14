@@ -1257,11 +1257,14 @@ body.zenx-admin-skin #jTimeoutAlert .ja_btn_wrap,
 body.zenx-admin-skin #jTimedoutAlert .ja_btn_wrap {
   background:#fff !important; border-top:1px solid #e3eaf2 !important;
   padding:14px 18px 18px !important; text-align:right;
+  display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important;
+  justify-content:flex-end !important; align-items:center !important; gap:10px !important;
 }
 body.zenx-admin-skin #jTimeoutAlert .ja_btn,
 body.zenx-admin-skin #jTimedoutAlert .ja_btn {
   border:0 !important; border-radius:999px !important;
-  padding:11px 22px !important; margin:0 0 0 10px !important;
+  padding:11px 18px !important; margin:0 !important;
+  white-space:nowrap !important; flex:0 1 auto !important;
   font-size:15px !important; font-weight:700 !important; color:#fff !important;
   text-shadow:none !important; box-shadow:0 8px 18px rgba(27,58,92,.25);
   transition:filter .15s ease, transform .15s ease;
@@ -1293,3 +1296,13 @@ body.zenx-admin-skin.zenx-dark #jTimeoutAlert .ja_body b,
 body.zenx-admin-skin.zenx-dark #jTimedoutAlert .ja_body b { color:#e8eef6 !important; }
 body.zenx-admin-skin.zenx-dark #jTimeoutAlert .ja_btn_wrap,
 body.zenx-admin-skin.zenx-dark #jTimedoutAlert .ja_btn_wrap { border-top-color:#333c48 !important; }
+@media (max-width:450px) {
+  body.zenx-admin-skin #jTimeoutAlert .ja_btn_wrap,
+  body.zenx-admin-skin #jTimedoutAlert .ja_btn_wrap {
+    padding:12px 12px 14px !important; gap:8px !important;
+  }
+  body.zenx-admin-skin #jTimeoutAlert .ja_btn,
+  body.zenx-admin-skin #jTimedoutAlert .ja_btn {
+    padding:10px 12px !important; font-size:14px !important;
+  }
+}

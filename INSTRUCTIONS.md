@@ -3,7 +3,10 @@
 ## Pick your colors
 
 1. Admin > **Tools > zenX Admin**.
-2. **Skin on** - uncheck to go back to the stock admin look.
+2. **Skin on** - uncheck to go back to the stock admin look. (One
+   exception: if the Zen Books plugin is installed, its **Zen Books**
+   shortcut pill stays in the top header even with the skin off - see
+   Notes below.)
 3. Pick a **theme** swatch (Navy, Teal, Burgundy, Forest, Charcoal,
    Purple, Slate), or pick **Custom** and choose your own
    **primary** (header/table headings) and **accent** (buttons/links) colors.
@@ -17,13 +20,20 @@
 
 ## Notes
 
-- Nothing in core Zen Cart is modified. Disabling the skin, or
-  uninstalling the plugin in Plugin Manager, restores the stock admin.
+- Nothing in core Zen Cart is modified. Disabling the skin restores
+  the stock admin, except for the Zen Books shortcut below.
+  Uninstalling the plugin in Plugin Manager removes everything,
+  shortcut included.
+- **Zen Books shortcut:** if the Zen Books plugin is installed, a pill
+  labeled **Zen Books** appears in the admin top header. It is only
+  shown to signed-in admins whose profile may open the Zen Books page
+  (`check_page()`), and it stays visible even when the skin is switched
+  off for that admin. If Zen Books is not installed, no button appears.
 - Saved color preferences are kept if you uninstall and reinstall.
 - The skin applies on the next page load after saving.
 
 ## Layout
-Completely different from stock: menu where you want it - left sidebar (default), right sidebar, top bar, or bottom bar, per admin in Tools > zenX Admin (the stock menu, moved - same links and permissions, sections that fly out to the right on hover like a mega menu - the sidebar list never moves, long sections go two columns and scroll inside the panel (click still works on touch, inline accordion on mobile), collapse button, off-canvas on mobile), modern topbar with pill search boxes and a per-admin header style (Gradient default, Solid, Glass, Minimal, or Dark - Tools > zenX Admin) (responsive: brand ellipsizes, Home/Storefront go icons-only, then timezone/date drop at narrow widths so the searches never clip under the date), new dashboard (today + 7-day cards, low stock, recent orders; stock KPI bars hidden, chart/status zones restyled). Color presets/custom colors and light/dark still apply. Skin off = stock admin exactly.
+Completely different from stock: menu where you want it - left sidebar (default), right sidebar, top bar, or bottom bar, per admin in Tools > zenX Admin (the stock menu, moved - same links and permissions, sections that fly out to the right on hover like a mega menu - the sidebar list never moves, long sections go two columns and scroll inside the panel (click still works on touch, inline accordion on mobile), collapse button, off-canvas on mobile), modern topbar with pill search boxes and a per-admin header style (Gradient default, Solid, Glass, Minimal, or Dark - Tools > zenX Admin) (responsive: brand ellipsizes, Home/Storefront go icons-only, then timezone/date drop at narrow widths so the searches never clip under the date), new dashboard (today + 7-day cards, low stock, recent orders; stock KPI bars hidden, chart/status zones restyled). Color presets/custom colors and light/dark still apply. Skin off = stock admin, apart from the Zen Books header shortcut when Zen Books is installed (see Notes above).
 
 Dashboard: zenX cards on top (stock colored KPI bars hidden - they duplicate the cards); sales chart, Orders by Status, recent-orders table and bottom widgets are kept and restyled as zenX panels in your theme colors. Tools > zenX Admin has a toggle to hide those panels for a clean cards-only dashboard (recent orders list then shows under the cards, so nothing is lost or duplicated).
 Top Sellers widget rows are compact: 48px square-cropped thumbnails and rounded sold quantities.
@@ -34,7 +44,8 @@ Dashboard widgets: Tools > zenX Admin - choose which extra panels fill the blank
 With the skin on, Catalog > Categories/Products gets the zenX look:
 gradient header, square product thumbnails, green/red status pills,
 pill action buttons, and search/filter controls in cards. Skin off
-restores the stock page.
+restores the stock page (the Zen Books header shortcut aside, when
+Zen Books is installed).
 
 ## Product edit page
 Catalog > Categories/Products > edit a product: fields sit in

@@ -7,7 +7,7 @@
  * Zen Cart loads in <head>), so there is no flash of stock admin; the
  * class/variable output below is the fallback for pages that never
  * load the head file. The stylesheet is auto-loaded in the head by
- * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261212g.css)
+ * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261213h.css)
  * and is fully scoped under body.zenx-admin-skin, so disabling the
  * skin (or the plugin) restores the stock admin exactly.
  * @license GNU General Public License v2.0
@@ -24,6 +24,7 @@ class zcObserverJnsAdminSkin extends base
         if (empty($_SESSION['admin_id'])) {
             return;
         }
+        $this->zenBooksHeaderButton();
         $manager = dirname(__DIR__) . '/JnsAdminSkinManager.php';
         if (!file_exists($manager)) {
             return;
@@ -586,5 +587,62 @@ JS;
         echo '<script>requestAnimationFrame(function(){'
             . 'document.documentElement.classList.remove("zenx-pending");});</script>' . "\n";
 
+    }
+
+    /**
+     * Zen Books shortcut pill in the admin top header. Only when the
+     * Zen Books plugin is installed AND this admin's profile may open
+     * its page (check_page); signed-out admins never reach here.
+     * Injected at footer into the stock header DOM - no core edits,
+     * and it shows even if the per-admin skin is switched off.
+     */
+    private function zenBooksHeaderButton()
+    {
+        if (!defined('FILENAME_JNS_CHECKS') || !function_exists('zen_href_link')
+            || !function_exists('check_page')) {
+            return;
+        }
+        if (!check_page(FILENAME_JNS_CHECKS, '')) {
+            return;
+        }
+        $href = zen_href_link(FILENAME_JNS_CHECKS);
+        $active = (($_GET['cmd'] ?? '') === FILENAME_JNS_CHECKS);
+        echo '<style>'
+            . '.top-tier.zenx-has-zen-books-btn .navbar-header{display:flex;align-items:center;min-width:0;}'
+            . '.top-tier.zenx-has-zen-books-btn .navbar-brand{flex:0 1 auto;}'
+            . '#zenx-zen-books-btn{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;'
+            . 'margin:8px 4px;padding:7px 14px;border-radius:999px;'
+            . 'background:linear-gradient(90deg,var(--zenx-accent,#2f80ed),var(--zenx-primary,#1b3a5c));'
+            . 'color:#fff!important;font-weight:800;line-height:1.2;white-space:nowrap;'
+            . 'text-decoration:none!important;box-shadow:0 3px 10px rgba(0,0,0,.22);'
+            . 'transition:transform .15s ease,box-shadow .15s ease;}'
+            . '#zenx-zen-books-btn:hover,#zenx-zen-books-btn:focus{transform:translateY(-1px);'
+            . 'box-shadow:0 6px 16px rgba(0,0,0,.28);color:#fff!important;}'
+            . '#zenx-zen-books-btn.zenx-zen-books-active{outline:2px solid #fff;outline-offset:-4px;}'
+            . '@media (max-width:1500px) and (min-width:768px){'
+            . '.top-tier.zenx-has-zen-books-btn .navbar-brand{max-width:185px;}}'
+            . '@media (max-width:1240px) and (min-width:768px){'
+            . '.top-tier.zenx-has-zen-books-btn .navbar-brand{max-width:150px;}}'
+            . '@media (max-width:1080px) and (min-width:768px){'
+            . '.top-tier.zenx-has-zen-books-btn .navbar-brand{max-width:118px;}}'
+            . '@media (max-width:767px){'
+            . '.top-tier.zenx-has-zen-books-btn .navbar-header{width:100%;}'
+            . '.top-tier.zenx-has-zen-books-btn .navbar-brand{order:1;}'
+            . '#zenx-zen-books-btn{order:2;float:none;margin:8px 4px 8px auto;padding:7px 10px;font-size:13px;}'
+            . '.top-tier.zenx-has-zen-books-btn .navbar-toggle{order:3;float:none;margin-left:8px;}'
+            . '.top-tier.zenx-has-zen-books-btn .navbar-brand{max-width:calc(100vw - 212px)!important;}}'
+            . '</style>' . "\n";
+        echo '<script>(function(){'
+            . 'if(document.getElementById("zenx-zen-books-btn"))return;'
+            . 'var nav=document.querySelector(".top-tier");'
+            . 'var head=document.querySelector(".top-tier .navbar-header");'
+            . 'if(!nav||!head)return;'
+            . 'var a=document.createElement("a");a.id="zenx-zen-books-btn";'
+            . 'a.href=' . json_encode($href) . ';'
+            . 'a.title="Open Zen Books";a.setAttribute("aria-label","Open Zen Books");'
+            . ($active ? 'a.className="zenx-zen-books-active";a.setAttribute("aria-current","page");' : '')
+            . 'a.innerHTML=\'<i class="fa fa-book" aria-hidden="true"></i><span>Zen Books</span>\';'
+            . 'head.appendChild(a);nav.classList.add("zenx-has-zen-books-btn");'
+            . '})();</script>' . "\n";
     }
 }
