@@ -36,6 +36,14 @@ light/dark mode, and dashboard cards - without touching core files.
 2. Admin > Modules > Plugin Manager > zenX Admin > Install.
 3. Admin > Tools > zenX Admin - pick your theme/colors/mode, Save.
 
+## Upgrade
+
+Copy the new `JnsAdminSkin` folder over `zc_plugins/JnsAdminSkin/` (keep the
+version folder), then Admin > Modules > Plugin Manager > zenX Admin >
+Upgrade when prompted. Upgrading runs the same idempotent schema step as
+installing and preserves every admin's saved preferences and the
+settings-page profile permissions. No external service is contacted.
+
 Installing (and upgrading) is the only time the plugin touches the
 database schema: it creates its preferences table if needed and adds
 any missing columns, preserving existing saved preferences. Normal

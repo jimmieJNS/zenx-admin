@@ -1,5 +1,21 @@
 # zenX Admin - Instructions
 
+## Install
+
+1. Copy `JnsAdminSkin` into `zc_plugins/` (keep the `v1.0.0` folder inside).
+2. Admin > Modules > Plugin Manager > zenX Admin > Install. This creates
+   the `<prefix>jns_admin_skin_prefs` table if needed and registers
+   Tools > zenX Admin for every admin profile.
+3. Admin > Tools > zenX Admin - pick your theme/colors/mode, Save.
+
+## Upgrade
+
+Copy the new folder over `zc_plugins/JnsAdminSkin/`, then Plugin Manager >
+zenX Admin > Upgrade when prompted. The schema step is idempotent (adds
+missing columns only) and preserves saved preferences. No external
+service is contacted; the optional Zen Books / House Credit dashboard
+widgets only read those plugins' tables when they exist.
+
 ## Pick your colors
 
 1. Admin > **Tools > zenX Admin**.

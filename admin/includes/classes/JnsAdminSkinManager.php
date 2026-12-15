@@ -332,6 +332,13 @@ class JnsAdminSkinManager
         } elseif ($cmd !== '') {
             $classes[] = 'zenx-page-generic';
         }
+        // Per-page hook for every admin page (plugin pages included),
+        // e.g. zenx-cmd-sitemapxml, so the stylesheet can target one
+        // legacy plugin page without touching its files.
+        $cmdClass = preg_replace('/[^a-z0-9_-]+/', '-', strtolower($cmd));
+        if ($cmdClass !== '' && $cmdClass !== '-') {
+            $classes[] = 'zenx-cmd-' . trim($cmdClass, '-');
+        }
         return $classes;
     }
 
@@ -526,6 +533,16 @@ class JnsAdminSkinManager
         }
     }
 
+    /** Actual name of a companion plugin table, honouring DB_PREFIX. */
+    private static function resolvedTable(string $name): string
+    {
+        $prefix = defined('DB_PREFIX') ? (string)DB_PREFIX : '';
+        if ($prefix !== '' && self::tableExists($prefix . $name)) {
+            return $prefix . $name;
+        }
+        return self::tableExists($name) ? $name : '';
+    }
+
     /**
      * Optional dashboard panels filling the blank middle of admin home.
      * Generic store data always; Zen Books tax transfers and House
@@ -558,8 +575,9 @@ class JnsAdminSkinManager
             $week = $collected($weekStart, $weekEnd);
             $month = $collected($monthStart, $monthEnd);
             $recorded = null;
-            if (self::tableExists('jns_checks_register_entries')) {
-                $q = $db->Execute("SELECT COALESCE(SUM(-amount_cents),0) s FROM jns_checks_register_entries" .
+            $checksTable = self::resolvedTable('jns_checks_register_entries');
+            if ($checksTable !== '') {
+                $q = $db->Execute("SELECT COALESCE(SUM(-amount_cents),0) s FROM " . $checksTable .
                     " WHERE type IN ('tax_transfer','tax_payment') AND status <> 'void'" .
                     " AND entry_date >= '" . $monthStart . "' AND entry_date < '" . $monthEnd . "'");
                 $recorded = (int)$q->fields['s'];
@@ -573,14 +591,16 @@ class JnsAdminSkinManager
         } catch (Throwable $e) {
         }
         try {
-            if (self::tableExists('jns_house_credit_accounts')) {
+            $hcAccounts = self::resolvedTable('jns_house_credit_accounts');
+            $hcLedger = self::resolvedTable('jns_house_credit_ledger');
+            if ($hcAccounts !== '' && $hcLedger !== '') {
                 $rows = [];
                 $total = 0;
                 $q = $db->Execute("SELECT a.customers_id, a.credit_limit_cents, a.status," .
                     " c.customers_firstname, c.customers_lastname," .
-                    " COALESCE((SELECT SUM(l.amount_cents) FROM jns_house_credit_ledger l" .
+                    " COALESCE((SELECT SUM(l.amount_cents) FROM " . $hcLedger . " l" .
                     " WHERE l.account_id = a.account_id),0) AS balance_cents" .
-                    " FROM jns_house_credit_accounts a" .
+                    " FROM " . $hcAccounts . " a" .
                     " LEFT JOIN " . TABLE_CUSTOMERS . " c ON c.customers_id = a.customers_id" .
                     " ORDER BY balance_cents DESC LIMIT 6");
                 while (!$q->EOF) {
@@ -594,9 +614,9 @@ class JnsAdminSkinManager
                     }
                     $q->MoveNext();
                 }
-                $q = $db->Execute("SELECT COALESCE(SUM(amount_cents),0) s FROM jns_house_credit_ledger");
+                $q = $db->Execute("SELECT COALESCE(SUM(amount_cents),0) s FROM " . $hcLedger);
                 $total = max(0, (int)$q->fields['s']);
-                $q = $db->Execute("SELECT COUNT(*) n FROM jns_house_credit_accounts WHERE status = 'active'");
+                $q = $db->Execute("SELECT COUNT(*) n FROM " . $hcAccounts . " WHERE status = 'active'");
                 $p['house_credit'] = ['rows' => $rows, 'total_cents' => $total,
                                       'active_n' => (int)$q->fields['n']];
             }
