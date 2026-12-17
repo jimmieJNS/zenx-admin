@@ -3,6 +3,9 @@
 A modern skin for the Zen Cart admin: color themes, your own colors,
 light/dark mode, and dashboard cards - without touching core files.
 
+Version 1.0.1, for Zen Cart 2.2.0 - 2.2.2.
+Source and updates: https://github.com/jimmieJNS/zenx-admin
+
 ## What it does
 
 - **Color themes:** Navy, Teal, Burgundy, Forest, Charcoal, Purple, Slate -
@@ -20,9 +23,8 @@ light/dark mode, and dashboard cards - without touching core files.
   if the Zen Books plugin is also installed, its header shortcut pill
   (below) stays visible even with the skin off, for signed-in admins
   whose profile may open Zen Books (`check_page()`). Uninstalling
-  zenX Admin removes the skin and the shortcut pill, but deliberately
-  keeps everyone's saved preferences (see Uninstall below) - it does
-  not remove everything unless you purge it.
+  zenX Admin removes everything, including everyone's saved
+  preferences (see Uninstall below).
 - **Zen Books shortcut:** when the Zen Books plugin is installed, a pill
   labeled **Zen Books** sits in the admin top header for quick access.
   It only appears for signed-in admins whose profile is allowed to open
@@ -32,17 +34,27 @@ light/dark mode, and dashboard cards - without touching core files.
 
 ## Install
 
-1. Copy `JnsAdminSkin` into `zc_plugins/` (keep the `v1.0.0` folder inside).
+1. Unzip the package and copy its `zc_plugins/JnsAdminSkin` folder
+   into your store's `zc_plugins/` folder, so the plugin sits at
+   `zc_plugins/JnsAdminSkin/v1.0.1/` (keep the `v1.0.1` folder inside).
 2. Admin > Modules > Plugin Manager > zenX Admin > Install.
 3. Admin > Tools > zenX Admin - pick your theme/colors/mode, Save.
 
+Install grants the settings page to the **Superuser** profile only,
+because that page can also change the store-wide login background.
+If every admin should set their own colors, a superuser can grant
+their profiles access in Admin > Tools > Admin Profiles.
+
 ## Upgrade
 
-Copy the new `JnsAdminSkin` folder over `zc_plugins/JnsAdminSkin/` (keep the
-version folder), then Admin > Modules > Plugin Manager > zenX Admin >
-Upgrade when prompted. Upgrading runs the same idempotent schema step as
+Copy the new version folder into `zc_plugins/JnsAdminSkin/` (for
+example `zc_plugins/JnsAdminSkin/v1.0.1/` alongside the old one), then
+Admin > Modules > Plugin Manager > zenX Admin > Upgrade when
+prompted. Upgrading runs the same idempotent schema step as
 installing and preserves every admin's saved preferences and the
-settings-page profile permissions. No external service is contacted.
+existing settings-page profile permissions. No external service is
+contacted. Once the upgrade is verified, the old version folder can
+be deleted.
 
 Installing (and upgrading) is the only time the plugin touches the
 database schema: it creates its preferences table if needed and adds
@@ -51,26 +63,19 @@ admin page loads never run schema changes.
 
 ## Uninstall
 
-Admin > Modules > Plugin Manager > zenX Admin > Uninstall is
-**non-destructive**: it only deregisters the Tools > zenX Admin page.
-The skin and the Zen Books header pill stop showing, but the
-preferences table (every admin's saved theme/colors/mode) and the
-generated login-background stylesheet are kept on purpose, so
-reinstalling later restores everyone's settings.
+Admin > Modules > Plugin Manager > zenX Admin > Uninstall removes
+**everything** zenX Admin added:
 
-To remove zenX Admin completely (purge), after uninstalling:
+- the Tools > zenX Admin page registration and every profile grant
+  for it,
+- the preferences table - **every admin's saved theme, colors and
+  mode are deleted**, and
+- the generated login-background stylesheet in the plugin folder.
 
-1. Drop the preferences table. Replace `<prefix>` with your store's
-   database table prefix (`DB_PREFIX` in
-   `includes/configure.php` - often `zen_`, sometimes empty):
-
-   ```sql
-   DROP TABLE IF EXISTS <prefix>jns_admin_skin_prefs;
-   ```
-
-2. Delete the generated login-background stylesheet(s):
-   `zc_plugins/JnsAdminSkin/v1.0.0/admin/includes/css/global_stylesheet_zenx_login_*.css`
-3. Remove the plugin folder: `zc_plugins/JnsAdminSkin/`
+The skin and the Zen Books header pill stop showing. Saved colors
+cannot be recovered after uninstalling; reinstalling starts everyone
+from the defaults. After uninstalling, remove the plugin folder
+`zc_plugins/JnsAdminSkin/` to finish.
 
 ## License
 
@@ -82,7 +87,7 @@ Completely different from stock: menu where you want it - left sidebar (default)
 Dashboard: zenX cards on top (stock colored KPI bars hidden - they duplicate the cards); sales chart, Orders by Status, recent-orders table and bottom widgets are kept and restyled as zenX panels in your theme colors. Tools > zenX Admin has a toggle to hide those panels for a clean cards-only dashboard (recent orders list then shows under the cards, so nothing is lost or duplicated).
 Top Sellers widget rows are compact: 48px square-cropped thumbnails (tall plank photos no longer stretch the panel) and sold quantities are rounded to whole numbers.
 
-Dashboard widgets are choosable per admin (tax set-aside, house credit, low stock, recent customers, quick links) with Cards / List / Compact styles, filling the blank middle of the admin home.
+Dashboard widgets are choosable per admin (tax set-aside, house credit, low stock, recent customers, quick links) with Cards / List / Compact styles, filling the blank middle of the admin home. They show independently of the dashboard cards - turning cards off does not hide the widget panels.
 
 Categories/Products listing is restyled too: gradient table header, square
 thumbnails, status pills, pill action buttons, card-style search/filter bar.

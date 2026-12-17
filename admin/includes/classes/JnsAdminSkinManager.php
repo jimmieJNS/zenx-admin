@@ -89,8 +89,10 @@ class JnsAdminSkinManager
         foreach ($columns as $col => $def) {
             $defs[] = $col . ' ' . $def;
         }
+        // No ENGINE clause: fresh tables use the server default
+        // engine. Existing tables keep whatever engine they have.
         $db->Execute("CREATE TABLE IF NOT EXISTS " . TABLE_JNS_ADMIN_SKIN_PREFS . " (" .
-            implode(', ', $defs) . ", PRIMARY KEY (admin_id)) ENGINE=MyISAM");
+            implode(', ', $defs) . ", PRIMARY KEY (admin_id))");
         // Migration for tables created by older versions: add any
         // missing columns (appended; column order does not matter,
         // every query names its columns). Existing rows are untouched
@@ -109,15 +111,32 @@ class JnsAdminSkinManager
         }
     }
 
-    public static function cleanWidgets($w): array
+    /**
+     * Normalize widget on/off values. With $submitted = false (reading
+     * stored prefs) missing keys take the all-on defaults. With
+     * $submitted = true the array is a submitted form state and is
+     * authoritative: a widget missing from it was unchecked, so it is
+     * OFF - browsers send nothing for unchecked boxes.
+     */
+    public static function cleanWidgets($w, bool $submitted = false): array
     {
-        $out = self::widgetDefaults();
+        $out = $submitted
+            ? array_map(static function () { return 0; }, self::widgetDefaults())
+            : self::widgetDefaults();
         if (is_array($w)) {
             foreach ($out as $k => $v) {
-                if (array_key_exists($k, $w)) $out[$k] = !empty($w[$k]) ? 1 : 0;
+                if (array_key_exists($k, $w)) {
+                    $out[$k] = (is_scalar($w[$k]) && !empty($w[$k])) ? 1 : 0;
+                }
             }
         }
         return $out;
+    }
+
+    /** Scalar string from untrusted input; arrays/objects become ''. */
+    private static function str($v): string
+    {
+        return is_string($v) ? $v : (is_int($v) || is_float($v) ? (string)$v : '');
     }
 
     private static function rowToPrefs(array $r): array
@@ -127,18 +146,18 @@ class JnsAdminSkinManager
         // instead of raising undefined-key warnings.
         $d = self::defaults();
         return ['enabled' => isset($r['enabled']) ? (int)$r['enabled'] : $d['enabled'],
-                'preset' => isset(self::presets()[$r['preset'] ?? '']) ? $r['preset'] : $d['preset'],
-                'primary' => self::cleanColor((string)($r['primary_color'] ?? ''), $d['primary']),
-                'accent' => self::cleanColor((string)($r['accent_color'] ?? ''), $d['accent']),
-                'mode' => ($r['mode'] ?? '') === 'dark' ? 'dark' : 'light',
+                'preset' => isset(self::presets()[self::str($r['preset'] ?? '')]) ? self::str($r['preset']) : $d['preset'],
+                'primary' => self::cleanColor($r['primary_color'] ?? '', $d['primary']),
+                'accent' => self::cleanColor($r['accent_color'] ?? '', $d['accent']),
+                'mode' => self::str($r['mode'] ?? '') === 'dark' ? 'dark' : 'light',
                 'cards' => isset($r['cards']) ? (int)$r['cards'] : $d['cards'],
                 'stock_widgets' => isset($r['stock_widgets']) ? (int)$r['stock_widgets'] : 1,
                 'panels' => isset($r['panels']) ? (int)$r['panels'] : 1,
-                'panel_style' => in_array($r['panel_style'] ?? '', ['cards','list','compact'], true) ? $r['panel_style'] : 'cards',
-                'widgets' => self::cleanWidgets(isset($r['widgets']) ? json_decode((string)$r['widgets'], true) : null),
-                'menu_position' => in_array($r['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $r['menu_position'] : 'left',
-                'login_background' => isset(self::loginBackgrounds()[$r['login_background'] ?? '']) ? $r['login_background'] : 'splash',
-                'topbar_style' => isset(self::topbarStyles()[$r['topbar_style'] ?? '']) ? $r['topbar_style'] : 'gradient'];
+                'panel_style' => in_array(self::str($r['panel_style'] ?? ''), ['cards','list','compact'], true) ? self::str($r['panel_style']) : 'cards',
+                'widgets' => self::cleanWidgets(isset($r['widgets']) && is_string($r['widgets']) ? json_decode($r['widgets'], true) : null),
+                'menu_position' => in_array(self::str($r['menu_position'] ?? ''), ['left','right','top','bottom'], true) ? self::str($r['menu_position']) : 'left',
+                'login_background' => isset(self::loginBackgrounds()[self::str($r['login_background'] ?? '')]) ? self::str($r['login_background']) : 'splash',
+                'topbar_style' => isset(self::topbarStyles()[self::str($r['topbar_style'] ?? '')]) ? self::str($r['topbar_style']) : 'gradient'];
     }
 
     /**
@@ -172,8 +191,11 @@ class JnsAdminSkinManager
         // behind, the write below fails soft instead of fataling the
         // settings page; running Install/Upgrade in Plugin Manager
         // creates the table and saving then works.
+        // Every field is validated as a scalar string first: a field
+        // sent as an array (preset[], primary[], ...) must fall back
+        // to its default, never fatal.
         $presets = self::presets();
-        $preset = isset($presets[$p['preset'] ?? '']) ? $p['preset'] : 'navy';
+        $preset = isset($presets[self::str($p['preset'] ?? '')]) ? self::str($p['preset']) : 'navy';
         if ($preset !== 'custom') {
             $primary = $presets[$preset]['primary'];
             $accent = $presets[$preset]['accent'];
@@ -190,14 +212,18 @@ class JnsAdminSkinManager
             $db->Execute("REPLACE INTO " . TABLE_JNS_ADMIN_SKIN_PREFS .
                 " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, login_background, topbar_style, date_modified) VALUES (" .
                 (int)$adminId . ", " . (!empty($p['enabled']) ? 1 : 0) . ", '" . zen_db_input($preset) . "', '" .
-                $primary . "', '" . $accent . "', '" . (($p['mode'] ?? '') === 'dark' ? 'dark' : 'light') . "', " .
+                $primary . "', '" . $accent . "', '" . (self::str($p['mode'] ?? '') === 'dark' ? 'dark' : 'light') . "', " .
                 (!empty($p['cards']) ? 1 : 0) . ", " . (!isset($p['stock_widgets']) || !empty($p['stock_widgets']) ? 1 : 0) . ", " .
                 (!isset($p['panels']) || !empty($p['panels']) ? 1 : 0) . ", '" .
-                (in_array($p['panel_style'] ?? '', ['cards','list','compact'], true) ? $p['panel_style'] : 'cards') . "', '" .
-                zen_db_input(json_encode(self::cleanWidgets($p['widgets'] ?? null))) . "', '" .
-                (in_array($p['menu_position'] ?? '', ['left','right','top','bottom'], true) ? $p['menu_position'] : 'left') . "', '" .
-                (isset(self::loginBackgrounds()[$p['login_background'] ?? '']) ? $p['login_background'] : 'splash') . "', '" .
-                (isset(self::topbarStyles()[$p['topbar_style'] ?? '']) ? $p['topbar_style'] : 'gradient') . "', NOW())");
+                (in_array(self::str($p['panel_style'] ?? ''), ['cards','list','compact'], true) ? self::str($p['panel_style']) : 'cards') . "', '" .
+                // A widgets array in $p is a submitted form state:
+                // widgets missing from it were unchecked = off.
+                zen_db_input(json_encode(array_key_exists('widgets', $p)
+                    ? self::cleanWidgets($p['widgets'], true)
+                    : self::widgetDefaults())) . "', '" .
+                (in_array(self::str($p['menu_position'] ?? ''), ['left','right','top','bottom'], true) ? self::str($p['menu_position']) : 'left') . "', '" .
+                (isset(self::loginBackgrounds()[self::str($p['login_background'] ?? '')]) ? self::str($p['login_background']) : 'splash') . "', '" .
+                (isset(self::topbarStyles()[self::str($p['topbar_style'] ?? '')]) ? self::str($p['topbar_style']) : 'gradient') . "', NOW())");
         } catch (Throwable $e) {
         }
         self::saveLoginBackground($p['login_background'] ?? 'splash');
@@ -219,8 +245,8 @@ class JnsAdminSkinManager
             // table that predates that column reads as the default
             // instead of erroring.
             $q = $db->Execute("SELECT * FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " WHERE admin_id = 0");
-            if (!$q->EOF && isset(self::loginBackgrounds()[$q->fields['login_background'] ?? ''])) {
-                return $q->fields['login_background'];
+            if (!$q->EOF && isset(self::loginBackgrounds()[self::str($q->fields['login_background'] ?? '')])) {
+                return self::str($q->fields['login_background']);
             }
         } catch (Throwable $e) {
         }
@@ -232,9 +258,10 @@ class JnsAdminSkinManager
      * stylesheet the (pre-auth) login page auto-loads. The choice is
      * in the filename, so switching is never stuck behind CSS cache.
      */
-    public static function saveLoginBackground(string $choice): void
+    public static function saveLoginBackground($choice): void
     {
         global $db;
+        $choice = self::str($choice);
         if (!isset(self::loginBackgrounds()[$choice])) $choice = 'splash';
         try {
             // No schema work at runtime (installer only); if the table
@@ -256,8 +283,9 @@ class JnsAdminSkinManager
         self::writeLoginBackgroundCss($choice);
     }
 
-    public static function writeLoginBackgroundCss(string $choice): void
+    public static function writeLoginBackgroundCss($choice): void
     {
+        $choice = self::str($choice);
         if (!isset(self::loginBackgrounds()[$choice])) $choice = 'splash';
         $dir = dirname(__DIR__) . '/css';
         $rules = [
@@ -279,9 +307,40 @@ class JnsAdminSkinManager
         }
     }
 
-    public static function cleanColor(string $c, string $fallback): string
+    public static function cleanColor($c, string $fallback): string
     {
-        return preg_match('/^#[0-9a-fA-F]{6}$/', trim($c)) ? strtolower(trim($c)) : $fallback;
+        $c = trim(self::str($c));
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $c) ? strtolower($c) : $fallback;
+    }
+
+    /**
+     * Left symbol of the store's default currency, for dashboard
+     * money figures. Falls back to '$' when the currency cannot be
+     * resolved. Cached per request.
+     */
+    public static function currencySymbol(): string
+    {
+        static $symbol = null;
+        if ($symbol !== null) {
+            return $symbol;
+        }
+        $symbol = '$';
+        global $db;
+        if (!defined('TABLE_CURRENCIES') || !defined('DEFAULT_CURRENCY') || empty($db)) {
+            return $symbol;
+        }
+        try {
+            $code = preg_replace('/[^A-Za-z]/', '', (string)DEFAULT_CURRENCY);
+            if ($code !== '') {
+                $q = $db->Execute("SELECT symbol_left FROM " . TABLE_CURRENCIES .
+                    " WHERE code = '" . $code . "' LIMIT 1");
+                if (!$q->EOF && trim((string)$q->fields['symbol_left']) !== '') {
+                    $symbol = trim((string)$q->fields['symbol_left']);
+                }
+            }
+        } catch (Throwable $e) {
+        }
+        return $symbol;
     }
 
     /**
@@ -292,10 +351,10 @@ class JnsAdminSkinManager
      */
     public static function bodyClasses(array $prefs, string $cmd): array
     {
-        $menuPos = in_array($prefs['menu_position'] ?? '', ['left','right','top','bottom'], true)
-            ? $prefs['menu_position'] : 'left';
-        $topbar = isset(self::topbarStyles()[$prefs['topbar_style'] ?? ''])
-            ? $prefs['topbar_style'] : 'gradient';
+        $menuPos = in_array(self::str($prefs['menu_position'] ?? ''), ['left','right','top','bottom'], true)
+            ? self::str($prefs['menu_position']) : 'left';
+        $topbar = isset(self::topbarStyles()[self::str($prefs['topbar_style'] ?? '')])
+            ? self::str($prefs['topbar_style']) : 'gradient';
         $classes = ['zenx-admin-skin', 'zenx-menu-' . $menuPos, 'zenx-topbar-' . $topbar];
         if (($prefs['mode'] ?? '') === 'dark') {
             $classes[] = 'zenx-dark';

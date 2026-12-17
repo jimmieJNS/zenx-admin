@@ -13,8 +13,8 @@
  * guarded Zen Books header pill below, shown only when the Zen
  * Books plugin is installed and this signed-in admin's profile may
  * open it (check_page), even with the skin off. Uninstalling zenX
- * Admin removes the pill; saved preferences are kept unless purged
- * (see README, Uninstall).
+ * Admin removes the pill and everything else, including saved
+ * preferences (see README, Uninstall).
  * @license GNU General Public License v2.0
  */
 class zcObserverJnsAdminSkin extends base
@@ -44,8 +44,8 @@ class zcObserverJnsAdminSkin extends base
         // Normally already set in the head (no flash); repeated here as
         // the fallback for pages that never load the head injection.
         echo '<style>:root{--zenx-primary:' . $primary . ';--zenx-accent:' . $accent . ';}</style>' . "\n";
-        $cmdEarly = $_GET['cmd'] ?? '';
-        $bodyClasses = '"' . implode('","', JnsAdminSkinManager::bodyClasses($prefs, (string)$cmdEarly)) . '"';
+        $cmdEarly = is_string($_GET['cmd'] ?? null) ? $_GET['cmd'] : '';
+        $bodyClasses = '"' . implode('","', JnsAdminSkinManager::bodyClasses($prefs, $cmdEarly)) . '"';
         echo '<script>document.body.classList.add(' . $bodyClasses . ');</script>' . "\n";
         // Layout: move the stock main-tier menu into a left sidebar.
         // Pure DOM move - every link/permission is the stock menu's own.
@@ -394,7 +394,7 @@ JS;
         }
 
         // Dashboard cards: admin home only (no cmd, or cmd=index/home).
-        $cmd = $_GET['cmd'] ?? '';
+        $cmd = is_string($_GET['cmd'] ?? null) ? $_GET['cmd'] : '';
         if (in_array($cmd, ['', 'index', 'home'], true)) {
             // Tag the stock KPI row (CSS hides it while cards are on -
             // it duplicates them) and title the sales chart panel.
@@ -414,14 +414,15 @@ JS;
         }
         if (!empty($prefs['cards']) && in_array($cmd, ['', 'index', 'home'], true)) {
             $d = JnsAdminSkinManager::dashboardData();
+            $cur = JnsAdminSkinManager::currencySymbol();
             // Stock KPI bars are hidden in the zenX layout, so today
             // numbers live here.
             $cards = [
                 ['Orders today', (string)$d['orders_today']],
-                ['Sales today', '$' . number_format($d['sales_today'], 2)],
+                ['Sales today', $cur . number_format($d['sales_today'], 2)],
                 ['New customers today', (string)$d['customers_today']],
                 ['Orders (7 days)', (string)$d['orders_week']],
-                ['Sales (7 days)', '$' . number_format($d['sales_week'], 2)],
+                ['Sales (7 days)', $cur . number_format($d['sales_week'], 2)],
                 ['Low stock (1-5)', (string)$d['low_stock']],
             ];
             $html = '<div class="zenx-cards">';
@@ -435,7 +436,8 @@ JS;
                 $html .= '<div class="zenx-recent"><strong>Recent orders</strong><ul>';
                 foreach ($d['recent'] as $o) {
                     $html .= '<li>#' . (int)$o['orders_id'] . ' - ' .
-                        htmlspecialchars((string)$o['customers_name'], ENT_QUOTES) . ' - $' .
+                        htmlspecialchars((string)$o['customers_name'], ENT_QUOTES) . ' - ' .
+                        htmlspecialchars($cur, ENT_QUOTES) .
                         number_format((float)$o['order_total'], 2) . ' - ' .
                         htmlspecialchars((string)$o['date_purchased'], ENT_QUOTES) . '</li>';
                 }
@@ -464,13 +466,19 @@ JS;
                 . 'nav.parentNode.insertBefore(d,nav.nextSibling);}'
                 . '})();</script>' . "\n";
 
+        }
         // Optional panels filling the blank middle of the dashboard.
         // Each widget is choosable per-admin; style cards/list/compact.
+        // Independent of the dashboard cards above: panels show when
+        // this admin has them on, whether or not cards are on.
         if (!empty($prefs['panels']) && in_array($cmd, ['', 'index', 'home'], true)) {
             $w = JnsAdminSkinManager::cleanWidgets($prefs['widgets'] ?? null);
             if (in_array(1, $w, true)) {
                 $panels = JnsAdminSkinManager::dashboardPanels();
-                $money = function ($cents) { return '$' . number_format(((int)$cents) / 100, 2); };
+                $cur = JnsAdminSkinManager::currencySymbol();
+                $money = function ($cents) use ($cur) {
+                    return htmlspecialchars($cur, ENT_QUOTES) . number_format(((int)$cents) / 100, 2);
+                };
                 $esc = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES); };
                 $link = function ($const, $params = '') {
                     return defined($const) && function_exists('zen_href_link')
@@ -585,7 +593,6 @@ JS;
                         . '})();</script>' . "\n";
                 }
             }
-        }
         }
         // Layout finished: reveal the page (the head injection hid the
         // stock-layout body behind html.zenx-pending to kill the flash).

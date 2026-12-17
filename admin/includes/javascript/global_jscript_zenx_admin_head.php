@@ -29,7 +29,8 @@
  * the footer observer injects when the Zen Books plugin is
  * installed and the signed-in admin may open it (check_page); it
  * shows even with the skin off. Uninstalling zenX Admin removes
- * the pill; saved preferences are kept unless purged (see README).
+ * the pill and everything else, including saved preferences
+ * (see README).
  *
  * @license GNU General Public License v2.0
  */
@@ -51,7 +52,7 @@ $zenxDark = ($zenxPrefs['mode'] ?? '') === 'dark';
 $zenxBg = $zenxDark ? '#14181f' : '#f4f6f9';
 $zenxMenuPos = in_array($zenxPrefs['menu_position'] ?? '', ['left','right','top','bottom'], true)
     ? $zenxPrefs['menu_position'] : 'left';
-$zenxClasses = JnsAdminSkinManager::bodyClasses($zenxPrefs, (string)($_GET['cmd'] ?? ''));
+$zenxClasses = JnsAdminSkinManager::bodyClasses($zenxPrefs, is_string($_GET['cmd'] ?? null) ? $_GET['cmd'] : '');
 ?>
 <style id="zenx-early-style">:root{--zenx-primary:<?php echo $zenxPrimary; ?>;--zenx-accent:<?php echo $zenxAccent; ?>;}
 html.zenx-pending{background:<?php echo $zenxBg; ?>;}

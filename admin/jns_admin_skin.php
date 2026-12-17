@@ -8,20 +8,49 @@ require_once __DIR__ . '/includes/classes/JnsAdminSkinManager.php';
 
 $adminId = (int)($_SESSION['admin_id'] ?? 0);
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
+    // CSRF check. Core only validates the security token on POSTs
+    // carrying an 'action' parameter, and this form sends none, so
+    // the token zen_draw_form() puts in the form is checked here.
+    // Without this, another web page could change a signed-in
+    // admin's settings (and the store-wide login background).
+    $zenxTokenOk = isset($_SESSION['securityToken'], $_POST['securityToken'])
+        && is_string($_POST['securityToken'])
+        && hash_equals((string)$_SESSION['securityToken'], $_POST['securityToken']);
+    if (!$zenxTokenOk) {
+        $messageStack->add_session('zenX Admin settings were NOT saved: the form security token was missing or invalid. Please reload the page and try again.', 'error');
+        zen_redirect(zen_href_link(FILENAME_JNS_ADMIN_SKIN));
+    }
+    // Scalar fields only: a field sent as an array (preset[],
+    // login_background[], primary[], ...) falls back to its default
+    // instead of causing a fatal error.
+    $zenxPostStr = static function ($key, $fallback) {
+        $v = $_POST[$key] ?? null;
+        return is_string($v) ? $v : $fallback;
+    };
+    // Widget boxes: a browser sends nothing for an unchecked box, so
+    // the submitted set is authoritative - build it from the known
+    // widget keys actually present in the POST. Unchecked = off.
+    $zenxWidgets = [];
+    $zenxPostedWidgets = is_array($_POST['widgets'] ?? null) ? $_POST['widgets'] : [];
+    foreach (array_keys(JnsAdminSkinManager::widgetDefaults()) as $zenxWidgetKey) {
+        if (!empty($zenxPostedWidgets[$zenxWidgetKey]) && is_scalar($zenxPostedWidgets[$zenxWidgetKey])) {
+            $zenxWidgets[$zenxWidgetKey] = 1;
+        }
+    }
     JnsAdminSkinManager::savePrefs($adminId, [
         'enabled' => !empty($_POST['enabled']),
-        'preset' => $_POST['preset'] ?? 'navy',
-        'primary' => $_POST['primary'] ?? '',
-        'accent' => $_POST['accent'] ?? '',
-        'mode' => $_POST['mode'] ?? 'light',
+        'preset' => $zenxPostStr('preset', 'navy'),
+        'primary' => $zenxPostStr('primary', ''),
+        'accent' => $zenxPostStr('accent', ''),
+        'mode' => $zenxPostStr('mode', 'light'),
         'cards' => !empty($_POST['cards']),
         'stock_widgets' => !empty($_POST['stock_widgets']),
         'panels' => !empty($_POST['panels']),
-        'panel_style' => $_POST['panel_style'] ?? 'cards',
-        'widgets' => is_array($_POST['widgets'] ?? null) ? $_POST['widgets'] : [],
-        'menu_position' => $_POST['menu_position'] ?? 'left',
-        'login_background' => $_POST['login_background'] ?? 'splash',
-        'topbar_style' => $_POST['topbar_style'] ?? 'gradient',
+        'panel_style' => $zenxPostStr('panel_style', 'cards'),
+        'widgets' => $zenxWidgets,
+        'menu_position' => $zenxPostStr('menu_position', 'left'),
+        'login_background' => $zenxPostStr('login_background', 'splash'),
+        'topbar_style' => $zenxPostStr('topbar_style', 'gradient'),
     ]);
     $messageStack->add_session('zenX Admin settings saved for your login.', 'success');
     zen_redirect(zen_href_link(FILENAME_JNS_ADMIN_SKIN));
@@ -44,7 +73,7 @@ $presets = JnsAdminSkinManager::presets();
      exception: if the Zen Books plugin is installed, its <strong>Zen Books</strong> shortcut
      pill stays in the top header for signed-in admins whose profile may open Zen Books
      (checked with <code>check_page()</code>), even with the skin off. Uninstalling zenX Admin
-     removes the pill; your saved settings are kept unless you purge them (see the
+     removes the pill and everything else, including saved settings (see the
      Uninstall section in the plugin README).</p>
   <?php echo zen_draw_form('zenx_admin', FILENAME_JNS_ADMIN_SKIN, '', 'post'); ?>
   <div class="form-group">
@@ -65,7 +94,7 @@ $presets = JnsAdminSkinManager::presets();
       foreach ($widgetLabels as $key => $label): ?>
       <label style="margin-right:16px;"><input type="checkbox" name="widgets[<?php echo $key; ?>]" value="1" <?php echo !empty($prefs['widgets'][$key]) ? 'checked' : ''; ?>> <?php echo $label; ?></label>
     <?php endforeach; ?>
-    <p class="help-block">Pick which widgets show. House credit only appears if that plugin is installed; tax transfers show when Zen Books is installed. Saved for your login only.</p>
+    <p class="help-block">Pick which widgets show. The extra panels show on the admin home whether or not the dashboard cards above are on. House credit only appears if that plugin is installed; tax transfers show when Zen Books is installed. Saved for your login only.</p>
     <label>Widget style</label><br>
     <?php foreach (['cards' => 'Cards', 'list' => 'List', 'compact' => 'Compact'] as $key => $label): ?>
       <label style="margin-right:16px;"><input type="radio" name="panel_style" value="<?php echo $key; ?>" <?php echo ($prefs['panel_style'] ?? 'cards') === $key ? 'checked' : ''; ?>> <?php echo $label; ?></label>
