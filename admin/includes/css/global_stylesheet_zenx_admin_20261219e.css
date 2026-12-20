@@ -210,8 +210,24 @@ body.zenx-admin-skin.zenx-dark.zenx-topbar-glass .navbar-fixed-top.top-tier {
   background:rgba(20,24,31,.72) !important; border-bottom-color:rgba(255,255,255,.12); }
 body.zenx-admin-skin.zenx-dark.zenx-topbar-minimal .navbar-fixed-top.top-tier {
   background:#1e242e !important; border-bottom-color:#333c48; }
-/* zenX POS pill in the topbar (local header.php markup, styled here) */
-.zenx-pos-pill { transition:transform .15s ease, box-shadow .15s ease; }
+/* zenX POS pill in the topbar (local header.php markup, styled here).
+   Sized to match the Zen Books / Shipping pills beside it (padding
+   7px 14px, line-height 1.2, no fixed height). The plain-button rule
+   below gives submit buttons min-height:42px, which made POS 42px
+   tall vs ~31px for the link pills (2026-12-19 screenshot) - excluded
+   there and min-height reset here:
+   renamed 20261214a -> 20261219b to bust browser cache of the
+   pre-fix file (POS still fat on screen 2026-12-19 after the fix);
+   the local inline style sets padding but no font-size/line-height,
+   so the button inherited a taller line box and looked fatter than
+   the rest of the header (2026-12-17 screenshot). !important because
+   the sizing it overrides is inline. */
+.zenx-pos-pill { transition:transform .15s ease, box-shadow .15s ease;
+  box-sizing:border-box; height:auto; min-height:0 !important;
+  max-height:32px !important;
+  padding:7px 14px !important;
+  margin:8px 4px !important; font-size:14px !important; line-height:1.2 !important; }
+.zenx-pos-pill strong, .zenx-pos-pill i.fa { font-size:14px; line-height:1.2; }
 .zenx-pos-pill:hover, .zenx-pos-pill:focus { transform:translateY(-1px);
   box-shadow:0 6px 16px rgba(0,0,0,.28) !important; color:#fff !important; }
 .zenx-pos-pill:active { transform:none; }
@@ -229,20 +245,29 @@ body.zenx-admin-skin.zenx-dark.zenx-topbar-minimal .navbar-fixed-top.top-tier {
   body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand {
     display:block; float:none; max-width:300px; padding:15px 8px;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:0; }
+  /* The collapse + both nav lists MUST be flex containers themselves:
+     without display:flex the flex sizing below is ignored, the stock
+     floats take over, and the right-floated date/time overlaps the
+     Search Customers box at laptop widths (2026-12-17 screenshot). */
   body.zenx-admin-skin.zenx-layout .top-tier #top-bar-collapse {
-    flex:1 1 auto; min-width:0; align-items:center; gap:6px; }
+    display:flex !important; flex:1 1 auto; min-width:0;
+    align-items:center; gap:6px; }
   /* POS login button wrapper (float:right inline in stock header) */
   body.zenx-admin-skin.zenx-layout .top-tier #top-bar-collapse > div {
     float:none !important; flex:0 0 auto; }
   body.zenx-admin-skin.zenx-layout .top-tier .navbar-left {
-    flex:1 1 auto; min-width:0; align-items:center; overflow:hidden; }
+    display:flex; float:none; flex:1 1 auto; min-width:0; margin:0;
+    align-items:center; }
   body.zenx-admin-skin.zenx-layout .top-tier .navbar-right {
-    flex:0 0 auto; align-items:center; margin-left:auto; }
+    display:flex; float:none; flex:0 0 auto; align-items:center;
+    margin:0 0 0 auto; }
   body.zenx-admin-skin.zenx-layout .top-tier #nav-search-orders,
   body.zenx-admin-skin.zenx-layout .top-tier #nav-search-customers {
-    flex:0 1 190px; min-width:142px; }
+    flex:1 1 180px; min-width:118px; }
   body.zenx-admin-skin.zenx-layout .top-tier #nav-goto-category {
-    flex:0 1 175px; min-width:122px; }
+    flex:1 1 155px; min-width:104px; }
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-goto-category select {
+    width:100%; min-width:0; }
   body.zenx-admin-skin.zenx-layout .top-tier .navbar-form {
     margin:0; padding:0 4px; border:0; box-shadow:none; }
   body.zenx-admin-skin.zenx-layout .top-tier .header-search { margin:0; min-width:0; }
@@ -261,22 +286,26 @@ body.zenx-admin-skin.zenx-dark.zenx-topbar-minimal .navbar-fixed-top.top-tier {
   body.zenx-admin-skin.zenx-layout .top-tier .navbar-right > li > a { padding:15px 8px; }
   body.zenx-admin-skin.zenx-layout .top-tier .currentTime { font-size:11px; padding:7px 6px; }
 }
-/* Narrower: drop the timezone line, keep the date on one line */
-@media (max-width:1380px) and (min-width:768px) {
+/* Narrower: drop the timezone line, keep the date on one line.
+   Breakpoints account for the 248px sidebar + brand + POS pill +
+   two searches + category jump + date + icon links: the old
+   1380/1240 cutoffs fired far too late, so the date sat on top of
+   Search Customers on a scaled laptop display. */
+@media (max-width:1600px) and (min-width:768px) {
   body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand { max-width:205px; }
   body.zenx-admin-skin.zenx-layout .top-tier .currentTime br,
   body.zenx-admin-skin.zenx-layout .top-tier #nav-timezone { display:none; }
   body.zenx-admin-skin.zenx-layout .top-tier #nav-search-orders,
   body.zenx-admin-skin.zenx-layout .top-tier #nav-search-customers {
-    flex-basis:172px; min-width:136px; }
+    flex-basis:168px; min-width:122px; }
 }
 /* Narrower still: date goes, searches and brand keep their room */
-@media (max-width:1240px) and (min-width:768px) {
+@media (max-width:1460px) and (min-width:768px) {
   body.zenx-admin-skin.zenx-layout .top-tier #nav-current-time { display:none !important; }
   body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand { max-width:185px; }
   body.zenx-admin-skin.zenx-layout .top-tier #nav-search-orders,
   body.zenx-admin-skin.zenx-layout .top-tier #nav-search-customers {
-    flex-basis:158px; min-width:130px; }
+    flex-basis:158px; min-width:120px; }
 }
 @media (max-width:1080px) and (min-width:992px) {
   body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand { max-width:150px; }
@@ -758,7 +787,7 @@ body.zenx-admin-skin.zenx-dark td.dataTableContent a:hover{color:#fff!important}
 
 /* Plain buttons / untyped inputs (Zen Books et al. use bare
    <button> and <input name=...> with no Bootstrap classes) */
-body.zenx-admin-skin .container-fluid button[type=submit]:not(.btn),
+body.zenx-admin-skin .container-fluid button[type=submit]:not(.btn):not(.zenx-pos-pill),
 body.zenx-admin-skin .container-fluid button:not([type]):not(.btn),
 body.zenx-admin-skin .zb-wrap button:not(.btn),
 body.zenx-admin-skin .hc-wrap button:not(.btn){
@@ -779,7 +808,7 @@ body.zenx-admin-skin.zenx-dark input[type=file]{
 body.zenx-admin-skin details>summary{cursor:pointer;font-weight:650;color:var(--zenx-primary,#1b3a5c);padding:6px 0}
 body.zenx-admin-skin.zenx-dark details>summary{color:#f1f5f9}
 
-/* ---- Zen Books (cmd=jns_checks, .zb-*) ---- */
+/* ---- Zen Books (cmd=zenx_checks, .zb-*) ---- */
 body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap{max-width:1400px;margin:0 auto;padding:20px 22px 44px;color:#22303f}
 body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap h1{margin:4px 0 16px}
 body.zenx-admin-skin.zenx-page-zenbooks .zb-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
@@ -836,7 +865,7 @@ body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap button[value=run_prev
 body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap tr[style*="ffe9e9"] td{background:#4a1f1f!important;color:#ffd9d4!important}
 body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap tr[style*="fff4d6"] td{background:#453a14!important;color:#ffefc2!important}
 
-/* ---- House Credit (cmd=jns_house_credit, .hc-*) ---- */
+/* ---- House Credit (cmd=zenx_house_credit, .hc-*) ---- */
 body.zenx-admin-skin.zenx-page-housecredit .hc-wrap{max-width:1400px;margin:0 auto;padding:20px 22px 44px}
 body.zenx-admin-skin.zenx-page-housecredit .hc-wrap h2{margin:22px 0 12px}
 body.zenx-admin-skin.zenx-page-housecredit .hc-wrap table{width:100%}
@@ -855,7 +884,7 @@ body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results li.hc-acti
 body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results small{color:#b6c2d2}
 body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-selected{color:#7ee2a0}
 
-/* ---- Time Clock (cmd=jns_time_clock; Bootstrap-5 classes on a
+/* ---- Time Clock (cmd=zenx_time_clock; Bootstrap-5 classes on a
    Bootstrap-3 admin, so card/utilities need defining) ---- */
 body.zenx-admin-skin.zenx-page-timeclock .card{background:#fff;color:#22303f;border:1px solid #e1e8f0;
   border-top:4px solid var(--zenx-accent,#2f80ed);border-radius:16px;
@@ -899,105 +928,105 @@ body.zenx-admin-skin.zenx-dark.zenx-page-timeclock .btn-outline-primary,
 body.zenx-admin-skin.zenx-dark.zenx-page-timeclock .btn-outline-warning,
 body.zenx-admin-skin.zenx-dark.zenx-page-timeclock .btn-outline-danger{background:#232b36}
 
-/* ---- Template Settings (cmd=jns_template_settings, .jns-*) ---- */
-body.zenx-admin-skin.zenx-page-templatesettings .jns-set{max-width:1400px}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-intro{color:#526274}
+/* ---- Template Settings (cmd=zenx_template_settings, .zenx-*) ---- */
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-set{max-width:1400px}
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-intro{color:#526274}
 body.zenx-admin-skin.zenx-page-templatesettings #jnsPreview,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-panel,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-tab-nav{
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-panel,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-tab-nav{
   background:#fff;border:1px solid #e1e8f0;border-radius:16px;box-shadow:0 2px 12px rgba(20,40,70,.07)}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-panel{padding:22px}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-tab-nav{overflow:hidden}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-tab-nav [role=tab]{
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-panel{padding:22px}
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-tab-nav{overflow:hidden}
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-tab-nav [role=tab]{
   background:#fff;color:var(--zenx-primary,#1b3a5c);border-bottom:1px solid #e8eef5;padding:13px 18px}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-tab-nav [role=tab]:hover{background:#eef5fd}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-tab-nav [role=tab][aria-selected=true]{
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-tab-nav [role=tab]:hover{background:#eef5fd}
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-tab-nav [role=tab][aria-selected=true]{
   background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));color:#fff}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-panel-desc,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-note{color:#526274}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-layout-card,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-style-group,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-favicon-card,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-banner-overrides,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-hero-slides{
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-panel-desc,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-note{color:#526274}
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-layout-card,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-style-group,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-favicon-card,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-banner-overrides,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-hero-slides{
   background:#f7fafd;border:1px solid #dbe3ee;border-radius:14px}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-layout-card>summary,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-style-group>summary,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-favicon-card h3,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-banner-overrides h3,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-hero-slides h3{color:var(--zenx-primary,#1b3a5c)}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-layout-option,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-style-option,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-image-style-option,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-hero-slide,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-nav-checklist label{
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-layout-card>summary,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-style-group>summary,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-favicon-card h3,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-banner-overrides h3,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-hero-slides h3{color:var(--zenx-primary,#1b3a5c)}
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-layout-option,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-style-option,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-image-style-option,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-hero-slide,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-nav-checklist label{
   background:#fff;border-color:#dbe3ee;border-radius:14px}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-layout-option:has(input:checked),
-body.zenx-admin-skin.zenx-page-templatesettings .jns-style-option:has(input:checked),
-body.zenx-admin-skin.zenx-page-templatesettings .jns-image-style-option:has(input:checked){
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-layout-option:has(input:checked),
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-style-option:has(input:checked),
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-image-style-option:has(input:checked){
   border-color:var(--zenx-accent,#2f80ed);background:#eef5fd}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-layout-option strong,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-style-option strong,
-body.zenx-admin-skin.zenx-page-templatesettings .jns-image-style-option strong{color:var(--zenx-primary,#1b3a5c)}
-body.zenx-admin-skin.zenx-page-templatesettings .jns-savebar{background:rgba(244,246,249,.96);border-top:1px solid #dbe3ee;padding:14px 4px}
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-layout-option strong,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-style-option strong,
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-image-style-option strong{color:var(--zenx-primary,#1b3a5c)}
+body.zenx-admin-skin.zenx-page-templatesettings .zenx-savebar{background:rgba(244,246,249,.96);border-top:1px solid #dbe3ee;padding:14px 4px}
 /* Template Settings dark (storefront preview thumbnails and logo/
    favicon previews stay light on purpose - they preview the store) */
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-intro,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-panel-desc,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-note{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-intro,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-panel-desc,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-note{color:#b6c2d2}
 body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings #jnsPreview,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-panel,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-tab-nav{
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-panel,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-tab-nav{
   background:#1e242e;color:#e8eef6;border-color:#39434f}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-tab-nav [role=tab]{
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-tab-nav [role=tab]{
   background:transparent;color:#e8eef6;border-bottom-color:#2c3542}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-tab-nav [role=tab]:hover{background:#252e3a}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-tab-nav [role=tab][aria-selected=true]{color:#fff}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-card,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-style-group,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-favicon-card,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-banner-overrides,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-hero-slides{
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-tab-nav [role=tab]:hover{background:#252e3a}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-tab-nav [role=tab][aria-selected=true]{color:#fff}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-card,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-style-group,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-favicon-card,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-banner-overrides,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-hero-slides{
   background:#232b36;border-color:#39434f;color:#e8eef6}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-card>summary,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-style-group>summary,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-favicon-card h3,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-banner-overrides h3,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-hero-slides h3{color:#fff}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-option,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-style-option,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-image-style-option,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-hero-slide,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-nav-checklist label{
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-card>summary,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-style-group>summary,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-favicon-card h3,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-banner-overrides h3,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-hero-slides h3{color:#fff}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-option,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-style-option,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-image-style-option,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-hero-slide,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-nav-checklist label{
   background:#1e242e;border-color:#39434f;color:#e8eef6}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-option:has(input:checked),
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-style-option:has(input:checked),
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-image-style-option:has(input:checked){
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-option:has(input:checked),
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-style-option:has(input:checked),
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-image-style-option:has(input:checked){
   border-color:var(--zenx-accent,#2f80ed);background:#1d3a5f}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-option strong,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-style-option strong,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-image-style-option strong,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-current{color:#fff}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-layout-option span{color:#b6c2d2}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .jns-savebar{background:rgba(20,24,31,.96);border-top-color:#39434f}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-option strong,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-style-option strong,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-image-style-option strong,
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-current{color:#fff}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-option span{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-savebar{background:rgba(20,24,31,.96);border-top-color:#39434f}
 
-/* ---- Additional Images (cmd=jns_additional_images) ---- */
-body.zenx-admin-skin.zenx-page-additionalimages .jns-ai-drop{
+/* ---- Additional Images (cmd=zenx_additional_images) ---- */
+body.zenx-admin-skin.zenx-page-additionalimages .zenx-ai-drop{
   border:3px dashed #b9c9da;border-radius:16px;background:#f7fafd;color:#334155}
-body.zenx-admin-skin.zenx-page-additionalimages .jns-ai-drop.dragover{
+body.zenx-admin-skin.zenx-page-additionalimages .zenx-ai-drop.dragover{
   border-color:var(--zenx-accent,#2f80ed);background:#eef5fd}
-body.zenx-admin-skin.zenx-page-additionalimages .jns-ai-card{
+body.zenx-admin-skin.zenx-page-additionalimages .zenx-ai-card{
   background:#fff;border:1px solid #e1e8f0;border-radius:14px;padding:12px;
   box-shadow:0 2px 10px rgba(20,40,70,.06)}
-body.zenx-admin-skin.zenx-page-additionalimages .jns-ai-card .fn{color:#526274}
-body.zenx-admin-skin.zenx-page-additionalimages .jns-ai-handle{color:var(--zenx-accent,#2f80ed)}
-body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-drop{
+body.zenx-admin-skin.zenx-page-additionalimages .zenx-ai-card .fn{color:#526274}
+body.zenx-admin-skin.zenx-page-additionalimages .zenx-ai-handle{color:var(--zenx-accent,#2f80ed)}
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-drop{
   background:#1e242e;border-color:#465262;color:#e8eef6}
-body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-card{
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-card{
   background:#1e242e;border-color:#39434f;color:#e8eef6}
-body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-card .fn{color:#b6c2d2}
-body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-card img,
-body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .jns-ai-preview img{background:#14181f;border-color:#39434f}
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-card .fn{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-card img,
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-preview img{background:#14181f;border-color:#39434f}
 @media(max-width:767px){
   body.zenx-admin-skin.zenx-page-zenbooks .zb-wrap,
   body.zenx-admin-skin.zenx-page-housecredit .hc-wrap{padding:14px 12px 32px}
@@ -1095,8 +1124,32 @@ body#login {
   min-height:100vh; display:flex; align-items:center; justify-content:center;
   margin:0; padding:24px 16px; font-size:14px;
 }
-body#login .login-card {
-  position:relative; overflow:hidden; width:100%; max-width:430px;
+/* Stock Zen Cart login markup (fresh install, no custom login
+   template): body is flex, so .container-fluid would shrink-to-fit
+   and the Bootstrap col-lg-4 column inside it collapses the card
+   to a narrow strip. Pin the container to card width and
+   neutralize the grid column/offset. */
+body#login > .container-fluid {
+  width:100%; max-width:430px; padding:0; position:relative; z-index:1;
+}
+body#login .container-fluid .row { margin:0; }
+body#login .container-fluid .row > [class*="col-"] {
+  float:none; width:100%; max-width:100%; margin:0; padding:0;
+}
+body#login img.login-img {
+  display:block; max-width:100%; height:auto; margin:0 auto 8px; object-fit:contain;
+}
+body#login .login-forgot { text-align:center; }
+body#login .login-forgot .btn {
+  display:inline-block; margin-top:20px; padding:0; border:0; background:none;
+  box-shadow:none; font-size:14px; font-weight:600;
+  color:var(--zenx-accent,#2f80ed); text-decoration:none;
+}
+body#login .login-forgot .btn:hover, body#login .login-forgot .btn:focus {
+  background:none; color:var(--zenx-primary,#1b3a5c); text-decoration:underline;
+}
+body#login .login-card, body#login .login-main-div {
+  position:relative; overflow:hidden; width:100%; max-width:430px; margin-top:0; box-sizing:border-box;
   background:#fff; color:#223; border-radius:20px; padding:44px 38px 34px;
   box-shadow:0 28px 70px rgba(3,14,28,.5), 0 4px 18px rgba(3,14,28,.35);
   animation:zenx-login-in .35s ease-out;
@@ -1104,15 +1157,15 @@ body#login .login-card {
 @keyframes zenx-login-in { from { opacity:0; transform:translateY(12px); }
   to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion:reduce) {
-  body#login .login-card { animation:none; }
+  body#login .login-card, body#login .login-main-div { animation:none; }
 }
 /* Gradient strip across the top of the card */
-body#login .login-card::before {
+body#login .login-card::before, body#login .login-main-div::before {
   content:""; position:absolute; top:0; left:0; right:0; height:6px;
   background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
 }
 /* Small zenX mark under the form */
-body#login .login-card::after {
+body#login .login-card::after, body#login .login-main-div::after {
   content:"zenX  ADMIN"; display:block; text-align:center; margin-top:26px;
   font-size:10px; font-weight:800; letter-spacing:3px; color:#9aa7b5;
 }
@@ -1129,11 +1182,11 @@ body#login .login-brand .fa, body#login .login-brand .fa-solid {
 body#login .login-brand img {
   max-width:100%; max-height:72px; margin:0 auto; object-fit:contain;
 }
-body#login .login-card h2 {
+body#login .login-card h2, body#login .login-main-div h2 {
   font-size:13px; font-weight:800; text-align:center; text-transform:uppercase;
-  letter-spacing:2.4px; color:#667; margin:6px 0 28px;
+  letter-spacing:2.4px; color:#667; margin:6px 0 28px; border-bottom:0;
 }
-body#login .login-card h2::after {
+body#login .login-card h2::after, body#login .login-main-div h2::after {
   content:""; display:block; width:46px; height:3px; border-radius:3px;
   margin:12px auto 0;
   background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));
@@ -1192,7 +1245,7 @@ body#login #loginExpiryPolicy {
 }
 @media (max-width:480px) {
   body#login { padding:14px 10px; }
-  body#login .login-card { padding:36px 24px 28px; border-radius:16px; }
+  body#login .login-card, body#login .login-main-div { padding:36px 24px 28px; border-radius:16px; }
   body#login .login-brand { font-size:21px; }
 }
 
@@ -1214,7 +1267,7 @@ body#login::after {
   font-size:13px; font-weight:800; letter-spacing:4px;
   color:rgba(255,255,255,.55); pointer-events:none; user-select:none;
 }
-body#login .login-card { z-index:1; }
+body#login .login-card, body#login .login-main-div { z-index:1; }
 @media (max-width:640px) {
   body#login::before { font-size:52vw; }
   body#login::after { top:16px; left:18px; font-size:11px; }
@@ -1309,3 +1362,329 @@ body.zenx-admin-skin.zenx-dark #jTimedoutAlert .ja_btn_wrap { border-top-color:#
     padding:10px 12px !important; font-size:14px !important;
   }
 }
+
+/* ===== Legacy / third-party plugin admin pages (zenX style) =====
+   Added 2026-12-14 after the Sitemap XML audit: classic plugins
+   (Sitemap XML, third-party URI/shipping tools, DbIo, Super Orders,
+   Store Credit, XSell, POSM, Sales Report, Display Logs, Edit
+   Orders, ZX SEO Master, Image Handler, Recover Cart, Numinix,
+   Authorize.Net readme) use Bootstrap panels, plain tables,
+   fieldsets, code/pre, bg-*/text-* utilities and their own light
+   inline styles. The generic rules below bring every one of them
+   into zenX Admin in light AND dark mode from this one stylesheet -
+   no plugin or core files edited. Print sheets stay white. */
+
+/* Bootstrap panels (Sitemap XML white boxes were panel-headings) */
+body.zenx-admin-skin .panel{border-radius:16px;overflow:hidden;border:1px solid #e1e8f0;
+  box-shadow:0 2px 10px rgba(20,40,70,.07);margin-bottom:18px}
+body.zenx-admin-skin .panel-heading{padding:13px 18px;font-weight:800;border-bottom:1px solid #e1e8f0;
+  background:#f7fafd;color:var(--zenx-primary,#1b3a5c)}
+body.zenx-admin-skin .panel-default>.panel-heading,
+body.zenx-admin-skin .panel-primary>.panel-heading{
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));color:#fff}
+body.zenx-admin-skin .panel-danger>.panel-heading{background:#fdecec;color:#8c1d1d;border-bottom-color:#f3c2c2}
+body.zenx-admin-skin .panel-success>.panel-heading{background:#e6f6ec;color:#14532d;border-bottom-color:#bfe6cd}
+body.zenx-admin-skin .panel-info>.panel-heading{background:#e0f2fe;color:#0c4a6e;border-bottom-color:#bae6fd}
+body.zenx-admin-skin .panel-warning>.panel-heading{background:#fff4d6;color:#7a5410;border-bottom-color:#f0dfae}
+body.zenx-admin-skin .panel-body{padding:18px}
+body.zenx-admin-skin .panel-footer{background:#f7fafd;border-top:1px solid #e1e8f0;padding:12px 18px}
+body.zenx-admin-skin .panel-title{font-weight:800}
+body.zenx-admin-skin.zenx-dark .panel{border-color:#39434f;background:#1e242e;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark .panel-heading{background:#232b36;color:#f2f6fb;border-bottom-color:#39434f}
+body.zenx-admin-skin.zenx-dark .panel-default>.panel-heading,
+body.zenx-admin-skin.zenx-dark .panel-primary>.panel-heading{color:#fff}
+body.zenx-admin-skin.zenx-dark .panel-danger>.panel-heading{background:#4a1f1f;color:#ffd9d4;border-bottom-color:#7e3535}
+body.zenx-admin-skin.zenx-dark .panel-success>.panel-heading{background:#173d24;color:#d9f5e2;border-bottom-color:#2c6e42}
+body.zenx-admin-skin.zenx-dark .panel-info>.panel-heading{background:#17324d;color:#d8ecff;border-bottom-color:#2c567e}
+body.zenx-admin-skin.zenx-dark .panel-warning>.panel-heading{background:#453a14;color:#ffefc2;border-bottom-color:#7a6524}
+body.zenx-admin-skin.zenx-dark .panel-body,body.zenx-admin-skin.zenx-dark .panel-footer{color:#e8eef6}
+body.zenx-admin-skin.zenx-dark .panel-footer{background:#232b36;border-top-color:#39434f}
+
+/* Cards / wells / jumbotron / thumbnail / list-group (any plugin) */
+body.zenx-admin-skin .card{background:#fff;color:#22303f;border:1px solid #e1e8f0;
+  border-top:4px solid var(--zenx-accent,#2f80ed);border-radius:16px;
+  box-shadow:0 2px 12px rgba(20,40,70,.07);margin-bottom:18px}
+body.zenx-admin-skin .card-body{padding:20px 22px}
+body.zenx-admin-skin .card-header{background:#f7fafd;color:var(--zenx-primary,#1b3a5c);
+  font-weight:800;padding:13px 18px;border-bottom:1px solid #e1e8f0;border-radius:16px 16px 0 0}
+body.zenx-admin-skin .card-footer{background:#f7fafd;border-top:1px solid #e1e8f0;padding:12px 18px}
+body.zenx-admin-skin .well{background:#fff;border:1px solid #e1e8f0;border-radius:16px;
+  box-shadow:0 2px 10px rgba(20,40,70,.06);padding:18px}
+body.zenx-admin-skin .jumbotron{background:#fff;color:#22303f;border:1px solid #e1e8f0;border-radius:16px}
+body.zenx-admin-skin .thumbnail{background:#fff;border:1px solid #e1e8f0;border-radius:14px;padding:10px}
+body.zenx-admin-skin .thumbnail .caption{color:#334155}
+body.zenx-admin-skin .list-group-item{background:#fff;color:#22303f;border-color:#e1e8f0}
+body.zenx-admin-skin a.list-group-item:hover,body.zenx-admin-skin a.list-group-item:focus{background:#eef5fd}
+body.zenx-admin-skin .list-group-item.active{background:var(--zenx-accent,#2f80ed);border-color:var(--zenx-accent,#2f80ed);color:#fff}
+body.zenx-admin-skin.zenx-dark .card,body.zenx-admin-skin.zenx-dark .well,
+body.zenx-admin-skin.zenx-dark .jumbotron,body.zenx-admin-skin.zenx-dark .thumbnail{
+  background:#1e242e;color:#e8eef6;border-color:#39434f}
+body.zenx-admin-skin.zenx-dark .card-header,body.zenx-admin-skin.zenx-dark .card-footer{
+  background:#232b36;color:#f2f6fb;border-color:#39434f}
+body.zenx-admin-skin.zenx-dark .thumbnail .caption{color:#e8eef6}
+body.zenx-admin-skin.zenx-dark .list-group-item{background:#1e242e;color:#e8eef6;border-color:#333c48}
+body.zenx-admin-skin.zenx-dark a.list-group-item:hover,
+body.zenx-admin-skin.zenx-dark a.list-group-item:focus{background:#252e3a;color:#fff}
+
+/* Fieldsets (third-party panels, DbIo, Sales Report, Social Login) as zenX cards */
+body.zenx-admin-skin fieldset{background:#fff;border:1px solid #e1e8f0;border-radius:16px;
+  padding:18px;margin:0 0 18px;box-shadow:0 2px 10px rgba(20,40,70,.06);min-width:0}
+body.zenx-admin-skin fieldset fieldset{background:#f7fafd;box-shadow:none}
+body.zenx-admin-skin legend{float:none;width:auto;padding:0 6px;margin-bottom:10px;font-size:16px}
+body.zenx-admin-skin.zenx-dark fieldset{background:#1e242e;color:#e8eef6;border-color:#39434f}
+body.zenx-admin-skin.zenx-dark fieldset fieldset{background:#232b36;border-color:#39434f}
+/* Third-party green panels/tabs keep their identity, dark-safe */
+body.zenx-admin-skin fieldset.CeonPanel{background:#fff;border-color:#296629}
+body.zenx-admin-skin fieldset.CeonPanel legend{background:transparent}
+body.zenx-admin-skin.zenx-dark fieldset.CeonPanel{background:#1e242e!important;color:#e8eef6;border-color:#2c6e42}
+body.zenx-admin-skin.zenx-dark fieldset.CeonPanel legend{background:transparent!important;color:#f2f6fb}
+body.zenx-admin-skin.zenx-dark ul#ceon-panels-menu{background:#173d24}
+body.zenx-admin-skin.zenx-dark ul#ceon-panels-menu li a{background:#1e5c33;border-color:#1e5c33;color:#eafff1}
+body.zenx-admin-skin.zenx-dark ul#ceon-panels-menu li a:hover{background:#2c6e42;border-color:#2c6e42}
+
+/* Code / pre / kbd (Sitemap robots.txt, DbIo, readmes) */
+body.zenx-admin-skin code,body.zenx-admin-skin kbd,body.zenx-admin-skin samp{
+  background:#eef3f9;color:#9d2c5f;border-radius:6px;padding:2px 6px;font-size:12.5px}
+body.zenx-admin-skin pre{background:#f7fafd;color:#22303f;border:1px solid #e1e8f0;
+  border-radius:12px;padding:14px 16px}
+body.zenx-admin-skin.zenx-dark code,body.zenx-admin-skin.zenx-dark kbd,
+body.zenx-admin-skin.zenx-dark samp{background:#14181f;color:#ff9ec4}
+body.zenx-admin-skin.zenx-dark pre{background:#14181f;color:#e8eef6;border-color:#39434f}
+
+/* Plain tables (no .table class): Store Credit, DbIo, Super Orders,
+   Display Logs, Recover Cart, Numinix, Sales Report line items */
+body.zenx-admin-skin .container-fluid table:not(.table){border-collapse:collapse}
+body.zenx-admin-skin .container-fluid table:not(.table) th,
+body.zenx-admin-skin .container-fluid table:not(.table) td{padding:9px 11px;vertical-align:middle}
+body.zenx-admin-skin .lineItemHeadingRow,body.zenx-admin-skin .totalHeadingRow,
+body.zenx-admin-skin .footerHeadingRow{
+  background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed));color:#fff}
+body.zenx-admin-skin .lineItemHeadingContent,body.zenx-admin-skin .totalHeadingContent{
+  color:#fff!important;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+body.zenx-admin-skin .lineItemContent,body.zenx-admin-skin .totalContent,
+body.zenx-admin-skin .footerContent{border-top:1px solid #e8eef5}
+body.zenx-admin-skin .lineItemRow:hover,body.zenx-admin-skin .hoverRow:hover{background:#eef5fd!important}
+body.zenx-admin-skin .smallText,body.zenx-admin-skin .smalltext{color:#526274}
+body.zenx-admin-skin.zenx-dark .container-fluid table:not(.table){color:#e8eef6}
+body.zenx-admin-skin.zenx-dark .lineItemContent,body.zenx-admin-skin.zenx-dark .totalContent,
+body.zenx-admin-skin.zenx-dark .footerContent{border-top-color:#2c3542;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark .lineItemRow:hover,
+body.zenx-admin-skin.zenx-dark .hoverRow:hover{background:#252e3a!important}
+body.zenx-admin-skin.zenx-dark .smallText,body.zenx-admin-skin.zenx-dark .smalltext{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark .main{color:#e8eef6}
+
+/* Bootstrap bg-*/text-* utilities + contextual rows, dark-safe */
+body.zenx-admin-skin .bg-primary{background:linear-gradient(90deg,var(--zenx-primary,#1b3a5c),var(--zenx-accent,#2f80ed))!important;color:#fff}
+body.zenx-admin-skin .bg-info{background:#e0f2fe!important}
+body.zenx-admin-skin .bg-success{background:#e6f6ec!important}
+body.zenx-admin-skin .bg-warning{background:#fff4d6!important}
+body.zenx-admin-skin .bg-danger{background:#fdecec!important}
+body.zenx-admin-skin .bg-white{background:#fff!important}
+body.zenx-admin-skin .bg-light{background:#f7fafd!important}
+body.zenx-admin-skin .bg-secondary{background:#64748b!important;color:#fff}
+body.zenx-admin-skin.zenx-dark .bg-info{background:#17324d!important;color:#d8ecff}
+body.zenx-admin-skin.zenx-dark .bg-success{background:#173d24!important;color:#d9f5e2}
+body.zenx-admin-skin.zenx-dark .bg-warning{background:#453a14!important;color:#ffefc2}
+body.zenx-admin-skin.zenx-dark .bg-danger{background:#4a1f1f!important;color:#ffd9d4}
+body.zenx-admin-skin.zenx-dark .bg-white,body.zenx-admin-skin.zenx-dark .bg-light{
+  background:#232b36!important;color:#e8eef6}
+body.zenx-admin-skin.zenx-dark .text-dark,body.zenx-admin-skin.zenx-dark .text-body{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .text-muted{color:#b6c2d2!important}
+body.zenx-admin-skin .text-danger{color:#c62828!important}
+body.zenx-admin-skin .text-success{color:#1e7d46!important}
+body.zenx-admin-skin .text-warning{color:#9a6a00!important}
+body.zenx-admin-skin .text-info{color:#0369a1!important}
+body.zenx-admin-skin.zenx-dark .text-danger{color:#ffab9e!important}
+body.zenx-admin-skin.zenx-dark .text-success{color:#7ee2a0!important}
+body.zenx-admin-skin.zenx-dark .text-warning{color:#ffd97a!important}
+body.zenx-admin-skin.zenx-dark .text-info{color:#8fd3ff!important}
+body.zenx-admin-skin .badge-info{background:var(--zenx-accent,#2f80ed);color:#fff}
+body.zenx-admin-skin .badge-success{background:#16a34a;color:#fff}
+body.zenx-admin-skin .badge-warning{background:#f59e0b;color:#fff}
+body.zenx-admin-skin .badge-danger{background:#dc2626;color:#fff}
+body.zenx-admin-skin .badge-secondary{background:#64748b;color:#fff}
+body.zenx-admin-skin .btn-block{display:block;width:100%}
+body.zenx-admin-skin .btn-secondary{background:#64748b;border-color:#64748b;color:#fff}
+body.zenx-admin-skin .btn-outline-primary{background:#fff;border:1px solid var(--zenx-accent,#2f80ed);color:var(--zenx-accent,#2f80ed)}
+body.zenx-admin-skin .btn-outline-warning{background:#fff;border:1px solid #f59e0b;color:#b45309}
+body.zenx-admin-skin .btn-outline-danger{background:#fff;border:1px solid #dc2626;color:#dc2626}
+body.zenx-admin-skin.zenx-dark .btn-outline-primary,
+body.zenx-admin-skin.zenx-dark .btn-outline-warning,
+body.zenx-admin-skin.zenx-dark .btn-outline-danger{background:#232b36}
+
+/* DbIo manager (own inline <style> in body: out-specify it) */
+body.zenx-admin-skin #main-wrapper{text-align:left}
+body.zenx-admin-skin #message{border-radius:12px;background:#fff;color:#22303f}
+body.zenx-admin-skin .file-row-header,body.zenx-admin-skin .config-header,
+body.zenx-admin-skin #file-row-header{background:#eef3f9!important;color:var(--zenx-primary,#1b3a5c)}
+body.zenx-admin-skin .file-row:nth-child(odd){background:#f7fafd!important}
+body.zenx-admin-skin .file-row:hover{background:#eef5fd!important}
+body.zenx-admin-skin.zenx-dark #message{background:#1e242e;color:#e8eef6;border-color:#39434f}
+body.zenx-admin-skin.zenx-dark .file-row-header,body.zenx-admin-skin.zenx-dark .config-header,
+body.zenx-admin-skin.zenx-dark #file-row-header{background:#232b36!important;color:#f2f6fb}
+body.zenx-admin-skin.zenx-dark .file-row:nth-child(odd){background:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .file-row:hover{background:#252e3a!important}
+body.zenx-admin-skin.zenx-dark #file-list,body.zenx-admin-skin.zenx-dark #export-form,
+body.zenx-admin-skin.zenx-dark #top-instructions,body.zenx-admin-skin.zenx-dark #file-instrs{border-color:#39434f}
+body.zenx-admin-skin.zenx-dark legend{background:#232b36!important;border-color:#39434f}
+
+/* Super Orders (super_stylesheet.css light tints) */
+body.zenx-admin-skin.zenx-dark .super-heading,body.zenx-admin-skin.zenx-dark .super-subheading{color:#f2f6fb}
+body.zenx-admin-skin.zenx-dark td.super-highlight{background:#453a14!important;color:#ffefc2}
+body.zenx-admin-skin.zenx-dark .super-orders-table td,
+body.zenx-admin-skin.zenx-dark .super-orders-table th{color:#e8eef6}
+
+/* Inline white/light backgrounds from plugin markup (Advanced
+   Shipper Boxes, zenX plugin cards): dark mode repaints them.
+   Attribute selectors + !important beat the inline style. */
+body.zenx-admin-skin.zenx-dark [style*="background:#fff"],
+body.zenx-admin-skin.zenx-dark [style*="background: #fff"],
+body.zenx-admin-skin.zenx-dark [style*="background-color:#fff"],
+body.zenx-admin-skin.zenx-dark [style*="background-color: #fff"],
+body.zenx-admin-skin.zenx-dark [style*="background:#ffffff"],
+body.zenx-admin-skin.zenx-dark [style*="background: #ffffff"],
+body.zenx-admin-skin.zenx-dark [style*="background-color:#ffffff"],
+body.zenx-admin-skin.zenx-dark [style*="background-color: #ffffff"],
+body.zenx-admin-skin.zenx-dark [style*="background:white"],
+body.zenx-admin-skin.zenx-dark [style*="background: white"],
+body.zenx-admin-skin.zenx-dark [style*="background:#f7fafd"],
+body.zenx-admin-skin.zenx-dark [style*="background: #f7fafd"],
+body.zenx-admin-skin.zenx-dark [style*="background:#f8f9fa"],
+body.zenx-admin-skin.zenx-dark [style*="background: #f8f9fa"]{
+  background:#1e242e!important;color:#e8eef6!important;border-color:#39434f!important}
+body.zenx-admin-skin.zenx-dark [bgcolor="#ffffff"],body.zenx-admin-skin.zenx-dark [bgcolor="#FFFFFF"],
+body.zenx-admin-skin.zenx-dark [bgcolor="white"]{background:#1e242e!important;color:#e8eef6!important}
+
+/* Sitemap XML specifics */
+body.zenx-admin-skin.zenx-cmd-sitemapxml #overviewTips{border:1px solid #dbe3ee;border-radius:12px;background:#f7fafd}
+body.zenx-admin-skin.zenx-dark.zenx-cmd-sitemapxml #overviewTips{background:#232b36;border-color:#39434f;color:#e8eef6}
+body.zenx-admin-skin.zenx-cmd-sitemapxml label.plugin_active{color:var(--zenx-accent,#2f80ed)}
+body.zenx-admin-skin.zenx-dark.zenx-cmd-sitemapxml label.plugin_active{color:#8fc2ff}
+
+/* Image Handler */
+body.zenx-admin-skin.zenx-dark #ih-prod{border-bottom-color:#39434f}
+body.zenx-admin-skin.zenx-dark #imageModal .modal-content{background:#1e242e;color:#e8eef6}
+
+/* Print sheets (invoice, packing slip, barcode labels, printable
+   catalog) stay white on paper regardless of admin mode. */
+@media print{
+  body.zenx-admin-skin,body.zenx-admin-skin.zenx-dark{background:#fff!important;color:#000!important}
+  body.zenx-admin-skin .panel,body.zenx-admin-skin .card,body.zenx-admin-skin .well,
+  body.zenx-admin-skin fieldset,body.zenx-admin-skin table,
+  body.zenx-admin-skin .table>tbody>tr>td,body.zenx-admin-skin .table>tbody>tr>th{
+    background:#fff!important;color:#000!important;box-shadow:none!important}
+  #zenx-sidebar,.top-tier{display:none!important}
+  body.zenx-admin-skin.zenx-layout{padding-left:0!important;padding-right:0!important}
+}
+
+/* ===== Tablet / narrow-window orders list (2026-12-19) =====
+   The orders list is a 9-column table in a col-md-9 beside a
+   col-md-3 info box. With the 248px sidebar present, a tablet or
+   scaled laptop window leaves that table ~560-760px, so cell
+   min-content pushed it wider than its column: columns clipped on
+   the left after horizontal scrolling and the table ran under the
+   info box on the right. Fix: tighter cells first, then stack the
+   info box below a full-width, internally scrolling table, and
+   drop the Zone column (still on the order itself) when narrow.
+   Header pills/searches shrink with it so nothing is cut off. */
+html:has(body.zenx-admin-skin), body.zenx-admin-skin { overflow-x:clip; }
+@media (max-width:1500px) {
+  body.zenx-admin-skin #orders-table { font-size:12.5px; }
+  body.zenx-admin-skin #orders-table td { overflow-wrap:anywhere; }
+  body.zenx-admin-skin #orders-table > thead > tr > th,
+  body.zenx-admin-skin #orders-table > tbody > tr > td { padding:7px 6px; }
+  body.zenx-admin-skin:has(#orders-table) .configurationColumnLeft,
+  body.zenx-admin-skin:has(#orders-table) .configurationColumnRight {
+    padding-left:8px; padding-right:8px; }
+}
+@media (max-width:1320px) {
+  body.zenx-admin-skin.zenx-layout .container-fluid { padding-left:12px; padding-right:12px; }
+  /* Stack: table full width, info box below it */
+  body.zenx-admin-skin:has(#orders-table) .configurationColumnLeft,
+  body.zenx-admin-skin:has(#orders-table) .configurationColumnRight {
+    float:none; width:100%; }
+  body.zenx-admin-skin:has(#orders-table) .configurationColumnLeft {
+    overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  body.zenx-admin-skin #orders-table { min-width:720px; }
+  /* Zone column is the widest low-value column; hide it narrow */
+  body.zenx-admin-skin #orders-table > thead > tr > th:nth-child(4),
+  body.zenx-admin-skin #orders-table > tbody > tr > td:nth-child(4) { display:none; }
+  body.zenx-admin-skin:has(#orders-table) .configurationColumnRight { margin-top:14px; }
+  body.zenx-admin-skin .configurationColumnRight .btn { white-space:normal; }
+  /* Topbar: smaller pills + searches so the bar fits the tablet */
+  body.zenx-admin-skin.zenx-layout .top-tier .navbar-brand { max-width:138px; font-size:14px; }
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-orders,
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-search-customers {
+    flex-basis:132px; min-width:96px; }
+  body.zenx-admin-skin.zenx-layout .top-tier #nav-goto-category {
+    flex-basis:118px; min-width:88px; }
+  .zenx-pos-pill { padding:6px 10px !important; margin:8px 2px !important; font-size:13px; }
+}
+@media (max-width:1100px) {
+  /* Comments column goes too; the note icon is on the order page */
+  body.zenx-admin-skin #orders-table > thead > tr > th:nth-child(8),
+  body.zenx-admin-skin #orders-table > tbody > tr > td:nth-child(8) { display:none; }
+  body.zenx-admin-skin #orders-table { min-width:640px; }
+}
+@media (max-width:991px) {
+  /* Sidebar is off-canvas here, so the table gets the full width;
+     keep it scrollable instead of clipping at phone widths. */
+  body.zenx-admin-skin:has(#orders-table) .configurationColumnLeft {
+    overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  body.zenx-admin-skin #orders-table { min-width:600px; }
+}
+
+/* Admin pages check 2026-12-19: light plugin panels in dark mode */
+body.zenx-admin-skin.zenx-dark .aci-messages, body.zenx-admin-skin.zenx-dark .aci-content { color:#212529; }
+body.zenx-admin-skin.zenx-dark .tab-content { color:#212529; }
+body.zenx-admin-skin.zenx-dark .tab-content h1, body.zenx-admin-skin.zenx-dark .tab-content h2, body.zenx-admin-skin.zenx-dark .tab-content h3, body.zenx-admin-skin.zenx-dark .tab-content h4 { color:#1b3a5c; }
+
+/* Editor contrast 2026-12-19: the CKEditor 5 editing surface stays
+   white in both themes, but dark mode body text (#dde3ea) was inherited
+   into it, leaving description text barely readable. Pin the editor
+   (content, source view, toolbar, dropdowns) to dark text on white. */
+body.zenx-admin-skin .ck-editor {
+  --ck-color-base-background:#fff;
+  --ck-color-base-text:#212529;
+  --ck-color-text:#212529;
+  --ck-color-toolbar-background:#f7f9fc;
+  --ck-color-input-background:#fff;
+  --ck-color-input-text:#212529;
+  --ck-color-dropdown-panel-background:#fff;
+  --ck-color-list-background:#fff;
+  --ck-color-panel-background:#fff;
+  --ck-color-button-default-color:#212529;
+  --ck-color-button-on-color:#212529;
+}
+body.zenx-admin-skin .ck-editor__editable,
+body.zenx-admin-skin .ck-content,
+body.zenx-admin-skin .ck-source-editing-area textarea {
+  background:#fff !important;
+  color:#212529 !important;
+  caret-color:#212529;
+}
+body.zenx-admin-skin .ck-content h1, body.zenx-admin-skin .ck-content h2,
+body.zenx-admin-skin .ck-content h3, body.zenx-admin-skin .ck-content h4,
+body.zenx-admin-skin .ck-content h5, body.zenx-admin-skin .ck-content h6,
+body.zenx-admin-skin .ck-content p, body.zenx-admin-skin .ck-content li,
+body.zenx-admin-skin .ck-content td, body.zenx-admin-skin .ck-content th {
+  color:#212529;
+}
+body.zenx-admin-skin .ck-content a { color:#1a5fb4; }
+body.zenx-admin-skin .ck-content .ck-placeholder::before { color:#6c757d; }
+
+/* Editor heading contrast (2026-12-19): dark-mode h1-h4 rule uses !important
+   (#f2f6fb), which beat the earlier .ck-content rules and left headings
+   near-white on the editor's white surface. Pin editor content dark. */
+body.zenx-admin-skin .ck-editor__editable,
+body.zenx-admin-skin .ck-content,
+body.zenx-admin-skin .ck-content h1, body.zenx-admin-skin .ck-content h2,
+body.zenx-admin-skin .ck-content h3, body.zenx-admin-skin .ck-content h4,
+body.zenx-admin-skin .ck-content h5, body.zenx-admin-skin .ck-content h6,
+body.zenx-admin-skin .ck-content p, body.zenx-admin-skin .ck-content li,
+body.zenx-admin-skin .ck-content td, body.zenx-admin-skin .ck-content th,
+body.zenx-admin-skin .ck-content blockquote, body.zenx-admin-skin .ck-content span,
+body.zenx-admin-skin .ck-content strong, body.zenx-admin-skin .ck-content em {
+  color:#212529 !important;
+}
+body.zenx-admin-skin .ck-content a { color:#1a5fb4 !important; }

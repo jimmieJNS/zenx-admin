@@ -37,22 +37,22 @@
 if (!defined('IS_ADMIN_FLAG') || empty($_SESSION['admin_id'])) {
     return;
 }
-$zenxManager = dirname(__DIR__) . '/classes/JnsAdminSkinManager.php';
+$zenxManager = dirname(__DIR__) . '/classes/ZenxAdminSkinManager.php';
 if (!file_exists($zenxManager)) {
     return;
 }
 require_once $zenxManager;
-$zenxPrefs = JnsAdminSkinManager::getPrefs((int)$_SESSION['admin_id']);
+$zenxPrefs = ZenxAdminSkinManager::getPrefs((int)$_SESSION['admin_id']);
 if (empty($zenxPrefs['enabled'])) {
     return;
 }
-$zenxPrimary = JnsAdminSkinManager::cleanColor($zenxPrefs['primary'], '#1b3a5c');
-$zenxAccent = JnsAdminSkinManager::cleanColor($zenxPrefs['accent'], '#2f80ed');
+$zenxPrimary = ZenxAdminSkinManager::cleanColor($zenxPrefs['primary'], '#1b3a5c');
+$zenxAccent = ZenxAdminSkinManager::cleanColor($zenxPrefs['accent'], '#2f80ed');
 $zenxDark = ($zenxPrefs['mode'] ?? '') === 'dark';
 $zenxBg = $zenxDark ? '#14181f' : '#f4f6f9';
 $zenxMenuPos = in_array($zenxPrefs['menu_position'] ?? '', ['left','right','top','bottom'], true)
     ? $zenxPrefs['menu_position'] : 'left';
-$zenxClasses = JnsAdminSkinManager::bodyClasses($zenxPrefs, is_string($_GET['cmd'] ?? null) ? $_GET['cmd'] : '');
+$zenxClasses = ZenxAdminSkinManager::bodyClasses($zenxPrefs, is_string($_GET['cmd'] ?? null) ? $_GET['cmd'] : '');
 ?>
 <style id="zenx-early-style">:root{--zenx-primary:<?php echo $zenxPrimary; ?>;--zenx-accent:<?php echo $zenxAccent; ?>;}
 html.zenx-pending{background:<?php echo $zenxBg; ?>;}

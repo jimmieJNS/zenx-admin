@@ -4,7 +4,7 @@
  * @license GNU General Public License v2.0
  */
 require 'includes/application_top.php';
-require_once __DIR__ . '/includes/classes/JnsAdminSkinManager.php';
+require_once __DIR__ . '/includes/classes/ZenxAdminSkinManager.php';
 
 $adminId = (int)($_SESSION['admin_id'] ?? 0);
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
         && hash_equals((string)$_SESSION['securityToken'], $_POST['securityToken']);
     if (!$zenxTokenOk) {
         $messageStack->add_session('zenX Admin settings were NOT saved: the form security token was missing or invalid. Please reload the page and try again.', 'error');
-        zen_redirect(zen_href_link(FILENAME_JNS_ADMIN_SKIN));
+        zen_redirect(zen_href_link(FILENAME_ZENX_ADMIN_SKIN));
     }
     // Scalar fields only: a field sent as an array (preset[],
     // login_background[], primary[], ...) falls back to its default
@@ -32,12 +32,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
     // widget keys actually present in the POST. Unchecked = off.
     $zenxWidgets = [];
     $zenxPostedWidgets = is_array($_POST['widgets'] ?? null) ? $_POST['widgets'] : [];
-    foreach (array_keys(JnsAdminSkinManager::widgetDefaults()) as $zenxWidgetKey) {
+    foreach (array_keys(ZenxAdminSkinManager::widgetDefaults()) as $zenxWidgetKey) {
         if (!empty($zenxPostedWidgets[$zenxWidgetKey]) && is_scalar($zenxPostedWidgets[$zenxWidgetKey])) {
             $zenxWidgets[$zenxWidgetKey] = 1;
         }
     }
-    JnsAdminSkinManager::savePrefs($adminId, [
+    ZenxAdminSkinManager::savePrefs($adminId, [
         'enabled' => !empty($_POST['enabled']),
         'preset' => $zenxPostStr('preset', 'navy'),
         'primary' => $zenxPostStr('primary', ''),
@@ -53,11 +53,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
         'topbar_style' => $zenxPostStr('topbar_style', 'gradient'),
     ]);
     $messageStack->add_session('zenX Admin settings saved for your login.', 'success');
-    zen_redirect(zen_href_link(FILENAME_JNS_ADMIN_SKIN));
+    zen_redirect(zen_href_link(FILENAME_ZENX_ADMIN_SKIN));
 }
-$prefs = JnsAdminSkinManager::getPrefs($adminId);
-$prefs['login_background'] = JnsAdminSkinManager::getLoginBackground();
-$presets = JnsAdminSkinManager::presets();
+$prefs = ZenxAdminSkinManager::getPrefs($adminId);
+$prefs['login_background'] = ZenxAdminSkinManager::getLoginBackground();
+$presets = ZenxAdminSkinManager::presets();
 ?>
 <!doctype html>
 <html <?php echo HTML_PARAMS; ?>>
@@ -70,12 +70,12 @@ $presets = JnsAdminSkinManager::presets();
   <h1>zenX Admin</h1>
   <p>Pick your colors. These settings are saved for <strong>your admin login only</strong> -
      every admin can have their own. Turn the skin off and the stock admin is back, with one
-     exception: if the Zen Books plugin is installed, its <strong>Zen Books</strong> shortcut
+     exception: if the Zen Books plugin is installed, its <strong>zenX Zen Books</strong> shortcut
      pill stays in the top header for signed-in admins whose profile may open Zen Books
      (checked with <code>check_page()</code>), even with the skin off. Uninstalling zenX Admin
      removes the pill and everything else, including saved settings (see the
      Uninstall section in the plugin README).</p>
-  <?php echo zen_draw_form('zenx_admin', FILENAME_JNS_ADMIN_SKIN, '', 'post'); ?>
+  <?php echo zen_draw_form('zenx_admin', FILENAME_ZENX_ADMIN_SKIN, '', 'post'); ?>
   <div class="form-group">
     <label><input type="checkbox" name="enabled" value="1" <?php echo $prefs['enabled'] ? 'checked' : ''; ?>> Skin on</label>
     &nbsp;&nbsp;
@@ -117,7 +117,7 @@ $presets = JnsAdminSkinManager::presets();
         'minimal' => 'background:#fff;color:#223;box-shadow:inset 0 -2px 0 #e1e8f0;',
         'dark' => 'background:#11161d;color:#fff;box-shadow:inset 0 -2px 0 #2f80ed;',
       ];
-      foreach (JnsAdminSkinManager::topbarStyles() as $key => $label): ?>
+      foreach (ZenxAdminSkinManager::topbarStyles() as $key => $label): ?>
       <label style="display:inline-block;margin:0 14px 10px 0;text-align:center;cursor:pointer;">
         <span style="display:flex;align-items:center;padding:0 10px;width:110px;height:34px;border-radius:8px;overflow:hidden;border:2px solid <?php echo ($prefs['topbar_style'] ?? 'gradient') === $key ? '#000' : '#ccc'; ?>;font-size:12px;font-weight:700;<?php echo $topbarStyles[$key]; ?>">Store name</span>
         <input type="radio" name="topbar_style" value="<?php echo $key; ?>" <?php echo ($prefs['topbar_style'] ?? 'gradient') === $key ? 'checked' : ''; ?>>
@@ -135,7 +135,7 @@ $presets = JnsAdminSkinManager::presets();
         'plain' => 'background:#eef2f7;color:transparent;',
         'dark' => 'background:linear-gradient(145deg,#05080d,#101a26);color:transparent;',
       ];
-      foreach (JnsAdminSkinManager::loginBackgrounds() as $key => $label): ?>
+      foreach (ZenxAdminSkinManager::loginBackgrounds() as $key => $label): ?>
       <label style="display:inline-block;margin:0 14px 10px 0;text-align:center;cursor:pointer;">
         <span style="display:flex;align-items:flex-end;justify-content:flex-end;width:96px;height:56px;padding:2px 6px;border-radius:8px;overflow:hidden;border:2px solid <?php echo $prefs['login_background'] === $key ? '#000' : '#ccc'; ?>;font-size:20px;font-weight:900;letter-spacing:-1px;<?php echo $loginBgStyles[$key]; ?>">zenX</span>
         <input type="radio" name="login_background" value="<?php echo $key; ?>" <?php echo $prefs['login_background'] === $key ? 'checked' : ''; ?>>

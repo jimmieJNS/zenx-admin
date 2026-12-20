@@ -7,7 +7,7 @@
  * Zen Cart loads in <head>), so there is no flash of stock admin; the
  * class/variable output below is the fallback for pages that never
  * load the head file. The stylesheet is auto-loaded in the head by
- * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261214a.css)
+ * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261219e.css)
  * and is fully scoped under body.zenx-admin-skin, so turning the
  * skin off restores the stock admin - with one exception: the
  * guarded Zen Books header pill below, shown only when the Zen
@@ -17,7 +17,7 @@
  * preferences (see README, Uninstall).
  * @license GNU General Public License v2.0
  */
-class zcObserverJnsAdminSkin extends base
+class zcObserverZenxAdminSkin extends base
 {
     public function __construct()
     {
@@ -30,22 +30,22 @@ class zcObserverJnsAdminSkin extends base
             return;
         }
         $this->zenBooksHeaderButton();
-        $manager = dirname(__DIR__) . '/JnsAdminSkinManager.php';
+        $manager = dirname(__DIR__) . '/ZenxAdminSkinManager.php';
         if (!file_exists($manager)) {
             return;
         }
         require_once $manager;
-        $prefs = JnsAdminSkinManager::getPrefs((int)$_SESSION['admin_id']);
+        $prefs = ZenxAdminSkinManager::getPrefs((int)$_SESSION['admin_id']);
         if (empty($prefs['enabled'])) {
             return;
         }
-        $primary = JnsAdminSkinManager::cleanColor($prefs['primary'], '#1b3a5c');
-        $accent = JnsAdminSkinManager::cleanColor($prefs['accent'], '#2f80ed');
+        $primary = ZenxAdminSkinManager::cleanColor($prefs['primary'], '#1b3a5c');
+        $accent = ZenxAdminSkinManager::cleanColor($prefs['accent'], '#2f80ed');
         // Normally already set in the head (no flash); repeated here as
         // the fallback for pages that never load the head injection.
         echo '<style>:root{--zenx-primary:' . $primary . ';--zenx-accent:' . $accent . ';}</style>' . "\n";
         $cmdEarly = is_string($_GET['cmd'] ?? null) ? $_GET['cmd'] : '';
-        $bodyClasses = '"' . implode('","', JnsAdminSkinManager::bodyClasses($prefs, $cmdEarly)) . '"';
+        $bodyClasses = '"' . implode('","', ZenxAdminSkinManager::bodyClasses($prefs, $cmdEarly)) . '"';
         echo '<script>document.body.classList.add(' . $bodyClasses . ');</script>' . "\n";
         // Layout: move the stock main-tier menu into a left sidebar.
         // Pure DOM move - every link/permission is the stock menu's own.
@@ -413,8 +413,8 @@ JS;
                 . '})();</script>' . "\n";
         }
         if (!empty($prefs['cards']) && in_array($cmd, ['', 'index', 'home'], true)) {
-            $d = JnsAdminSkinManager::dashboardData();
-            $cur = JnsAdminSkinManager::currencySymbol();
+            $d = ZenxAdminSkinManager::dashboardData();
+            $cur = ZenxAdminSkinManager::currencySymbol();
             // Stock KPI bars are hidden in the zenX layout, so today
             // numbers live here.
             $cards = [
@@ -472,10 +472,10 @@ JS;
         // Independent of the dashboard cards above: panels show when
         // this admin has them on, whether or not cards are on.
         if (!empty($prefs['panels']) && in_array($cmd, ['', 'index', 'home'], true)) {
-            $w = JnsAdminSkinManager::cleanWidgets($prefs['widgets'] ?? null);
+            $w = ZenxAdminSkinManager::cleanWidgets($prefs['widgets'] ?? null);
             if (in_array(1, $w, true)) {
-                $panels = JnsAdminSkinManager::dashboardPanels();
-                $cur = JnsAdminSkinManager::currencySymbol();
+                $panels = ZenxAdminSkinManager::dashboardPanels();
+                $cur = ZenxAdminSkinManager::currencySymbol();
                 $money = function ($cents) use ($cur) {
                     return htmlspecialchars($cur, ENT_QUOTES) . number_format(((int)$cents) / 100, 2);
                 };
@@ -487,7 +487,7 @@ JS;
                 $html = '';
                 if (!empty($w['tax']) && !empty($panels['tax'])) {
                     $t = $panels['tax'];
-                    $href = !empty($t['has_books']) ? $link('FILENAME_JNS_CHECKS') : '';
+                    $href = !empty($t['has_books']) ? $link('FILENAME_ZENX_CHECKS') : '';
                     $html .= '<section class="zenx-panel"><h3>Sales tax to set aside</h3>'
                         . '<div class="zenx-panel-big">' . $money($t['to_set_aside_cents']) . '</div>'
                         . '<ul class="zenx-panel-rows">'
@@ -497,12 +497,12 @@ JS;
                         $html .= '<li><span>Transferred / paid</span><strong>' . $money($t['recorded_cents']) . '</strong></li>';
                     }
                     $html .= '</ul>'
-                        . ($href !== '' ? '<a class="zenx-panel-link" href="' . $esc($href) . '">Open Zen Books</a>' : '')
+                        . ($href !== '' ? '<a class="zenx-panel-link" href="' . $esc($href) . '">Open zenX Zen Books</a>' : '')
                         . '</section>';
                 }
                 if (!empty($w['house_credit']) && !empty($panels['house_credit'])) {
                     $hc = $panels['house_credit'];
-                    $href = $link('FILENAME_JNS_HOUSE_CREDIT');
+                    $href = $link('FILENAME_ZENX_HOUSE_CREDIT');
                     $html .= '<section class="zenx-panel"><h3>House credit owed</h3>'
                         . '<div class="zenx-panel-big">' . $money($hc['total_cents']) . '</div>';
                     if (!empty($hc['rows'])) {
@@ -556,10 +556,10 @@ JS;
                     $links = [
                         ['Orders', 'FILENAME_ORDERS'], ['Customers', 'FILENAME_CUSTOMERS'],
                         ['Categories / Products', 'FILENAME_CATEGORIES'],
-                        ['Zen Books', 'FILENAME_JNS_CHECKS'],
-                        ['House Credit', 'FILENAME_JNS_HOUSE_CREDIT'],
-                        ['Time Clock', 'FILENAME_JNS_TIME_CLOCK'],
-                        ['zenX Admin settings', 'FILENAME_JNS_ADMIN_SKIN'],
+                        ['zenX Zen Books', 'FILENAME_ZENX_CHECKS'],
+                        ['House Credit', 'FILENAME_ZENX_HOUSE_CREDIT'],
+                        ['Time Clock', 'FILENAME_ZENX_TIME_CLOCK'],
+                        ['zenX Admin settings', 'FILENAME_ZENX_ADMIN_SKIN'],
                     ];
                     $items = '';
                     foreach ($links as $l) {
@@ -610,15 +610,15 @@ JS;
      */
     private function zenBooksHeaderButton()
     {
-        if (!defined('FILENAME_JNS_CHECKS') || !function_exists('zen_href_link')
+        if (!defined('FILENAME_ZENX_CHECKS') || !function_exists('zen_href_link')
             || !function_exists('check_page')) {
             return;
         }
-        if (!check_page(FILENAME_JNS_CHECKS, '')) {
+        if (!check_page(FILENAME_ZENX_CHECKS, '')) {
             return;
         }
-        $href = zen_href_link(FILENAME_JNS_CHECKS);
-        $active = (($_GET['cmd'] ?? '') === FILENAME_JNS_CHECKS);
+        $href = zen_href_link(FILENAME_ZENX_CHECKS);
+        $active = (($_GET['cmd'] ?? '') === FILENAME_ZENX_CHECKS);
         echo '<style>'
             . '.top-tier.zenx-has-zen-books-btn .navbar-header{display:flex;align-items:center;min-width:0;}'
             . '.top-tier.zenx-has-zen-books-btn .navbar-brand{flex:0 1 auto;}'
@@ -651,10 +651,16 @@ JS;
             . 'if(!nav||!head)return;'
             . 'var a=document.createElement("a");a.id="zenx-zen-books-btn";'
             . 'a.href=' . json_encode($href) . ';'
-            . 'a.title="Open Zen Books";a.setAttribute("aria-label","Open Zen Books");'
+            . 'a.title="Open zenX Zen Books";a.setAttribute("aria-label","Open zenX Zen Books");'
             . ($active ? 'a.className="zenx-zen-books-active";a.setAttribute("aria-current","page");' : '')
-            . 'a.innerHTML=\'<i class="fa fa-book" aria-hidden="true"></i><span>Zen Books</span>\';'
+            . 'a.innerHTML=\'<i class="fa fa-book" aria-hidden="true"></i><span>zenX Zen Books</span>\';'
             . 'head.appendChild(a);nav.classList.add("zenx-has-zen-books-btn");'
             . '})();</script>' . "\n";
     }
+}
+
+// Legacy class-name alias so companion plugins/templates that
+// still reference the pre-rename name keep working.
+if (!class_exists('zcObserverJnsAdminSkin', false)) {
+    class_alias('zcObserverZenxAdminSkin', 'zcObserverJnsAdminSkin');
 }

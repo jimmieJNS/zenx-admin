@@ -3,7 +3,7 @@
  * zenX Admin - per-admin skin preferences.
  * @license GNU General Public License v2.0
  */
-class JnsAdminSkinManager
+class ZenxAdminSkinManager
 {
     public static function presets(): array
     {
@@ -62,11 +62,11 @@ class JnsAdminSkinManager
     public static function ensureSchema(): void
     {
         global $db;
-        if (!defined('TABLE_JNS_ADMIN_SKIN_PREFS')) {
+        if (!defined('TABLE_ZENX_ADMIN_SKIN_PREFS')) {
             if (!defined('DB_PREFIX')) {
                 return;
             }
-            define('TABLE_JNS_ADMIN_SKIN_PREFS', DB_PREFIX . 'jns_admin_skin_prefs');
+            define('TABLE_ZENX_ADMIN_SKIN_PREFS', DB_PREFIX . 'zenx_admin_skin_prefs');
         }
         $columns = [
             'admin_id' => 'int NOT NULL DEFAULT 0',
@@ -91,21 +91,21 @@ class JnsAdminSkinManager
         }
         // No ENGINE clause: fresh tables use the server default
         // engine. Existing tables keep whatever engine they have.
-        $db->Execute("CREATE TABLE IF NOT EXISTS " . TABLE_JNS_ADMIN_SKIN_PREFS . " (" .
+        $db->Execute("CREATE TABLE IF NOT EXISTS " . TABLE_ZENX_ADMIN_SKIN_PREFS . " (" .
             implode(', ', $defs) . ", PRIMARY KEY (admin_id))");
         // Migration for tables created by older versions: add any
         // missing columns (appended; column order does not matter,
         // every query names its columns). Existing rows are untouched
         // apart from the new columns' defaults.
         $existing = [];
-        $cols = $db->Execute("SHOW COLUMNS FROM " . TABLE_JNS_ADMIN_SKIN_PREFS);
+        $cols = $db->Execute("SHOW COLUMNS FROM " . TABLE_ZENX_ADMIN_SKIN_PREFS);
         while (!$cols->EOF) {
             $existing[strtolower((string)$cols->fields['Field'])] = true;
             $cols->MoveNext();
         }
         foreach ($columns as $col => $def) {
             if (!isset($existing[$col])) {
-                $db->Execute("ALTER TABLE " . TABLE_JNS_ADMIN_SKIN_PREFS .
+                $db->Execute("ALTER TABLE " . TABLE_ZENX_ADMIN_SKIN_PREFS .
                     " ADD " . $col . " " . $def);
             }
         }
@@ -175,7 +175,7 @@ class JnsAdminSkinManager
         try {
             foreach ([$adminId, 0] as $id) {
                 if ($id < 0) continue;
-                $q = $db->Execute("SELECT * FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " WHERE admin_id = " . (int)$id);
+                $q = $db->Execute("SELECT * FROM " . TABLE_ZENX_ADMIN_SKIN_PREFS . " WHERE admin_id = " . (int)$id);
                 if (!$q->EOF) return self::rowToPrefs($q->fields);
             }
         } catch (Throwable $e) {
@@ -209,7 +209,7 @@ class JnsAdminSkinManager
                     'widgets', 'menu_position', 'login_background', 'topbar_style', 'date_modified'])) {
                 throw new RuntimeException('zenX Admin prefs table missing or not upgraded');
             }
-            $db->Execute("REPLACE INTO " . TABLE_JNS_ADMIN_SKIN_PREFS .
+            $db->Execute("REPLACE INTO " . TABLE_ZENX_ADMIN_SKIN_PREFS .
                 " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, login_background, topbar_style, date_modified) VALUES (" .
                 (int)$adminId . ", " . (!empty($p['enabled']) ? 1 : 0) . ", '" . zen_db_input($preset) . "', '" .
                 $primary . "', '" . $accent . "', '" . (self::str($p['mode'] ?? '') === 'dark' ? 'dark' : 'light') . "', " .
@@ -244,7 +244,7 @@ class JnsAdminSkinManager
             // SELECT * (not the login_background column by name) so a
             // table that predates that column reads as the default
             // instead of erroring.
-            $q = $db->Execute("SELECT * FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " WHERE admin_id = 0");
+            $q = $db->Execute("SELECT * FROM " . TABLE_ZENX_ADMIN_SKIN_PREFS . " WHERE admin_id = 0");
             if (!$q->EOF && isset(self::loginBackgrounds()[self::str($q->fields['login_background'] ?? '')])) {
                 return self::str($q->fields['login_background']);
             }
@@ -270,12 +270,12 @@ class JnsAdminSkinManager
             if (!self::prefsColumnsExist(['admin_id', 'login_background', 'date_modified'])) {
                 throw new RuntimeException('zenX Admin prefs table missing or not upgraded');
             }
-            $q = $db->Execute("SELECT admin_id FROM " . TABLE_JNS_ADMIN_SKIN_PREFS . " WHERE admin_id = 0");
+            $q = $db->Execute("SELECT admin_id FROM " . TABLE_ZENX_ADMIN_SKIN_PREFS . " WHERE admin_id = 0");
             if ($q->EOF) {
-                $db->Execute("INSERT INTO " . TABLE_JNS_ADMIN_SKIN_PREFS .
+                $db->Execute("INSERT INTO " . TABLE_ZENX_ADMIN_SKIN_PREFS .
                     " (admin_id, login_background, date_modified) VALUES (0, '" . $choice . "', NOW())");
             } else {
-                $db->Execute("UPDATE " . TABLE_JNS_ADMIN_SKIN_PREFS .
+                $db->Execute("UPDATE " . TABLE_ZENX_ADMIN_SKIN_PREFS .
                     " SET login_background = '" . $choice . "', date_modified = NOW() WHERE admin_id = 0");
             }
         } catch (Throwable $e) {
@@ -293,7 +293,7 @@ class JnsAdminSkinManager
             'gradient' => "html body#login::before, html body#login::after { content:none !important; }\n",
             'plain' => "html body#login { background:#eef2f7 !important; }\n" .
                 "html body#login::before, html body#login::after { content:none !important; }\n" .
-                "html body#login .login-card { box-shadow:0 18px 44px rgba(27,58,92,.18) !important; }\n",
+                "html body#login .login-card, html body#login .login-main-div { box-shadow:0 18px 44px rgba(27,58,92,.18) !important; }\n",
             'dark' => "html body#login { background:radial-gradient(720px 460px at 12% -8%, rgba(47,128,237,.28), rgba(47,128,237,0) 62%), linear-gradient(145deg,#05080d 0%,#0b1119 55%,#101a26 100%) !important; }\n" .
                 "html body#login::before, html body#login::after { content:none !important; }\n",
         ];
@@ -379,10 +379,10 @@ class JnsAdminSkinManager
             'customers' => 'customers', 'customer_groups' => 'customers',
             'configuration' => 'configuration',
             'modules' => 'modules', 'plugin_manager' => 'modules',
-            'jns_checks' => 'zenbooks', 'jns_house_credit' => 'housecredit',
-            'jns_time_clock' => 'timeclock',
-            'jns_template_settings' => 'templatesettings',
-            'jns_additional_images' => 'additionalimages',
+            'zenx_checks' => 'zenbooks', 'zenx_house_credit' => 'housecredit',
+            'zenx_time_clock' => 'timeclock',
+            'zenx_template_settings' => 'templatesettings',
+            'zenx_additional_images' => 'additionalimages',
         ];
         if (isset($pageMap[$cmd])) {
             $classes[] = 'zenx-page-' . $pageMap[$cmd];
@@ -455,8 +455,8 @@ class JnsAdminSkinManager
     {
         static $exists = null;
         if ($exists === null) {
-            $exists = defined('TABLE_JNS_ADMIN_SKIN_PREFS')
-                && self::tableExists(TABLE_JNS_ADMIN_SKIN_PREFS);
+            $exists = defined('TABLE_ZENX_ADMIN_SKIN_PREFS')
+                && self::tableExists(TABLE_ZENX_ADMIN_SKIN_PREFS);
         }
         return $exists;
     }
@@ -477,7 +477,7 @@ class JnsAdminSkinManager
             global $db;
             $columns = [];
             try {
-                $q = $db->Execute("SHOW COLUMNS FROM " . TABLE_JNS_ADMIN_SKIN_PREFS);
+                $q = $db->Execute("SHOW COLUMNS FROM " . TABLE_ZENX_ADMIN_SKIN_PREFS);
                 while (!$q->EOF) {
                     $columns[strtolower((string)$q->fields['Field'])] = true;
                     $q->MoveNext();
@@ -634,7 +634,7 @@ class JnsAdminSkinManager
             $week = $collected($weekStart, $weekEnd);
             $month = $collected($monthStart, $monthEnd);
             $recorded = null;
-            $checksTable = self::resolvedTable('jns_checks_register_entries');
+            $checksTable = self::resolvedTable('zenx_checks_register_entries');
             if ($checksTable !== '') {
                 $q = $db->Execute("SELECT COALESCE(SUM(-amount_cents),0) s FROM " . $checksTable .
                     " WHERE type IN ('tax_transfer','tax_payment') AND status <> 'void'" .
@@ -650,8 +650,8 @@ class JnsAdminSkinManager
         } catch (Throwable $e) {
         }
         try {
-            $hcAccounts = self::resolvedTable('jns_house_credit_accounts');
-            $hcLedger = self::resolvedTable('jns_house_credit_ledger');
+            $hcAccounts = self::resolvedTable('zenx_house_credit_accounts');
+            $hcLedger = self::resolvedTable('zenx_house_credit_ledger');
             if ($hcAccounts !== '' && $hcLedger !== '') {
                 $rows = [];
                 $total = 0;
@@ -707,4 +707,10 @@ class JnsAdminSkinManager
         }
         return $p;
     }
+}
+
+// Legacy class-name alias so companion plugins/templates that
+// still reference the pre-rename name keep working.
+if (!class_exists('JnsAdminSkinManager', false)) {
+    class_alias('ZenxAdminSkinManager', 'JnsAdminSkinManager');
 }
