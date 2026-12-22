@@ -121,5 +121,46 @@ html.zenx-pending.zenx-collapsed,html.zenx-pending.zenx-collapsed::after{backgro
   });
   setTimeout(reveal,12000);
 })();</script>
+<?php if ($zenxDark) { ?>
+<script id="zenx-editor-dark-script">(function(){
+  // TinyMCE edits inside an iframe: parent-page CSS cannot reach its
+  // body, so inject a dark content style into each editor iframe as
+  // it appears (CKEditor is styled by the skin stylesheet). Editing
+  // surface only - saved HTML is untouched.
+  var css='html{background:#1e242e!important}'
+    +'body{background:#1e242e!important;color:#e8eef6!important;caret-color:#e8eef6!important}'
+    +'h1,h2,h3,h4,h5,h6,p,li,td,th,blockquote,span,strong,em,div,dt,dd,figcaption{color:#e8eef6!important}'
+    +'a{color:#8ec5ff!important}'
+    +'table td,table th{border-color:#3a4452!important;background:transparent!important}'
+    +'blockquote{border-left-color:#3a4452!important;background:#232b36!important}'
+    +'code,pre{background:#14181f!important;color:#e8eef6!important}'
+    +'hr{background:#3a4452!important;border-color:#3a4452!important}'
+    +'::selection{background:rgba(94,168,255,.4)}'
+    +'.mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before{color:#93a5b8!important}';
+  function paint(frame){
+    try{
+      var doc=frame.contentDocument;
+      if(!doc||!doc.head||doc.getElementById('zenx-editor-dark'))return;
+      var style=doc.createElement('style');
+      style.id='zenx-editor-dark';
+      style.textContent=css;
+      doc.head.appendChild(style);
+    }catch(e){}
+  }
+  function scan(){
+    var frames=document.querySelectorAll('.tox-edit-area__iframe,.tox-tinymce iframe');
+    for(var i=0;i<frames.length;i++)paint(frames[i]);
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    scan();
+    if(window.MutationObserver){
+      new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+    }
+    // Editors can initialise after DOMContentLoaded (CDN load).
+    var tries=0;
+    var timer=setInterval(function(){scan();if(++tries>=40)clearInterval(timer);},500);
+  });
+})();</script>
+<?php } ?>
 <?php
 unset($zenxManager, $zenxPrefs, $zenxPrimary, $zenxAccent, $zenxDark, $zenxBg, $zenxMenuPos, $zenxClasses);

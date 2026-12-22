@@ -7,7 +7,7 @@
  * Zen Cart loads in <head>), so there is no flash of stock admin; the
  * class/variable output below is the fallback for pages that never
  * load the head file. The stylesheet is auto-loaded in the head by
- * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261219e.css)
+ * Zen Cart (admin/includes/css/global_stylesheet_zenx_admin_20261220a.css)
  * and is fully scoped under body.zenx-admin-skin, so turning the
  * skin off restores the stock admin - with one exception: the
  * guarded Zen Books header pill below, shown only when the Zen
@@ -267,8 +267,14 @@ JS;
     var n=names.join(' ');
     if(/products_description/.test(n))return'description';
     if(/products_image|additional_image/.test(n))return'images';
+    // Shipping before pricing: free-shipping flags and shipper
+    // fields (Elite zenx_custom_field_value / zenx_elite_*,
+    // legacy shipping_tag / individual_shipping_rate) belong in
+    // Shipping, not Pricing or More fields. Price/cost/MAP field
+    // names match none of the shipping patterns, so they still
+    // fall through to pricing below.
+    if(/zenx_custom_field_value|zenx_elite_always_free_shipping|zenx_elite_never_free_shipping|zenx_elite_units_per_pallet|shipping_tag|individual_shipping_rate|weight|length|width|height|freight|virtual|free_shipping|ships/.test(n))return'shipping';
     if(/price|cost|map_|tax_class|is_free|is_call|priced_by|discount/.test(n))return'pricing';
-    if(/weight|length|width|height|freight|virtual|free_shipping|ships/.test(n))return'shipping';
     if(/quantity|qty|model|mpn|barcode|mixed/.test(n))return'inventory';
     if(/master_category|products_status|date_available|manufacturers|products_name/.test(n))return'basics';
     return'extra';

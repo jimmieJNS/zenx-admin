@@ -4,14 +4,14 @@
 
 1. Unzip the package and copy its `zc_plugins/ZenxAdminSkin` folder
    into your store's `zc_plugins/` folder, so the plugin sits at
-   `zc_plugins/ZenxAdminSkin/v1.0.7/` .
+   `zc_plugins/ZenxAdminSkin/v1.0.15/` .
 2. Admin > Modules > Plugin Manager > zenX Admin > Install. This creates
    the `<prefix>zenx_admin_skin_prefs` table if needed and registers
    Tools > zenX Admin for the Superuser profile only (that page can
    change the store-wide login background). Grant other profiles in
    Admin > Tools > Admin Profiles if every admin should set their
    own colors.
-3. Admin > Tools > zenX Admin - pick your theme/colors/mode, Save.
+3. Admin > Tools > zenX Admin - pick your theme/colors/mode on the Appearance tab (Layout and Dashboard tabs hold the rest), Save.
 
 Download: Zen Cart Plugins Library (zenX Admin, latest release). Support: the zenX Admin support thread on the Zen Cart forum (linked from the Library listing).
 
@@ -111,4 +111,11 @@ Session timeout popup: the "Are you still there?" inactivity warning and the log
 
 ## Upgrading from v1.0.2 or earlier (plugin renamed in v1.0.3)
 
-Copy the `ZenxAdminSkin` folder into `zc_plugins/`, then install **zenX Admin** v1.0.7 from Admin > Plugins > Plugin Manager. Do not uninstall the old plugin first. The installer migrates the old registration, admin page and profile grants; configuration keys, settings and data are unchanged. Once v1.0.3 shows installed and enabled, delete the old plugin folder from `zc_plugins/`.
+Copy the `ZenxAdminSkin` folder into `zc_plugins/`, then install **zenX Admin** v1.0.15 from Admin > Plugins > Plugin Manager. Do not uninstall the old plugin first. The installer migrates the old registration, admin page and profile grants; configuration keys, settings and data are unchanged. Once v1.0.3 shows installed and enabled, delete the old plugin folder from `zc_plugins/`.
+Payment handling panels (Authorize.Net refund/capture/void on the admin
+order page) stay readable in dark mode (v1.0.12).
+
+Dark mode covers card panels, light-background areas, muted text,
+list groups and alerts on every admin/plugin page (v1.0.15); print
+pages stay white. On Tools > zenX Admin, leaving with unsaved
+changes asks before discarding them.

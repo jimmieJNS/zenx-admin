@@ -63,7 +63,7 @@ body.zenx-admin-skin.zenx-dark .table-striped > tbody > tr:nth-of-type(odd) { ba
 body.zenx-admin-skin.zenx-dark .form-control { background:#232b36; color:#dde3ea; border-color:#3a4452; }
 body.zenx-admin-skin.zenx-dark .btn-default { background:#232b36; color:#dde3ea; border-color:#3a4452; }
 body.zenx-admin-skin.zenx-dark .zenx-dashboard { color:#dde3ea; }
-body.zenx-admin-skin.zenx-dark .zenx-card-label { color:#9aa7b5; }
+body.zenx-admin-skin.zenx-dark .zenx-card-label { color:#c3d0de; }
 body.zenx-admin-skin.zenx-dark h1, body.zenx-admin-skin.zenx-dark .pageHeading,
 body.zenx-admin-skin.zenx-dark .zenx-card-value { color:#fff; }
 body.zenx-admin-skin.zenx-dark .dropdown-menu { background:#1e242e; color:#dde3ea; }
@@ -620,7 +620,7 @@ body.zenx-admin-skin.zenx-dark label, body.zenx-admin-skin.zenx-dark .control-la
 body.zenx-admin-skin.zenx-dark legend, body.zenx-admin-skin.zenx-dark h1, body.zenx-admin-skin.zenx-dark h2,
 body.zenx-admin-skin.zenx-dark h3, body.zenx-admin-skin.zenx-dark h4 { color:#f2f6fb !important; }
 body.zenx-admin-skin.zenx-dark .help-block, body.zenx-admin-skin.zenx-dark .text-muted,
-body.zenx-admin-skin.zenx-dark small, body.zenx-admin-skin.zenx-dark .zenx-panel-note { color:#b9c6d4 !important; }
+body.zenx-admin-skin.zenx-dark small, body.zenx-admin-skin.zenx-dark .zenx-panel-note { color:#cfdbe8 !important; }
 body.zenx-admin-skin.zenx-dark .errorText { color:#ffab9e !important; }
 body.zenx-admin-skin.zenx-dark a { color:#8fc2ff; }
 body.zenx-admin-skin.zenx-dark .btn-primary, body.zenx-admin-skin.zenx-dark .btn-success,
@@ -640,7 +640,7 @@ body.zenx-admin-skin.zenx-dark .zenx-prod-section .form-group.zenx-money { backg
 body.zenx-admin-skin.zenx-dark .zenx-money-input { background:#14181f; color:#fff; }
 body.zenx-admin-skin.zenx-dark.zenx-prodedit .product-images-area img { background:#14181f; border-color:#39434f; }
 body.zenx-admin-skin.zenx-dark .form-control { background:#14181f; color:#f2f6fb; border-color:#465262; }
-body.zenx-admin-skin.zenx-dark .form-control::placeholder { color:#93a3b5; }
+body.zenx-admin-skin.zenx-dark .form-control::placeholder { color:#b4c3d4; }
 body.zenx-admin-skin.zenx-dark select.form-control option { background:#1e242e; color:#f2f6fb; }
 body.zenx-admin-skin.zenx-dark .input-group-addon { background:#2a333f; color:#e8eef5; border-color:#465262; }
 body.zenx-admin-skin.zenx-dark .table { background:#1e242e; color:#e8eef5; }
@@ -732,7 +732,7 @@ body.zenx-admin-skin.zenx-dark .infoBoxContent,body.zenx-admin-skin.zenx-dark .f
 body.zenx-admin-skin.zenx-dark input[type=text],body.zenx-admin-skin.zenx-dark input[type=number],body.zenx-admin-skin.zenx-dark input[type=email],body.zenx-admin-skin.zenx-dark input[type=tel],body.zenx-admin-skin.zenx-dark input[type=password],body.zenx-admin-skin.zenx-dark input[type=date],body.zenx-admin-skin.zenx-dark select,body.zenx-admin-skin.zenx-dark textarea{background:#232b36;color:#f1f5f9;border-color:#3a4452}
 body.zenx-admin-skin.zenx-dark .nav-tabs>li>a{background:#252e3a;color:#e8eef6}
 body.zenx-admin-skin.zenx-dark .pagination>li>a,body.zenx-admin-skin.zenx-dark .pagination>li>span{background:#232b36;color:#e8eef6;border-color:#3a4452}
-body.zenx-admin-skin.zenx-dark .help-block,body.zenx-admin-skin.zenx-dark small,body.zenx-admin-skin.zenx-dark .text-muted{color:#b6c2d2!important}
+body.zenx-admin-skin.zenx-dark .help-block,body.zenx-admin-skin.zenx-dark small,body.zenx-admin-skin.zenx-dark .text-muted{color:#cfdbe8!important}
 body.zenx-admin-skin.zenx-dark.zenx-page-configuration .row-hover:hover{background:#252e3a}
 body.zenx-admin-skin.zenx-dark.zenx-page-configuration .bg-info{background:#17324a!important;color:#e8eef6}
 @media(max-width:767px){body.zenx-admin-skin h1,body.zenx-admin-skin .pageHeading{font-size:23px}body.zenx-admin-skin .btn{min-height:44px}}
@@ -856,8 +856,8 @@ body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-card h3{color:#fff;border-
 body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-big{color:#fff}
 body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap td{border-top-color:#2c3542;color:#e8eef6}
 body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap tr:hover td{background:#252e3a}
-body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap .void td{color:#93a3b5}
-body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap small{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap .void td{color:#b4c3d4}
+body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap small{color:#cfdbe8}
 body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap button[value=pay_preview],
 body.zenx-admin-skin.zenx-dark.zenx-page-zenbooks .zb-wrap button[value=run_preview]{
   background:#232b36;color:#e8eef6;border-color:#465262}
@@ -881,7 +881,7 @@ body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results{background
 body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results li{background:transparent;color:#e8eef6}
 body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results li:hover,
 body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results li.hc-active{background:#252e3a}
-body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results small{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-results small{color:#cfdbe8}
 body.zenx-admin-skin.zenx-dark.zenx-page-housecredit .hc-cust-selected{color:#7ee2a0}
 
 /* ---- Time Clock (cmd=zenx_time_clock; Bootstrap-5 classes on a
@@ -973,7 +973,7 @@ body.zenx-admin-skin.zenx-page-templatesettings .zenx-savebar{background:rgba(24
    favicon previews stay light on purpose - they preview the store) */
 body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-intro,
 body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-panel-desc,
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-note{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-note{color:#cfdbe8}
 body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings #jnsPreview,
 body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-panel,
 body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-tab-nav{
@@ -1007,7 +1007,7 @@ body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-option st
 body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-style-option strong,
 body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-image-style-option strong,
 body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-current{color:#fff}
-body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-option span{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-layout-option span{color:#cfdbe8}
 body.zenx-admin-skin.zenx-dark.zenx-page-templatesettings .zenx-savebar{background:rgba(20,24,31,.96);border-top-color:#39434f}
 
 /* ---- Additional Images (cmd=zenx_additional_images) ---- */
@@ -1024,7 +1024,7 @@ body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-drop{
   background:#1e242e;border-color:#465262;color:#e8eef6}
 body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-card{
   background:#1e242e;border-color:#39434f;color:#e8eef6}
-body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-card .fn{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-card .fn{color:#cfdbe8}
 body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-card img,
 body.zenx-admin-skin.zenx-dark.zenx-page-additionalimages .zenx-ai-preview img{background:#14181f;border-color:#39434f}
 @media(max-width:767px){
@@ -1167,7 +1167,7 @@ body#login .login-card::before, body#login .login-main-div::before {
 /* Small zenX mark under the form */
 body#login .login-card::after, body#login .login-main-div::after {
   content:"zenX  ADMIN"; display:block; text-align:center; margin-top:26px;
-  font-size:10px; font-weight:800; letter-spacing:3px; color:#9aa7b5;
+  font-size:10px; font-weight:800; letter-spacing:3px; color:#c3d0de;
 }
 /* Logo / store-name area */
 body#login .login-brand {
@@ -1470,7 +1470,7 @@ body.zenx-admin-skin.zenx-dark .lineItemContent,body.zenx-admin-skin.zenx-dark .
 body.zenx-admin-skin.zenx-dark .footerContent{border-top-color:#2c3542;color:#e8eef6}
 body.zenx-admin-skin.zenx-dark .lineItemRow:hover,
 body.zenx-admin-skin.zenx-dark .hoverRow:hover{background:#252e3a!important}
-body.zenx-admin-skin.zenx-dark .smallText,body.zenx-admin-skin.zenx-dark .smalltext{color:#b6c2d2}
+body.zenx-admin-skin.zenx-dark .smallText,body.zenx-admin-skin.zenx-dark .smalltext{color:#cfdbe8}
 body.zenx-admin-skin.zenx-dark .main{color:#e8eef6}
 
 /* Bootstrap bg-*/text-* utilities + contextual rows, dark-safe */
@@ -1489,7 +1489,7 @@ body.zenx-admin-skin.zenx-dark .bg-danger{background:#4a1f1f!important;color:#ff
 body.zenx-admin-skin.zenx-dark .bg-white,body.zenx-admin-skin.zenx-dark .bg-light{
   background:#232b36!important;color:#e8eef6}
 body.zenx-admin-skin.zenx-dark .text-dark,body.zenx-admin-skin.zenx-dark .text-body{color:#e8eef6!important}
-body.zenx-admin-skin.zenx-dark .text-muted{color:#b6c2d2!important}
+body.zenx-admin-skin.zenx-dark .text-muted{color:#cfdbe8!important}
 body.zenx-admin-skin .text-danger{color:#c62828!important}
 body.zenx-admin-skin .text-success{color:#1e7d46!important}
 body.zenx-admin-skin .text-warning{color:#9a6a00!important}
@@ -1688,3 +1688,807 @@ body.zenx-admin-skin .ck-content strong, body.zenx-admin-skin .ck-content em {
   color:#212529 !important;
 }
 body.zenx-admin-skin .ck-content a { color:#1a5fb4 !important; }
+
+/* ---- Global dark-mode core gaps (v1.0.8) ---- */
+@media screen {
+body.zenx-admin-skin.zenx-dark h5,body.zenx-admin-skin.zenx-dark h6{color:#f2f6fb}
+body.zenx-admin-skin.zenx-dark hr{border-top-color:#333c48}
+body.zenx-admin-skin.zenx-dark input[type=search],body.zenx-admin-skin.zenx-dark input[type=url],
+body.zenx-admin-skin.zenx-dark input[type=month],body.zenx-admin-skin.zenx-dark input[type=week],
+body.zenx-admin-skin.zenx-dark input[type=time]{background:#232b36;color:#f1f5f9;border-color:#3a4452;color-scheme:dark}
+body.zenx-admin-skin.zenx-dark input::placeholder,body.zenx-admin-skin.zenx-dark textarea::placeholder{color:#b4c3d4}
+body.zenx-admin-skin.zenx-dark select option{background:#1e242e;color:#f2f6fb}
+body.zenx-admin-skin.zenx-dark .progress{background:#232b36}
+body.zenx-admin-skin.zenx-dark .close{color:#e8eef6;text-shadow:none;opacity:.8}
+body.zenx-admin-skin.zenx-dark .text-black-50{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .border-light,body.zenx-admin-skin.zenx-dark .border-white{border-color:#333c48!important}
+}
+/* ---- Global dark-mode module overrides (v1.0.8) ----
+   Generated from every encapsulated plugin admin page stylesheet:
+   light surfaces -> skin dark surface (status tints keep their hue),
+   dark/muted text -> light text, light borders -> dark border.
+   Screen only, so printing stays light. POS register and Sales
+   Report keep their own designed palettes. */
+@media screen {
+body.zenx-admin-skin.zenx-dark{color:#e8eef6!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark h2{border-top-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark code{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark pre{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark th{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important;border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark td{border-color:#333c48!important;border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark blockquote{background-color:#5c5951!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark a{color:#b6c5de!important}
+body.zenx-admin-skin.zenx-dark .border{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .border-warning{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark hr{border-top-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .hoverRow:hover{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .removed{color:#d1d1ff!important}
+body.zenx-admin-skin.zenx-dark .removed td{color:#d1d1ff!important}
+body.zenx-admin-skin.zenx-dark .lowstock{color:#ffc2c2!important}
+body.zenx-admin-skin.zenx-dark .lowstock td{color:#ffc2c2!important}
+body.zenx-admin-skin.zenx-dark table#main-form > tbody > tr:last-child > td{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .buttonLink{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .buttonLink:hover{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark input.buttonLink{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark a.buttonLink:hover{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .p-name{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark legend{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .totalRow{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .totalRowOver{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .totalContent{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .lineItemRow{background-color:#5c5146!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .lineItemRow:hover{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .lineItemRow:hover .ValidationColumnContent{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .lineItemContent{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ValidationColumnContent{background-color:#5c554b!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-ai .ai-panel{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-ai .ai-result{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-ai-drop{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-ai-drop.dragover{background-color:#53585c!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-ai-card{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-ai-handle{color:#c2d7e9!important}
+body.zenx-admin-skin.zenx-dark .zenx-ai-preview img{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-ae-expired{background-color:#5c5051!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-ae-due60{background-color:#5c584a!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-ae-card{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-autologin-admin .card{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-autologin-admin .stat{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-ac .card{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-ac .status{border-color:#333c48!important;background-color:#5c5954!important;color:#d3c9b2!important}
+body.zenx-admin-skin.zenx-dark .zenx-ac .status.on{border-color:#333c48!important;background-color:#1e242e!important;color:#b8cbc0!important}
+body.zenx-admin-skin.zenx-dark .zenx-ac .step{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-ac .step.done{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-rcs-tabs a{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark tr.zenx-rcs-customer>td{background-color:#54585c!important;color:#b8bec4!important}
+body.zenx-admin-skin.zenx-dark tr.zenx-rcs-contacted>td{background-color:#5c5455!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark tr.zenx-rcs-matched>td{background-color:#565c53!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark tr.zenx-rcs-customer>td a{color:#b6cadc!important}
+body.zenx-admin-skin.zenx-dark .zenx-rcs-current{color:#b6cadc!important}
+body.zenx-admin-skin.zenx-dark .zb-card{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zb-wrap th{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zb-wrap td{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zeo input{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zeo select{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zeo textarea{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zeo .gray{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zeo .card{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zeo .orderrow{border-color:#333c48!important;color:#e8eef6!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .zeo .line{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zeo .qty button{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zeo .totals div{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zeo .due{background-color:#5c5848!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zeo .back{background-color:#505c54!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zeo .same{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zeo .results button{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zeo .attr{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zeo .small{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .zenx-elite .panel{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-elite .method-row{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-elite .popup-list{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-elite .method-filter{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-floorum-admin .card{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-floorum-admin .stat{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-floorum-admin .badge-pending{background-color:#5c5750!important;color:#dfcbb2!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-pro-admin .card{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-pro-admin .stat{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-pro-admin .badge-active{background-color:#1e242e!important;color:#b9dcca!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-hosting-admin .card{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-hosting-admin .stat{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zim-wrap{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-panel{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zim-panel h2{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-field{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zim-field>label{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-flabel{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-field input[type=text]{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-field input[type=number]{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-field select{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-field input::placeholder{color:#ced3da!important}
+body.zenx-admin-skin.zenx-dark .zim-check{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-hint{color:#d7e1ec!important}
+body.zenx-admin-skin.zenx-dark .zim-stat{color:#e8eef6!important;background-color:#1e242e!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zim-quick{color:#e8eef6!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .zim-quick h3{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-sub{color:#d7e1ec!important}
+body.zenx-admin-skin.zenx-dark .zim-quick label{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-qtyrow{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-quick .zim-field{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zim-choice{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-qtyrow input[type=number]{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-step{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-row{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zim-row.dirty{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-rowhead{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zim-rowhead img{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-name{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-in{background-color:#1e242e!important;color:#b8d5c2!important}
+body.zenx-admin-skin.zenx-dark .zim-drop{background-color:#5c5951!important;color:#e7cfb2!important}
+body.zenx-admin-skin.zenx-dark .zim-low{background-color:#5c5554!important;color:#e4b7b7!important}
+body.zenx-admin-skin.zenx-dark .zim-off{background-color:#1e242e!important;color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .zim-qtycell button{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zim-pager a{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-panel{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-quick{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-row{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-panel h2{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-quick h3{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-name{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page label{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-flabel{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-check{color:#e8eef6!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-choice{color:#e8eef6!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-sub{color:#d7e1ec!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-hint{color:#d7e1ec!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-stat{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-stat b{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page input[type=text]{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page input[type=number]{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page select{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-row a{color:#b6cdf1!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-badge.zim-in{color:#b6d1c0!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-badge.zim-drop{color:#dcc9b2!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-badge.zim-low{color:#dcbbba!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-badge.zim-off{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-step{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zim-page .zim-qtycell button{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ziu-tabs a{color:#bfd3e7!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .ziu-card{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ziu input{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .ziu select{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .ziu th{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .ziu td{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .ziu .small{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .ziu .low{background-color:#5c584a!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ziu .out{background-color:#5c5454!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ziu .neg{background-color:#5c5051!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ziu .variant{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-news-admin .card{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .oa-wrap input{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .oa-wrap select{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-ship-tabs a{border-color:#333c48!important;color:#b9c4cc!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .zenx-ship-ready{background-color:#1e242e!important;color:#b8d7c4!important}
+body.zenx-admin-skin.zenx-dark .zenx-ship-hold{background-color:#5c5655!important;color:#d7bab8!important}
+body.zenx-admin-skin.zenx-dark .zenx-ship-pickup{background-color:#5c5853!important;color:#dec6b7!important}
+body.zenx-admin-skin.zenx-dark .zenx-ship-shipped{background-color:#55585c!important;color:#b9d2ed!important}
+body.zenx-admin-skin.zenx-dark .zenx-ship-other{background-color:#1e242e!important;color:#c7cdd3!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .toolbar{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .sub{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .card{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .soon{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .meta{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-quote-admin .card{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-quote-admin .badge{background-color:#1e242e!important;color:#bbc4ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-quote-admin .zq-tab{color:#bfd3e7!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .zenx-quote-admin .zq-tab:hover{background-color:#55595c!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-rb-card{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-rb-wrap th{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-rb-wrap td{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-rb-warn{background-color:#5c584a!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-rma-admin .card{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-rma-admin .badge{background-color:#1e242e!important;color:#bbc4ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-rma-admin .zr-tab{color:#bfd3e7!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .zenx-rma-admin .zr-tab:hover{background-color:#55595c!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zseason-card{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zseason-wrap th{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zseason-wrap td{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zseason-wrap input[type=text]{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zseason-wrap input[type=date]{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zseason-wrap input[type=number]{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zseason-wrap select{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark a.preview{color:#bcd4e8!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .small{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .swatch{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zseo-tabs a{border-color:#333c48!important;color:#b9c3ce!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .zseo-card{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zseo-wrap th{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zseo-wrap td{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zseo-wrap input[type=text]{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zseo-wrap textarea{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zseo-wrap select{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .bar{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .serp{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .serp .t{color:#bab6e6!important}
+body.zenx-admin-skin.zenx-dark .serp .u{color:#b2d1bc!important}
+body.zenx-admin-skin.zenx-dark .serp .d{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .count{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .count.over{color:#e8bebc!important}
+body.zenx-admin-skin.zenx-dark .zenx-jumpbar.zenx-jumpbar.zenx-jumpbar a.btn-default{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr h1{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr h2{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr h3{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr h4{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr h5{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr h6{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr legend{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr p{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr li{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr td{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr th{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr label{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr .control-label{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr small{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr .help-block{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr .text-muted{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr summary{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr a{color:#b8cad8!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr .btn-default{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr input{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr select{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr textarea{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr .form-control{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr .zenx-card{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr table{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr .table{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr .zenx-badge{background-color:#1e242e!important;color:#bbcad5!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr .zenx-badge.zenx-none{background-color:#5c5655!important;color:#debfbc!important}
+body.zenx-admin-skin.zenx-dark .zenx-mgr.zenx-mgr.zenx-mgr .zenx-badge.zenx-saved{background-color:#1e242e!important;color:#b8d3c7!important}
+body.zenx-admin-skin.zenx-dark .hc-wrap input{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .hc-wrap select{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .hc-cust-results{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .hc-cust-results li{color:#e8eef6!important;background-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .hc-cust-results li:hover{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .hc-cust-results li.hc-active{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .hc-cust-results small{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .hc-cust-selected{color:#c0d8c2!important}
+body.zenx-admin-skin.zenx-dark .zenx-intro{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zenxPreview{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-tab-nav{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-tab-nav [role="tab"]{border-bottom-color:#333c48!important;background-color:#1e242e!important;color:#b9c3ce!important;border-right-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-tab-nav [role="tab"]:hover{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-tab-nav [role="tab"]:focus{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-panel{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-panel-desc{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .zenx-note{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .zenx-layout-card{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-layout-card>summary{color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-layout-card>summary:after{color:#bcd4e8!important}
+body.zenx-admin-skin.zenx-dark .zenx-style-group{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-style-group>summary{color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-style-group>summary:after{color:#bcd4e8!important}
+body.zenx-admin-skin.zenx-dark .zenx-layout-current{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .zenx-layout-option{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-layout-option:hover{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-layout-option:has(input:checked){background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-layout-option strong{color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-layout-option span{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .zenx-layout-demo{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-logo-preview{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-favicon-card{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-favicon-card h3{color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-favicon-preview{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-favicon-preview figure{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .zenx-image-style-option{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-image-style-option:hover{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-image-style-option:has(input:checked){background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-image-style-option strong{color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-style-option{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-style-option:hover{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-style-option:has(input:checked){background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-style-option strong{color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-style-preview{border-color:#333c48!important;background-color:#1e242e!important;color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-style-preview i{background-color:#54585c!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .pv-top{background-color:#1e242e!important;color:#e8eef6!important;border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .pv-search{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .pv-nav i{background-color:#42505c!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .pv-hero i{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .pv-hero i+i{background-color:#5c4326!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark [data-kind=headerstyle][data-value=dark] .pv-logo{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark [data-kind=headerstyle][data-value=minimal] .pv-nav{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark [data-kind=headerstyle][data-value=minimal] .pv-nav i{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark [data-kind=homelayout][data-value=editorial] .pv-hero{background-color:#5c5952!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark [data-kind=footerstyle][data-value=light] .pv-foot{background-color:#1e242e!important;color:#e8eef6!important;border-top-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark [data-kind=footerstyle][data-value=light] .pv-foot i{background-color:#4e555c!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark [data-kind=footerstyle][data-value=minimal] .pv-foot{background-color:#1e242e!important;color:#e8eef6!important;border-top-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark [data-kind=footerstyle][data-value=minimal] .pv-foot i{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark [data-kind=footerstyle][data-value=mega] .pv-foot{border-top-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark [data-kind=categorytilestyle][data-value=minimal] .pv-tile{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark [data-kind=categorylabelstyle][data-value=accent] .pv-label{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark [data-kind=productbadgestyle][data-value=minimal] .pv-badge{background-color:#1e242e!important;color:#eebebe!important}
+body.zenx-admin-skin.zenx-dark [data-kind=listingstyle] .pv-tile{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark [data-kind=greviewsstyle] .pv-tile{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark [data-kind=greviewsstyle][data-value=carousel]:before{color:#bcd4e8!important}
+body.zenx-admin-skin.zenx-dark [data-kind=greviewsstyle][data-value=carousel]:after{color:#bcd4e8!important}
+body.zenx-admin-skin.zenx-dark .zenx-nav-checklist label{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-banner-overrides{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-banner-overrides h3{color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-banner-override{border-top-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zenx-banner-override strong{color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-hero-slides{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-hero-slides h3{color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-hero-slide{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zenx-hero-slide-head strong{color:#b9c3ce!important}
+body.zenx-admin-skin.zenx-dark .zenx-savebar{border-top-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark #zxSeoSidebox{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .snippet-preview{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .snippet-url{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .snippet-title{color:#bab6e6!important}
+body.zenx-admin-skin.zenx-dark .snippet-desc{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .analysis-group h4{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .analysis-item{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .icon-bad{color:#f4cbca!important}
+body.zenx-admin-skin.zenx-dark .tab-content{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .context-data{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .context-data-image img{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .context-data-noimage{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .config-row{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark #ceon_uri p{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .zx-seo-panel{border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zx-seo-panel .panel-heading{background-color:#1e242e!important;color:#e8eef6!important;border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .zx-seo-panel .panel-title{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .zx-seo-panel .control-label{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .char-count-over{color:#f4c2c7!important}
+body.zenx-admin-skin.zenx-dark .llm-section{background-color:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important;border-left-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .llm-sublabel{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark h3{color:#e8eef6!important;border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .llm-flyout{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .llm-flyout-header{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .llm-textarea{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .section-sources{border-left-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .section-sources-checkboxes{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .section-priorities{border-left-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .flyout-buttons{background-color:#1e242e!important;color:#e8eef6!important;border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .ceon-recommended{border-left-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .seo-score-card{border-color:#333c48!important;background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .seo-score-title{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .seo-score-text{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .text-poor{color:#f4cbca!important}
+body.zenx-admin-skin.zenx-dark .seo-total-wrap{border-bottom-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .live-preview-snippet{background-color:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .lps-site-name{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .live-preview-snippet [id^="preview_meta_title_"]{color:#bab6e6!important}
+body.zenx-admin-skin.zenx-dark .live-preview-snippet [id^="preview_meta_description_"]{color:#cfdbe8!important}
+}
+
+/* Intentionally-light islands stay light (v1.0.8): product-edit tab
+   content, Automatic Category Images panels and the CKEditor surface
+   are white in both themes, so re-pin their text dark after the
+   generated global overrides above. */
+@media screen {
+body.zenx-admin-skin.zenx-dark .tab-content th,body.zenx-admin-skin.zenx-dark .tab-content td,
+body.zenx-admin-skin.zenx-dark .aci-content th,body.zenx-admin-skin.zenx-dark .aci-content td,
+body.zenx-admin-skin.zenx-dark .aci-messages th,body.zenx-admin-skin.zenx-dark .aci-messages td,
+body.zenx-admin-skin .ck-content th,body.zenx-admin-skin .ck-content td{color:#212529!important;background-color:transparent!important;border-color:#dee2e6!important}
+body.zenx-admin-skin.zenx-dark .tab-content a,body.zenx-admin-skin.zenx-dark .aci-content a,
+body.zenx-admin-skin.zenx-dark .aci-messages a{color:#1a5fb4!important}
+body.zenx-admin-skin.zenx-dark .tab-content code,body.zenx-admin-skin.zenx-dark .tab-content pre,
+body.zenx-admin-skin.zenx-dark .aci-content code,body.zenx-admin-skin.zenx-dark .aci-content pre{color:#212529!important;background-color:#f4f6f9!important}
+body.zenx-admin-skin.zenx-dark .tab-content blockquote,body.zenx-admin-skin .ck-content blockquote{color:#212529!important;background-color:transparent!important}
+}
+
+/* ===== v1.0.9: dark-mode labels lightened (Jimmie: labels too dark) =====
+   Form labels, headings and muted/help text sit near-white on dark
+   panels. Intentionally-light islands re-pinned dark right after. */
+@media screen {
+body.zenx-admin-skin.zenx-dark label,
+body.zenx-admin-skin.zenx-dark .control-label,
+body.zenx-admin-skin.zenx-dark legend,
+body.zenx-admin-skin.zenx-dark h1,body.zenx-admin-skin.zenx-dark h2,
+body.zenx-admin-skin.zenx-dark h3,body.zenx-admin-skin.zenx-dark h4,
+body.zenx-admin-skin.zenx-dark h5,body.zenx-admin-skin.zenx-dark h6{color:#f4f8fc!important}
+body.zenx-admin-skin.zenx-dark .help-block,
+body.zenx-admin-skin.zenx-dark .text-muted,
+body.zenx-admin-skin.zenx-dark small{color:#cfdbe8!important}
+body.zenx-admin-skin.zenx-dark .tab-content label,
+body.zenx-admin-skin.zenx-dark .tab-content .control-label,
+body.zenx-admin-skin.zenx-dark .tab-content legend,
+body.zenx-admin-skin.zenx-dark .tab-content h1,body.zenx-admin-skin.zenx-dark .tab-content h2,
+body.zenx-admin-skin.zenx-dark .tab-content h3,body.zenx-admin-skin.zenx-dark .tab-content h4,
+body.zenx-admin-skin.zenx-dark .tab-content small,
+body.zenx-admin-skin.zenx-dark .aci-content label,
+body.zenx-admin-skin.zenx-dark .aci-messages label,
+body.zenx-admin-skin .ck-content label,
+body.zenx-admin-skin .ck-content h1,body.zenx-admin-skin .ck-content h2,
+body.zenx-admin-skin .ck-content h3,body.zenx-admin-skin .ck-content h4{color:#212529!important}
+}
+
+/* ===== v1.0.12: payment handling panels (Authorize.Net refund/capture/void) =====
+   Payment modules render these panels with a hard-coded light inline
+   background (background-color:#dddddd), so in dark mode the skin's
+   light text sat unreadable on a white/grey box. Restyle the whole
+   Additional Payment Handling section in both themes; !important is
+   required to beat the inline style. Screen only, print stays stock. */
+@media screen {
+/* Light */
+body.zenx-admin-skin #payment-details-section .authnet-accept-admin table tr,
+body.zenx-admin-skin #payment-details-section table tr[style*="background"]{background-color:#eef3f9!important;border:1px dotted #b9c9da!important;color:#223!important}
+body.zenx-admin-skin #payment-details-section .authnet-accept-admin td.main{color:#223!important;padding:14px!important;line-height:1.9}
+body.zenx-admin-skin #payment-details-section .authnet-accept-admin strong{color:var(--zenx-primary,#1b3a5c)!important}
+body.zenx-admin-skin #payment-details-section .authnet-accept-admin input[type="text"],
+body.zenx-admin-skin #payment-details-section .authnet-accept-admin textarea,
+body.zenx-admin-skin #payment-details-section .authnet-accept-admin select{background:#fff!important;color:#223!important;border:1px solid #cfd8e3!important;border-radius:8px;padding:6px 10px}
+body.zenx-admin-skin #payment-details-section .authnet-accept-admin .btn-default{background:#fff!important;color:#223!important;border:1px solid #cfd8e3!important}
+/* Dark */
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin table tr,
+body.zenx-admin-skin.zenx-dark #payment-details-section table tr[style*="background"]{background-color:#1e242e!important;border:1px dotted #39434f!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin td.main,
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin td,
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin p{color:#e8eef6!important;background-color:transparent!important}
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin strong,
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin label{color:#f4f8fc!important}
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin a{color:#8ec5ff!important}
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin input[type="text"],
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin textarea,
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin select{background:#232b36!important;color:#e8eef6!important;border:1px solid #3a4452!important;border-radius:8px;padding:6px 10px}
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin input[type="checkbox"]{accent-color:var(--zenx-accent,#2f80ed);width:18px;height:18px;vertical-align:middle}
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin .btn-default,
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin input[type="submit"]{background:#232b36!important;color:#e8eef6!important;border:1px solid #3a4452!important}
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin .btn-default:hover,
+body.zenx-admin-skin.zenx-dark #payment-details-section .authnet-accept-admin input[type="submit"]:hover{background:#2a333f!important;color:#fff!important}
+}
+
+/* ===== v1.0.12: whole order-edit page dark (Order Payments panel) =====
+   zenX Order Payments ships an intentionally-light island style; in
+   dark mode restyle it (and the rest of the order page surfaces) to
+   match the dark admin. Light mode untouched. */
+@media screen {
+body.zenx-admin-skin.zenx-dark.zenx-page-orders .panel,
+body.zenx-admin-skin.zenx-dark.zenx-page-orders .well{background:#1e242e!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark.zenx-page-orders .table{background:#1e242e!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark.zenx-page-orders .table td,
+body.zenx-admin-skin.zenx-dark.zenx-page-orders .table th{background:transparent!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark.zenx-page-orders input[type="text"],
+body.zenx-admin-skin.zenx-dark.zenx-page-orders input[type="number"],
+body.zenx-admin-skin.zenx-dark.zenx-page-orders input[type="email"],
+body.zenx-admin-skin.zenx-dark.zenx-page-orders select,
+body.zenx-admin-skin.zenx-dark.zenx-page-orders textarea{background:#232b36!important;color:#e8eef6!important;border:1px solid #3a4452!important}
+body.zenx-admin-skin.zenx-dark.zenx-page-orders .btn-default{background:#232b36!important;color:#e8eef6!important;border:1px solid #3a4452!important}
+body.zenx-admin-skin.zenx-dark.zenx-page-orders .btn-default:hover{background:#2a333f!important;color:#fff!important}
+/* Order Payments panel island -> dark */
+body.zenx-admin-skin.zenx-dark #zenx-order-payments{color:#e8eef6!important;color-scheme:dark;background:#1e242e!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments .panel{background:#1e242e!important;border-color:#333c48!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments div[style*="background:#fbfdff"],
+body.zenx-admin-skin.zenx-dark #zenx-order-payments div[style*="background:#fff"]{background:#1e242e!important;border-color:#333c48!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments h3,
+body.zenx-admin-skin.zenx-dark #zenx-order-payments h4,
+body.zenx-admin-skin.zenx-dark #zenx-order-payments p,
+body.zenx-admin-skin.zenx-dark #zenx-order-payments label,
+body.zenx-admin-skin.zenx-dark #zenx-order-payments strong,
+body.zenx-admin-skin.zenx-dark #zenx-order-payments td,
+body.zenx-admin-skin.zenx-dark #zenx-order-payments th{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments h3 small,
+body.zenx-admin-skin.zenx-dark #zenx-order-payments [style*="color:#43586b"],
+body.zenx-admin-skin.zenx-dark #zenx-order-payments [style*="color:#555"],
+body.zenx-admin-skin.zenx-dark #zenx-order-payments [style*="color:#5a6b7a"]{color:#c3d0de!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments [style*="color:#b00020"]{color:#ff9d94!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments [style*="color:#1b6e2a"]{color:#7ee2a0!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments [style*="color:#7a4d00"]{color:#ffd479!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments table{background:#232b36!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments th,
+body.zenx-admin-skin.zenx-dark #zenx-order-payments td{background:#232b36!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments thead th{background:#2a333f!important;color:#f4f8fc!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments input[type="text"],
+body.zenx-admin-skin.zenx-dark #zenx-order-payments input[type="number"],
+body.zenx-admin-skin.zenx-dark #zenx-order-payments select,
+body.zenx-admin-skin.zenx-dark #zenx-order-payments textarea{background:#14181f!important;color:#e8eef6!important;border:1px solid #3a4452!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments input::placeholder{color:#93a5b8!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments .btn-default{background:#232b36!important;color:#e8eef6!important;border:1px solid #3a4452!important}
+body.zenx-admin-skin.zenx-dark #zenx-order-payments .btn-default:hover,
+body.zenx-admin-skin.zenx-dark #zenx-order-payments .btn-default:focus{background:#2a333f!important;color:#fff!important}
+body.zenx-admin-skin.zenx-dark .zenx-invoice-pdf .btn-default,
+body.zenx-admin-skin.zenx-dark .zenx-order-nav .btn-default{background:#232b36!important;color:#e8eef6!important;border:1px solid #3a4452!important}
+body.zenx-admin-skin.zenx-dark .zenx-invoice-pdf span[style*="color:#555"]{color:#c3d0de!important}
+/* Legacy payment-handling toggle: hide only when the section rendered
+   nothing (Authorize.Net panel stood down for Order Payments). Other
+   payment methods render forms/tables there and keep their toggle. */
+body.zenx-admin-skin.zenx-page-orders:not(:has(#payment-details-section form)):not(:has(#payment-details-section table)) a[data-target="#payment-details-section"]{display:none!important}
+}
+
+/* ===== v1.0.13: HTML editor dark mode (CKEditor 5 + TinyMCE) =====
+   The editor stayed a white island in dark mode (order Comments,
+   product Description, every .editorHook field). Earlier rules pinned
+   CKEditor dark-on-white for contrast in both themes; the dark-scoped
+   rules below come last and win in dark mode only. Light mode keeps
+   the white editor exactly as before. Saved HTML is never changed -
+   this is editing-surface styling only. Screen only: print stays light. */
+@media screen {
+/* --- CKEditor 5: theme variables (menus/dialogs live in
+   .ck-body-wrapper at body level, so set vars on body too) --- */
+body.zenx-admin-skin.zenx-dark{
+  --ck-color-base-foreground:#232b36;
+  --ck-color-base-background:#1e242e;
+  --ck-color-base-border:#3a4452;
+  --ck-color-base-text:#e8eef6;
+  --ck-color-base-active:#5ea8ff;
+  --ck-color-base-active-focus:#8ec5ff;
+  --ck-color-focus-border:#5ea8ff;
+  --ck-color-focus-outer-shadow:rgba(94,168,255,.35);
+  --ck-color-focus-disabled-shadow:rgba(94,168,255,.2);
+  --ck-color-text:#e8eef6;
+  --ck-color-shadow-drop:rgba(0,0,0,.5);
+  --ck-color-shadow-drop-active:rgba(0,0,0,.6);
+  --ck-color-shadow-inner:rgba(0,0,0,.4);
+  --ck-color-button-default-background:transparent;
+  --ck-color-button-default-hover-background:#2a333f;
+  --ck-color-button-default-active-background:#333f4f;
+  --ck-color-button-default-disabled-background:transparent;
+  --ck-color-button-on-background:#24405f;
+  --ck-color-button-on-hover-background:#2c4d73;
+  --ck-color-button-on-active-background:#2c4d73;
+  --ck-color-button-on-disabled-background:#232b36;
+  --ck-color-button-on-color:#a8d2ff;
+  --ck-color-button-action-text:#fff;
+  --ck-color-button-save:#4cc38a;
+  --ck-color-button-cancel:#ff9d94;
+  --ck-color-switch-button-off-background:#4a5665;
+  --ck-color-switch-button-off-hover-background:#5a6878;
+  --ck-color-switch-button-inner-background:#e8eef6;
+  --ck-color-dropdown-panel-background:#1e242e;
+  --ck-color-dropdown-panel-border:#3a4452;
+  --ck-color-dialog-background:#1e242e;
+  --ck-color-dialog-form-header-border:#3a4452;
+  --ck-custom-background:#1e242e;
+  --ck-custom-border:#3a4452;
+  --ck-color-input-background:#14181f;
+  --ck-color-input-border:#3a4452;
+  --ck-color-input-text:#e8eef6;
+  --ck-color-input-disabled-background:#232b36;
+  --ck-color-input-disabled-border:#3a4452;
+  --ck-color-input-disabled-text:#93a5b8;
+  --ck-color-list-background:#1e242e;
+  --ck-color-list-button-hover-background:#2a333f;
+  --ck-color-list-button-on-background:#24405f;
+  --ck-color-list-button-on-background-focus:#2c4d73;
+  --ck-color-list-button-on-text:#e8eef6;
+  --ck-color-panel-background:#1e242e;
+  --ck-color-panel-border:#3a4452;
+  --ck-color-toolbar-background:#232b36;
+  --ck-color-toolbar-border:#3a4452;
+  --ck-color-tooltip-background:#0d1015;
+  --ck-color-tooltip-text:#e8eef6;
+  --ck-color-engine-placeholder-text:#93a5b8;
+  --ck-color-link-default:#8ec5ff;
+  --ck-color-link-selected-background:rgba(94,168,255,.25);
+  --ck-color-link-fake-selection:rgba(94,168,255,.4);
+  --ck-color-highlight-background:#8a6d00;
+  --ck-color-light-red:#5f2b2b;
+  color-scheme:dark;
+}
+body.zenx-admin-skin.zenx-dark .ck-editor{
+  --ck-color-base-background:#1e242e;
+  --ck-color-base-text:#e8eef6;
+  --ck-color-text:#e8eef6;
+  --ck-color-toolbar-background:#232b36;
+  --ck-color-input-background:#14181f;
+  --ck-color-input-text:#e8eef6;
+  --ck-color-dropdown-panel-background:#1e242e;
+  --ck-color-list-background:#1e242e;
+  --ck-color-panel-background:#1e242e;
+  --ck-color-button-default-color:#e8eef6;
+  --ck-color-button-on-color:#a8d2ff;
+}
+body.zenx-admin-skin.zenx-dark .ck-editor__top .ck-sticky-panel__content,
+body.zenx-admin-skin.zenx-dark .ck.ck-menu-bar,
+body.zenx-admin-skin.zenx-dark .ck.ck-toolbar{background:#232b36!important;border-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-button,
+body.zenx-admin-skin.zenx-dark a.ck.ck-button,
+body.zenx-admin-skin.zenx-dark .ck.ck-menu-bar__menu__button,
+body.zenx-admin-skin.zenx-dark .ck.ck-dropdown__button{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-button:not(.ck-disabled):hover,
+body.zenx-admin-skin.zenx-dark .ck.ck-menu-bar__menu__button:hover{background:#2a333f!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-button.ck-on{background:#24405f!important;color:#a8d2ff!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-button.ck-disabled{color:#7d8fa3!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-toolbar__separator{background:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-dropdown__panel,
+body.zenx-admin-skin.zenx-dark .ck.ck-balloon-panel,
+body.zenx-admin-skin.zenx-dark .ck.ck-dialog,
+body.zenx-admin-skin.zenx-dark .ck.ck-list,
+body.zenx-admin-skin.zenx-dark .ck.ck-menu-bar__menu__panel{background:#1e242e!important;border-color:#3a4452!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-list__item .ck-button{color:#e8eef6!important;background:transparent!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-list__item .ck-button:hover,
+body.zenx-admin-skin.zenx-dark .ck.ck-list__item .ck-button.ck-on{background:#2a333f!important;color:#fff!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-input,
+body.zenx-admin-skin.zenx-dark .ck.ck-input-text,
+body.zenx-admin-skin.zenx-dark .ck.ck-textarea,
+body.zenx-admin-skin.zenx-dark .ck.ck-labeled-field-view__input-wrapper input,
+body.zenx-admin-skin.zenx-dark .ck.ck-labeled-field-view__input-wrapper textarea{background:#14181f!important;color:#e8eef6!important;border-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-label,
+body.zenx-admin-skin.zenx-dark .ck.ck-dialog__title,
+body.zenx-admin-skin.zenx-dark .ck.ck-form__header__label,
+body.zenx-admin-skin.zenx-dark .ck.ck-find-and-replace-form__counter{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ck.ck-tooltip__text{background:#0d1015!important;color:#e8eef6!important}
+/* CKEditor editing surface + content (beats the earlier white pin) */
+body.zenx-admin-skin.zenx-dark .ck-editor__main>.ck-editor__editable,
+body.zenx-admin-skin.zenx-dark .ck-editor__editable,
+body.zenx-admin-skin.zenx-dark .ck-content,
+body.zenx-admin-skin.zenx-dark .ck-source-editing-area,
+body.zenx-admin-skin.zenx-dark .ck-source-editing-area textarea{background:#1e242e!important;color:#e8eef6!important;caret-color:#e8eef6!important;border-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .ck-content h1,body.zenx-admin-skin.zenx-dark .ck-content h2,
+body.zenx-admin-skin.zenx-dark .ck-content h3,body.zenx-admin-skin.zenx-dark .ck-content h4,
+body.zenx-admin-skin.zenx-dark .ck-content h5,body.zenx-admin-skin.zenx-dark .ck-content h6,
+body.zenx-admin-skin.zenx-dark .ck-content p,body.zenx-admin-skin.zenx-dark .ck-content li,
+body.zenx-admin-skin.zenx-dark .ck-content td,body.zenx-admin-skin.zenx-dark .ck-content th,
+body.zenx-admin-skin.zenx-dark .ck-content blockquote,body.zenx-admin-skin.zenx-dark .ck-content span,
+body.zenx-admin-skin.zenx-dark .ck-content strong,body.zenx-admin-skin.zenx-dark .ck-content em,
+body.zenx-admin-skin.zenx-dark .ck-content div,body.zenx-admin-skin.zenx-dark .ck-content dt,
+body.zenx-admin-skin.zenx-dark .ck-content dd,body.zenx-admin-skin.zenx-dark .ck-content figcaption{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ck-content a{color:#8ec5ff!important}
+body.zenx-admin-skin.zenx-dark .ck-content .ck-placeholder::before{color:#93a5b8!important}
+body.zenx-admin-skin.zenx-dark .ck-content table td,
+body.zenx-admin-skin.zenx-dark .ck-content table th{border-color:#3a4452!important;background:transparent!important}
+body.zenx-admin-skin.zenx-dark .ck-content blockquote{border-left-color:#3a4452!important;background:#232b36!important}
+body.zenx-admin-skin.zenx-dark .ck-content code,
+body.zenx-admin-skin.zenx-dark .ck-content pre{background:#14181f!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .ck-content hr{background:#3a4452!important;border-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .ck-content ::selection{background:rgba(94,168,255,.4)}
+body.zenx-admin-skin.zenx-dark .ck.ck-editor__editable.ck-focused{border-color:#5ea8ff!important;box-shadow:0 0 0 3px rgba(94,168,255,.25)!important}
+
+/* --- TinyMCE chrome (toolbar/menus/dialogs; the iframe body is
+   styled by the head script, parent CSS cannot reach inside it) --- */
+body.zenx-admin-skin.zenx-dark .tox-tinymce,
+body.zenx-admin-skin.zenx-dark .tox-tinymce-aux,
+body.zenx-admin-skin.zenx-dark .tox .tox-dialog,
+body.zenx-admin-skin.zenx-dark .tox .tox-menu,
+body.zenx-admin-skin.zenx-dark .tox .tox-collection,
+body.zenx-admin-skin.zenx-dark .tox .tox-pop__dialog{background:#1e242e!important;border-color:#3a4452!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-editor-header,
+body.zenx-admin-skin.zenx-dark .tox .tox-menubar,
+body.zenx-admin-skin.zenx-dark .tox .tox-toolbar,
+body.zenx-admin-skin.zenx-dark .tox .tox-toolbar__primary,
+body.zenx-admin-skin.zenx-dark .tox .tox-toolbar__overflow,
+body.zenx-admin-skin.zenx-dark .tox .tox-statusbar,
+body.zenx-admin-skin.zenx-dark .tox .tox-dialog__header,
+body.zenx-admin-skin.zenx-dark .tox .tox-dialog__footer{background:#232b36!important;border-color:#3a4452!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-mbtn,
+body.zenx-admin-skin.zenx-dark .tox .tox-tbtn,
+body.zenx-admin-skin.zenx-dark .tox .tox-statusbar__path-item,
+body.zenx-admin-skin.zenx-dark .tox .tox-statusbar__wordcount,
+body.zenx-admin-skin.zenx-dark .tox .tox-label,
+body.zenx-admin-skin.zenx-dark .tox .tox-dialog__title,
+body.zenx-admin-skin.zenx-dark .tox .tox-collection__item-label,
+body.zenx-admin-skin.zenx-dark .tox .tox-checkbox__label{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-tbtn svg,
+body.zenx-admin-skin.zenx-dark .tox .tox-mbtn svg{fill:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-mbtn:hover,
+body.zenx-admin-skin.zenx-dark .tox .tox-mbtn--active,
+body.zenx-admin-skin.zenx-dark .tox .tox-tbtn:hover,
+body.zenx-admin-skin.zenx-dark .tox .tox-collection__item--active,
+body.zenx-admin-skin.zenx-dark .tox .tox-collection__item--enabled{background:#2a333f!important;color:#fff!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-tbtn--enabled,
+body.zenx-admin-skin.zenx-dark .tox .tox-tbtn--enabled:hover{background:#24405f!important;color:#a8d2ff!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-tbtn--disabled svg,
+body.zenx-admin-skin.zenx-dark .tox .tox-tbtn:disabled svg{fill:#7d8fa3!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-toolbar__group{border-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-textfield,
+body.zenx-admin-skin.zenx-dark .tox .tox-textarea,
+body.zenx-admin-skin.zenx-dark .tox .tox-selectfield select,
+body.zenx-admin-skin.zenx-dark .tox .tox-listboxfield .tox-listbox--select{background:#14181f!important;color:#e8eef6!important;border-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-button{background:#24405f!important;color:#fff!important;border-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-button--secondary{background:#232b36!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-dialog__body-content,
+body.zenx-admin-skin.zenx-dark .tox .tox-form__group{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .tox .tox-edit-area__iframe{background:#1e242e!important}
+}
+
+/* ===== v1.0.15: global dark gaps - cards, bg-light, muted text,
+   list groups, alerts and custom *-card panels (any plugin) =====
+   Earlier rules covered these surfaces without !important, so a
+   plugin page's own stylesheet or inline light background won and
+   left a white island with light text in dark mode. This block
+   re-asserts the dark surface generically (not per plugin page),
+   including card/list/alert inner text. Screen only: print stays
+   light. Intentionally coloured surfaces (bg-primary/success/
+   danger/warning/info/dark/secondary, active list items, KPI and
+   login cards) keep their own colours. */
+@media screen {
+/* --- .card and custom *-card / *_card panels --- */
+body.zenx-admin-skin.zenx-dark .card:not(.bg-primary):not(.bg-success):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-dark):not(.bg-secondary),
+body.zenx-admin-skin.zenx-dark [class$="-card"]:not(.kpi-card):not(.login-card):not(.bg-primary):not(.bg-success):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-dark):not(.bg-secondary),
+body.zenx-admin-skin.zenx-dark [class*="-card "]:not(.kpi-card):not(.login-card):not(.bg-primary):not(.bg-success):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-dark):not(.bg-secondary),
+body.zenx-admin-skin.zenx-dark [class$="_card"]:not(.bg-primary):not(.bg-success):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-dark):not(.bg-secondary),
+body.zenx-admin-skin.zenx-dark [class*="_card "]:not(.bg-primary):not(.bg-success):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-dark):not(.bg-secondary){
+  background-color:#1e242e!important;color:#e8eef6!important;border-color:#39434f!important}
+body.zenx-admin-skin.zenx-dark .card-header,body.zenx-admin-skin.zenx-dark .card-footer,
+body.zenx-admin-skin.zenx-dark [class$="-card-header"],body.zenx-admin-skin.zenx-dark [class*="-card-header "],
+body.zenx-admin-skin.zenx-dark [class$="-card-footer"],body.zenx-admin-skin.zenx-dark [class*="-card-footer "]{
+  background-color:#232b36!important;color:#f2f6fb!important;border-color:#39434f!important}
+body.zenx-admin-skin.zenx-dark .card-body,
+body.zenx-admin-skin.zenx-dark [class$="-card-body"],body.zenx-admin-skin.zenx-dark [class*="-card-body "]{
+  color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .card-title,body.zenx-admin-skin.zenx-dark .card-subtitle,
+body.zenx-admin-skin.zenx-dark [class$="-card-title"],body.zenx-admin-skin.zenx-dark [class*="-card-title "],
+body.zenx-admin-skin.zenx-dark .card h1,body.zenx-admin-skin.zenx-dark .card h2,
+body.zenx-admin-skin.zenx-dark .card h3,body.zenx-admin-skin.zenx-dark .card h4,
+body.zenx-admin-skin.zenx-dark .card h5,body.zenx-admin-skin.zenx-dark .card h6{
+  color:#f4f8fc!important}
+body.zenx-admin-skin.zenx-dark .card-text,body.zenx-admin-skin.zenx-dark .card p,
+body.zenx-admin-skin.zenx-dark .card li,body.zenx-admin-skin.zenx-dark .card td,
+body.zenx-admin-skin.zenx-dark .card th{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .card-link{color:#8fc2ff!important}
+/* --- .bg-light / .bg-white islands and everything inside them --- */
+body.zenx-admin-skin.zenx-dark .bg-light,body.zenx-admin-skin.zenx-dark .bg-white{
+  background-color:#232b36!important;color:#e8eef6!important;border-color:#39434f!important}
+body.zenx-admin-skin.zenx-dark .bg-light h1,body.zenx-admin-skin.zenx-dark .bg-light h2,
+body.zenx-admin-skin.zenx-dark .bg-light h3,body.zenx-admin-skin.zenx-dark .bg-light h4,
+body.zenx-admin-skin.zenx-dark .bg-light h5,body.zenx-admin-skin.zenx-dark .bg-light h6,
+body.zenx-admin-skin.zenx-dark .bg-white h1,body.zenx-admin-skin.zenx-dark .bg-white h2,
+body.zenx-admin-skin.zenx-dark .bg-white h3,body.zenx-admin-skin.zenx-dark .bg-white h4,
+body.zenx-admin-skin.zenx-dark .bg-white h5,body.zenx-admin-skin.zenx-dark .bg-white h6,
+body.zenx-admin-skin.zenx-dark .bg-light label,body.zenx-admin-skin.zenx-dark .bg-white label,
+body.zenx-admin-skin.zenx-dark .bg-light .text-dark,body.zenx-admin-skin.zenx-dark .bg-white .text-dark,
+body.zenx-admin-skin.zenx-dark .bg-light .text-body,body.zenx-admin-skin.zenx-dark .bg-white .text-body{
+  color:#f2f6fb!important}
+body.zenx-admin-skin.zenx-dark .bg-light p,body.zenx-admin-skin.zenx-dark .bg-light li,
+body.zenx-admin-skin.zenx-dark .bg-light td,body.zenx-admin-skin.zenx-dark .bg-light th,
+body.zenx-admin-skin.zenx-dark .bg-white p,body.zenx-admin-skin.zenx-dark .bg-white li,
+body.zenx-admin-skin.zenx-dark .bg-white td,body.zenx-admin-skin.zenx-dark .bg-white th{
+  color:#e8eef6!important}
+/* --- muted / secondary text, wherever it sits --- */
+body.zenx-admin-skin.zenx-dark .text-muted,body.zenx-admin-skin.zenx-dark .text-secondary,
+body.zenx-admin-skin.zenx-dark .text-body-secondary,body.zenx-admin-skin.zenx-dark .text-black-50,
+body.zenx-admin-skin.zenx-dark .form-text,body.zenx-admin-skin.zenx-dark .card-subtitle,
+body.zenx-admin-skin.zenx-dark .card .text-muted,body.zenx-admin-skin.zenx-dark .alert .text-muted,
+body.zenx-admin-skin.zenx-dark .list-group-item .text-muted,
+body.zenx-admin-skin.zenx-dark .bg-light .text-muted,body.zenx-admin-skin.zenx-dark .bg-white .text-muted{
+  color:#c3d0de!important}
+/* --- list groups --- */
+body.zenx-admin-skin.zenx-dark .list-group-item{
+  background-color:#1e242e!important;color:#e8eef6!important;border-color:#39434f!important}
+body.zenx-admin-skin.zenx-dark .list-group-item-heading{color:#f4f8fc!important}
+body.zenx-admin-skin.zenx-dark .list-group-item-text{color:#dde6f0!important}
+body.zenx-admin-skin.zenx-dark a.list-group-item,body.zenx-admin-skin.zenx-dark button.list-group-item,
+body.zenx-admin-skin.zenx-dark .list-group-item-action{color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark a.list-group-item:hover,body.zenx-admin-skin.zenx-dark a.list-group-item:focus,
+body.zenx-admin-skin.zenx-dark button.list-group-item:hover,body.zenx-admin-skin.zenx-dark button.list-group-item:focus,
+body.zenx-admin-skin.zenx-dark .list-group-item-action:hover,body.zenx-admin-skin.zenx-dark .list-group-item-action:focus{
+  background-color:#252e3a!important;color:#fff!important}
+body.zenx-admin-skin.zenx-dark .list-group-item.disabled,
+body.zenx-admin-skin.zenx-dark .list-group-item:disabled{
+  background-color:#1a1f27!important;color:#8fa1b5!important}
+body.zenx-admin-skin.zenx-dark .list-group-item.active{
+  background-color:var(--zenx-accent,#2f80ed)!important;border-color:var(--zenx-accent,#2f80ed)!important;color:#fff!important}
+body.zenx-admin-skin.zenx-dark .list-group-item.active .text-muted,
+body.zenx-admin-skin.zenx-dark .list-group-item.active small{color:#eaf3ff!important}
+body.zenx-admin-skin.zenx-dark .list-group-item-primary{background-color:#17324d!important;color:#d8ecff!important}
+body.zenx-admin-skin.zenx-dark .list-group-item-info{background-color:#17324d!important;color:#d8ecff!important}
+body.zenx-admin-skin.zenx-dark .list-group-item-success{background-color:#173d24!important;color:#d9f5e2!important}
+body.zenx-admin-skin.zenx-dark .list-group-item-warning{background-color:#453a14!important;color:#ffefc2!important}
+body.zenx-admin-skin.zenx-dark .list-group-item-danger{background-color:#4a1f1f!important;color:#ffd9d4!important}
+body.zenx-admin-skin.zenx-dark .list-group-item-secondary{background-color:#2a333f!important;color:#dde6f0!important}
+body.zenx-admin-skin.zenx-dark .list-group-item-light{background-color:#232b36!important;color:#e8eef6!important}
+body.zenx-admin-skin.zenx-dark .list-group-item-dark{background-color:#14181f!important;color:#e8eef6!important}
+/* --- alerts (plain .alert included, variants keep their hue) --- */
+body.zenx-admin-skin.zenx-dark .alert{
+  background-color:#232b36!important;color:#e8eef6!important;border-color:#39434f!important}
+body.zenx-admin-skin.zenx-dark .alert-primary,body.zenx-admin-skin.zenx-dark .alert-info{
+  background-color:#17324d!important;color:#d8ecff!important;border-color:#2c567e!important}
+body.zenx-admin-skin.zenx-dark .alert-success{
+  background-color:#173d24!important;color:#d9f5e2!important;border-color:#2c6e42!important}
+body.zenx-admin-skin.zenx-dark .alert-warning{
+  background-color:#453a14!important;color:#ffefc2!important;border-color:#7a6524!important}
+body.zenx-admin-skin.zenx-dark .alert-danger{
+  background-color:#4a1f1f!important;color:#ffd9d4!important;border-color:#7e3535!important}
+body.zenx-admin-skin.zenx-dark .alert-secondary{
+  background-color:#2a333f!important;color:#dde6f0!important;border-color:#465262!important}
+body.zenx-admin-skin.zenx-dark .alert-light{
+  background-color:#232b36!important;color:#e8eef6!important;border-color:#39434f!important}
+body.zenx-admin-skin.zenx-dark .alert-dark{
+  background-color:#14181f!important;color:#e8eef6!important;border-color:#333c48!important}
+body.zenx-admin-skin.zenx-dark .alert-heading{color:inherit!important}
+body.zenx-admin-skin.zenx-dark .alert p,body.zenx-admin-skin.zenx-dark .alert li,
+body.zenx-admin-skin.zenx-dark .alert strong{color:inherit!important}
+body.zenx-admin-skin.zenx-dark .alert-link{color:inherit!important;text-decoration:underline}
+body.zenx-admin-skin.zenx-dark .alert hr{border-top-color:rgba(255,255,255,.25)!important}
+body.zenx-admin-skin.zenx-dark .alert .close,body.zenx-admin-skin.zenx-dark .alert .btn-close{
+  color:#fff!important;opacity:.85}
+}
