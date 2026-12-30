@@ -1242,6 +1242,276 @@ class ZenxAdminSkinManager
         }
         return $p;
     }
+    // ---- Admin search + Help/Map (v1.0.49) -------------------------
+    // Shop-wide settings live in the configuration table (same
+    // precedent as the listing icon colour). Defaults are general:
+    // search and map on, plain placeholder wording, no shop names.
+
+    public static function searchSettingDefaults(): array
+    {
+        return [
+            'ZENX_ADMIN_SEARCH_ENABLED' => '1',
+            'ZENX_ADMIN_MAP_ENABLED' => '1',
+            'ZENX_ADMIN_SEARCH_PLACEHOLDER' => 'Search admin pages & settings...',
+            'ZENX_ADMIN_SEARCH_MAX_RESULTS' => '12',
+            'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS' => '',
+        ];
+    }
+
+    public static function searchSettings(): array
+    {
+        $out = self::searchSettingDefaults();
+        foreach (array_keys($out) as $key) {
+            if (defined($key)) {
+                $out[$key] = (string)constant($key);
+            }
+        }
+        $out['enabled'] = $out['ZENX_ADMIN_SEARCH_ENABLED'] !== '0';
+        $out['map_enabled'] = $out['ZENX_ADMIN_MAP_ENABLED'] !== '0';
+        $out['placeholder'] = trim($out['ZENX_ADMIN_SEARCH_PLACEHOLDER']) !== ''
+            ? trim($out['ZENX_ADMIN_SEARCH_PLACEHOLDER'])
+            : 'Search admin pages & settings...';
+        $out['max_results'] = max(3, min(50, (int)$out['ZENX_ADMIN_SEARCH_MAX_RESULTS']));
+        $out['extra_keywords'] = $out['ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS'];
+        return $out;
+    }
+
+    public static function saveSearchSettings(array $values): void
+    {
+        global $db;
+        if (!isset($db)) {
+            return;
+        }
+        $prefix = defined('DB_PREFIX') ? DB_PREFIX : '';
+        $table = defined('TABLE_CONFIGURATION') ? TABLE_CONFIGURATION : $prefix . 'configuration';
+        $titles = [
+            'ZENX_ADMIN_SEARCH_ENABLED' => 'zenX Admin search box on',
+            'ZENX_ADMIN_MAP_ENABLED' => 'zenX Admin Help/Map page on',
+            'ZENX_ADMIN_SEARCH_PLACEHOLDER' => 'zenX Admin search placeholder text',
+            'ZENX_ADMIN_SEARCH_MAX_RESULTS' => 'zenX Admin search max results',
+            'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS' => 'zenX Admin search extra keywords',
+        ];
+        foreach (self::searchSettingDefaults() as $key => $default) {
+            if (!array_key_exists($key, $values)) {
+                continue;
+            }
+            $value = (string)$values[$key];
+            if ($key === 'ZENX_ADMIN_SEARCH_MAX_RESULTS') {
+                $value = (string)max(3, min(50, (int)$value));
+            }
+            if ($key === 'ZENX_ADMIN_SEARCH_ENABLED' || $key === 'ZENX_ADMIN_MAP_ENABLED') {
+                $value = $value === '1' ? '1' : '0';
+            }
+            $q = $db->Execute("SELECT configuration_id FROM " . $table .
+                " WHERE configuration_key = '" . zen_db_input($key) . "'");
+            if (!$q->EOF) {
+                $db->Execute("UPDATE " . $table . " SET configuration_value = '" .
+                    zen_db_input($value) . "', last_modified = now()" .
+                    " WHERE configuration_key = '" . zen_db_input($key) . "'");
+            } else {
+                $g = $db->Execute("SELECT configuration_group_id FROM " . $table .
+                    " WHERE configuration_key = 'STORE_NAME'");
+                $groupId = !$g->EOF ? (int)$g->fields['configuration_group_id'] : 1;
+                $db->Execute("INSERT INTO " . $table . " (configuration_title," .
+                    " configuration_key, configuration_value, configuration_description," .
+                    " configuration_group_id, sort_order, last_modified, date_added," .
+                    " use_function, set_function) VALUES ('" . zen_db_input($titles[$key]) .
+                    "', '" . zen_db_input($key) . "', '" . zen_db_input($value) .
+                    "', 'Set in Tools > zenX Admin > Search & Map. Default: " .
+                    zen_db_input($default === '' ? '(blank)' : $default) . "', " .
+                    $groupId . ", 900, now(), now(), NULL, NULL)");
+            }
+        }
+    }
+
+    /** Plain-words synonyms for common pages/tabs (general wording). */
+    public static function searchSynonyms(): array
+    {
+        return [
+            'box' => 'boxes packaging carton parcel dimensions warehouse box manager',
+            'expiry' => 'expire expired expiration use by shelf life batch alert banner snooze remind',
+            'check' => 'cheque awaiting check payment banner snooze remind queue',
+            'fraud' => 'held review risk flag banner snooze remind',
+            'quote' => 'estimate quotation proposal',
+            'sample' => 'samples swatch cart samples',
+            'shipping' => 'ship freight parcel carrier rates zones',
+            'price' => 'prices pricing cost markup sale special',
+            'banner' => 'alert notice remind snooze dismiss',
+            'order' => 'orders sales invoice packing slip',
+            'customer' => 'customers account accounts',
+            'product' => 'products catalog item items stock inventory',
+            'category' => 'categories catalog',
+            'tax' => 'taxes vat sales tax',
+            'payment' => 'payments gateway checkout',
+            'email' => 'mail newsletter message',
+            'report' => 'reports statistics stats',
+            'store rules' => 'rules policies free shipping threshold wording',
+        ];
+    }
+
+    /**
+     * Curated tab/setting destinations that are not menu items.
+     * Each entry is only offered when its page is registered AND the
+     * signed-in admin may open that page, so other shops simply do
+     * not see entries for plugins they do not have.
+     */
+    public static function curatedSearchEntries(): array
+    {
+        return [
+            ['label' => 'Box Manager', 'cmd' => 'zenx_elite_shipper', 'params' => 'screen=boxes',
+             'where' => 'Modules > zenX Elite Shipper > Box Manager tab',
+             'keywords' => 'box boxes packaging carton parcel dimensions warehouse'],
+            ['label' => 'Elite Shipper Insurance', 'cmd' => 'zenx_elite_shipper', 'params' => 'screen=insurance',
+             'where' => 'Modules > zenX Elite Shipper > Insurance',
+             'keywords' => 'shipping insurance carrier parcel freight'],
+            ['label' => 'Expiry Tracker banner settings', 'cmd' => 'zenx_adhesive_expiry', 'params' => '',
+             'where' => 'Catalog > zenX Expiry Tracker > Banner settings',
+             'keywords' => 'expiry expire expired alert banner snooze remind days'],
+            ['label' => 'Check Generator banner settings', 'cmd' => 'zenx_remote_check', 'params' => 'tab=settings',
+             'where' => 'Tools > zenX Check Generator > Settings',
+             'keywords' => 'check cheque awaiting banner snooze remind days settings'],
+            ['label' => 'Check Generator queue', 'cmd' => 'zenx_remote_check', 'params' => 'tab=queue',
+             'where' => 'Tools > zenX Check Generator > Queue',
+             'keywords' => 'check cheque awaiting queue'],
+            ['label' => 'Fraud Guard banner / rules', 'cmd' => 'zenx_fraud_guard', 'params' => 'tab=rules',
+             'where' => 'Tools > zenX Fraud Guard > Rules',
+             'keywords' => 'fraud held review banner snooze remind rules settings'],
+            ['label' => 'Cart samples', 'cmd' => 'zenx_sample_orders', 'params' => 'tab=cart',
+             'where' => 'Customers > zenX Sample Orders > Cart samples',
+             'keywords' => 'sample samples cart swatch rates weight size'],
+            ['label' => 'Sample Orders settings', 'cmd' => 'zenx_sample_orders', 'params' => 'tab=settings',
+             'where' => 'Customers > zenX Sample Orders > Settings',
+             'keywords' => 'sample samples settings price shipping'],
+            ['label' => 'Store Rules', 'cmd' => 'zenx_template_settings', 'params' => 'tab=store-rules',
+             'where' => 'Tools > zenX Template Settings > Store Rules',
+             'keywords' => 'store rules policies free shipping threshold wording banner'],
+            ['label' => 'Template banner settings', 'cmd' => 'zenx_template_settings', 'params' => 'tab=banner',
+             'where' => 'Tools > zenX Template Settings > Banner',
+             'keywords' => 'banner header announcement'],
+            ['label' => 'Admin search & map settings', 'cmd' => 'zenx_admin_skin', 'params' => '',
+             'where' => 'Tools > zenX Admin > Search & Map',
+             'keywords' => 'admin search map help where settings banner'],
+            ['label' => 'Admin Help / Map', 'cmd' => 'zenx_admin_help', 'params' => '',
+             'where' => 'Tools > zenX Admin Help / Map',
+             'keywords' => 'help map where is everything guide'],
+        ];
+    }
+
+    /**
+     * Permission-filtered index of registered admin pages plus the
+     * curated tab/setting destinations above. A page the signed-in
+     * admin cannot open never appears (superusers see all).
+     */
+    public static function adminSearchIndex(): array
+    {
+        global $db;
+        $entries = [];
+        $allowedCmds = [];
+        if (!isset($db)) {
+            return $entries;
+        }
+        $prefix = defined('DB_PREFIX') ? DB_PREFIX : '';
+        $table = defined('TABLE_ADMIN_PAGES') ? TABLE_ADMIN_PAGES : $prefix . 'admin_pages';
+        $menus = [
+            'access' => 'Access', 'catalog' => 'Catalog',
+            'configuration' => 'Configuration', 'customers' => 'Customers',
+            'extras' => 'Extras', 'gv' => 'Gift Vouchers',
+            'localization' => 'Localization', 'modules' => 'Modules',
+            'reports' => 'Reports', 'taxes' => 'Taxes', 'tools' => 'Tools',
+        ];
+        try {
+            $rows = $db->Execute("SELECT page_key, language_key, main_page, page_params," .
+                " menu_key, display_on_menu FROM " . $table .
+                " ORDER BY menu_key, sort_order, page_key");
+        } catch (Throwable $e) {
+            return $entries;
+        }
+        $super = function_exists('zen_is_superuser') && zen_is_superuser();
+        while (!$rows->EOF) {
+            $f = $rows->fields;
+            $rows->MoveNext();
+            $mainPage = (string)($f['main_page'] ?? '');
+            if ($mainPage === '' || !defined($mainPage)) {
+                continue;
+            }
+            $cmd = preg_replace('/\.php$/', '', (string)constant($mainPage));
+            if ($cmd === '' || !preg_match('/^[A-Za-z0-9_\-]+$/', $cmd)) {
+                continue;
+            }
+            if (!$super) {
+                if (!function_exists('check_page') || !check_page((string)constant($mainPage), '')) {
+                    continue;
+                }
+            }
+            $allowedCmds[$cmd] = true;
+            $langKey = (string)($f['language_key'] ?? '');
+            $label = ($langKey !== '' && defined($langKey))
+                ? (string)constant($langKey)
+                : trim(preg_replace('/\s+/', ' ', str_replace('_', ' ', $cmd)));
+            $menu = $menus[(string)($f['menu_key'] ?? '')] ?? ucfirst((string)($f['menu_key'] ?? 'Admin'));
+            $params = trim((string)($f['page_params'] ?? ''));
+            $keywords = strtolower($label . ' ' . str_replace('_', ' ', $cmd) . ' ' . $menu);
+            foreach (self::searchSynonyms() as $word => $extra) {
+                if (strpos($keywords, $word) !== false) {
+                    $keywords .= ' ' . $extra;
+                }
+            }
+            $entries[] = [
+                'label' => $label,
+                'where' => $menu . ' > ' . $label . (($f['display_on_menu'] ?? 'Y') === 'N' ? ' (tab / hidden page)' : ''),
+                'url' => 'index.php?cmd=' . $cmd . ($params !== '' ? '&' . $params : ''),
+                'keywords' => $keywords,
+            ];
+        }
+        foreach (self::curatedSearchEntries() as $c) {
+            if (empty($allowedCmds[$c['cmd']])) {
+                continue;
+            }
+            $entries[] = [
+                'label' => $c['label'],
+                'where' => $c['where'],
+                'url' => 'index.php?cmd=' . $c['cmd'] . ($c['params'] !== '' ? '&' . $c['params'] : ''),
+                'keywords' => strtolower($c['label'] . ' ' . $c['where'] . ' ' . $c['keywords']),
+            ];
+        }
+        // Shop's own extra keywords: one per line,
+        //   plain words = cmd&tab=settings | Label shown
+        $settings = self::searchSettings();
+        foreach (preg_split('/\r\n|\r|\n/', (string)$settings['extra_keywords']) as $line) {
+            $line = trim($line);
+            if ($line === '' || strpos($line, '=') === false) {
+                continue;
+            }
+            [$words, $rest] = array_map('trim', explode('=', $line, 2));
+            $label = $words;
+            if (strpos($rest, '|') !== false) {
+                [$rest, $label] = array_map('trim', explode('|', $rest, 2));
+            }
+            $cmd = preg_replace('/[^A-Za-z0-9_\-].*$/', '', $rest);
+            if ($words === '' || $cmd === '' || empty($allowedCmds[$cmd])) {
+                continue;
+            }
+            $entries[] = [
+                'label' => $label !== '' ? $label : $words,
+                'where' => 'Custom keyword',
+                'url' => 'index.php?cmd=' . $rest,
+                'keywords' => strtolower($words . ' ' . $label),
+            ];
+        }
+        // Dedupe identical label+url, keep first.
+        $seen = [];
+        $out = [];
+        foreach ($entries as $e) {
+            $k = strtolower($e['label']) . '|' . $e['url'];
+            if (isset($seen[$k])) {
+                continue;
+            }
+            $seen[$k] = true;
+            $out[] = $e;
+        }
+        return $out;
+    }
+
 }
 
 // Legacy class-name alias so companion plugins/templates that

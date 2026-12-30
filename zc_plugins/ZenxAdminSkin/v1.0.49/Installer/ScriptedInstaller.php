@@ -59,6 +59,7 @@ class ScriptedInstaller extends ScriptedInstallBase
             'FILENAME_ZENX_ADMIN_SKIN', '', 'tools', 'Y', 23);
         $this->zenxGrantSuperuser();
         $this->zenxRegisterFavoritesPage();
+        $this->zenxRegisterHelpPage();
     }
 
     /**
@@ -93,6 +94,21 @@ class ScriptedInstaller extends ScriptedInstallBase
             WHERE profile_id = 1 OR profile_name = 'Superuser'");
     }
 
+
+    /**
+     * Register the Help/Map page on the Tools menu and grant it to
+     * every admin profile (favorites model): it only lists pages
+     * the signed-in admin may already open.
+     */
+    private function zenxRegisterHelpPage(): void
+    {
+        global $db;
+        zen_deregister_admin_pages(['toolsZenxAdminHelp']);
+        zen_register_admin_page('toolsZenxAdminHelp', 'BOX_TOOLS_ZENX_ADMIN_HELP',
+            'FILENAME_ZENX_ADMIN_HELP', '', 'tools', 'Y', 25);
+        $db->Execute("INSERT IGNORE INTO " . TABLE_ADMIN_PAGES_TO_PROFILES . " (profile_id, page_key)"
+            . " SELECT profile_id, 'toolsZenxAdminHelp' FROM " . TABLE_ADMIN_PROFILES);
+    }
 
     /** Rename legacy (pre-zenx_) tables to zenx_ names, preserving data.
      *  Runs on install/upgrade before schema creation. If both legacy and
@@ -208,7 +224,10 @@ class ScriptedInstaller extends ScriptedInstallBase
         $table = defined('TABLE_CONFIGURATION') ? TABLE_CONFIGURATION
             : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'configuration';
         $q = $db->Execute("SELECT configuration_id FROM " . $table .
-            " WHERE configuration_key = 'ZENX_ADMIN_LISTING_ICON_COLOR'");
+            " WHERE configuration_key IN ('ZENX_ADMIN_LISTING_ICON_COLOR',
+            'ZENX_ADMIN_SEARCH_ENABLED', 'ZENX_ADMIN_MAP_ENABLED',
+            'ZENX_ADMIN_SEARCH_PLACEHOLDER', 'ZENX_ADMIN_SEARCH_MAX_RESULTS',
+            'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS')");
         if (!$q->EOF) {
             return;
         }
@@ -281,9 +300,9 @@ class ScriptedInstaller extends ScriptedInstallBase
         //    zen_deregister_admin_pages() removes only the
         //    admin_pages row, not the grants).
         $db->Execute("DELETE FROM " . TABLE_ADMIN_PAGES_TO_PROFILES . "
-            WHERE page_key IN ('toolsZenxAdminSkin', 'toolsZenxAdminFavorites')");
+            WHERE page_key IN ('toolsZenxAdminSkin', 'toolsZenxAdminFavorites', 'toolsZenxAdminHelp')");
         // 2. The settings page + favorites endpoint registrations.
-        zen_deregister_admin_pages(['toolsZenxAdminSkin', 'toolsZenxAdminFavorites']);
+        zen_deregister_admin_pages(['toolsZenxAdminSkin', 'toolsZenxAdminFavorites', 'toolsZenxAdminHelp']);
         // 3. The preferences table - every admin's saved theme,
         //    colors and mode are deleted with it.
         $db->Execute("DROP TABLE IF EXISTS " . $this->zenxPrefsTable());
@@ -291,7 +310,10 @@ class ScriptedInstaller extends ScriptedInstallBase
         $configTable = defined('TABLE_CONFIGURATION') ? TABLE_CONFIGURATION
             : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'configuration';
         $db->Execute("DELETE FROM " . $configTable .
-            " WHERE configuration_key = 'ZENX_ADMIN_LISTING_ICON_COLOR'");
+            " WHERE configuration_key IN ('ZENX_ADMIN_LISTING_ICON_COLOR',
+            'ZENX_ADMIN_SEARCH_ENABLED', 'ZENX_ADMIN_MAP_ENABLED',
+            'ZENX_ADMIN_SEARCH_PLACEHOLDER', 'ZENX_ADMIN_SEARCH_MAX_RESULTS',
+            'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS')");
         // 4. The generated login-background stylesheet(s) in the
         //    plugin folder. The shipped splash placeholder is
         //    restored to its as-shipped content (saving the splash

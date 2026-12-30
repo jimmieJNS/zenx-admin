@@ -628,6 +628,7 @@ JS;
         echo '<script>(function(){var c=document.querySelector(".navbar-adm1-collapse");'
             . 'var n=c&&c.closest("nav");if(n)n.classList.add("main-tier");})();</script>' . "\n";
         $this->zenBooksHeaderButton();
+        $this->adminSearchBox();
         $manager = dirname(__DIR__) . '/ZenxAdminSkinManager.php';
         if (!file_exists($manager)) {
             return;
@@ -1804,6 +1805,144 @@ JS;
             . 'head.appendChild(a);nav.classList.add("zenx-has-zen-books-btn");'
             . '})();</script>' . "\n";
     }
+    /**
+     * Admin search box + Help/Map link in the top header (v1.0.49).
+     * Works skin on or off (like Favorites / the Zen Books pill),
+     * carries its own inline styles, and only ever lists pages the
+     * signed-in admin may open (index is permission-filtered in
+     * ZenxAdminSkinManager::adminSearchIndex()).
+     */
+    private function adminSearchBox(): void
+    {
+        $manager = dirname(__DIR__) . '/ZenxAdminSkinManager.php';
+        if (!file_exists($manager)) {
+            return;
+        }
+        require_once $manager;
+        $settings = ZenxAdminSkinManager::searchSettings();
+        if (empty($settings['enabled']) && empty($settings['map_enabled'])) {
+            return;
+        }
+        $index = !empty($settings['enabled']) ? ZenxAdminSkinManager::adminSearchIndex() : [];
+        $json = json_encode($index, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        if ($json === false) {
+            $json = '[]';
+        }
+        $placeholder = htmlspecialchars((string)$settings['placeholder'], ENT_QUOTES, 'UTF-8');
+        $max = (int)$settings['max_results'];
+        $mapOn = !empty($settings['map_enabled'])
+            && defined('FILENAME_ZENX_ADMIN_HELP')
+            && ((function_exists('zen_is_superuser') && zen_is_superuser())
+                || (function_exists('check_page') && check_page(FILENAME_ZENX_ADMIN_HELP, '')));
+        echo '<style>'
+            . '#zenx-admin-search{position:relative;display:inline-block;vertical-align:middle;margin:6px 8px 6px 0}'
+            . '#zenx-admin-search input{width:230px;max-width:52vw;padding:7px 12px;border-radius:999px;border:2px solid #2b6cb0;background:#fff;color:#1c2733;font-size:14px}'
+            . '#zenx-admin-search input:focus{outline:3px solid rgba(47,128,237,.45);outline-offset:1px}'
+            . 'body.zenx-admin-skin.zenx-dark #zenx-admin-search input{background:#232b36;color:#e2e8f0;border-color:#8fc1f0}'
+            . '#zenx-admin-search-results{position:absolute;left:0;top:calc(100% + 6px);z-index:3000;width:min(430px,88vw);max-height:62vh;overflow:auto;background:#fff;color:#1c2733;border:1px solid #c9d6e4;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:6px}'
+            . 'body.zenx-admin-skin.zenx-dark #zenx-admin-search-results{background:#1e242e;color:#e2e8f0;border-color:#39434f}'
+            . '#zenx-admin-search-results a{display:block;padding:9px 11px;border-radius:8px;color:inherit;text-decoration:none}'
+            . '#zenx-admin-search-results a .zsr-where{display:block;font-size:12px;opacity:.72}'
+            . '#zenx-admin-search-results a.active,#zenx-admin-search-results a:hover{background:#e8f1fa}'
+            . 'body.zenx-admin-skin.zenx-dark #zenx-admin-search-results a.active,body.zenx-admin-skin.zenx-dark #zenx-admin-search-results a:hover{background:#27313f}'
+            . '#zenx-admin-search-results .zsr-none{padding:10px 11px;opacity:.75}'
+            . '#zenx-admin-help-link{display:inline-block;vertical-align:middle;margin:6px 8px 6px 0;padding:7px 14px;border-radius:999px;border:2px solid #2b6cb0;color:#2b6cb0;background:#fff;font-weight:700;text-decoration:none}'
+            . 'body.zenx-admin-skin.zenx-dark #zenx-admin-help-link{background:#232b36;color:#8fc1f0;border-color:#8fc1f0}'
+            . '@media(max-width:991px){#zenx-admin-search input{width:170px}}'
+            . '</style>' . "\n";
+        echo '<script>(function(){'
+            . 'var INDEX=' . $json . ';var MAX=' . $max . ';var MAPON=' . ($mapOn ? 'true' : 'false') . ';'
+            . 'var PH=' . json_encode((string)$settings['placeholder']) . ';'
+            . <<<'JS'
+function ready(fn){if(document.readyState!=='loading')fn();else document.addEventListener('DOMContentLoaded',fn);}
+ready(function(){
+  if(document.getElementById('zenx-admin-search'))return;
+  var host=document.querySelector('.top-tier .navbar-header')||document.querySelector('.top-tier')||document.body;
+  var wrap=document.createElement('span');wrap.id='zenx-admin-search';
+  if(INDEX.length){
+    var input=document.createElement('input');
+    input.type='search';input.placeholder=PH;input.setAttribute('aria-label','Search admin pages and settings');
+    input.setAttribute('role','combobox');input.setAttribute('aria-expanded','false');
+    input.setAttribute('aria-controls','zenx-admin-search-results');input.autocomplete='off';
+    var box=document.createElement('div');box.id='zenx-admin-search-results';
+    box.setAttribute('role','listbox');box.hidden=true;
+    wrap.appendChild(input);wrap.appendChild(box);
+    var active=-1,current=[];
+    function score(e,q,words){
+      var label=e.label.toLowerCase(),kw=e.keywords||'',s=0;
+      if(label===q)s+=100;else if(label.indexOf(q)===0)s+=60;else if(label.indexOf(q)!==-1)s+=40;
+      for(var i=0;i<words.length;i++){
+        if(label.indexOf(words[i])!==-1)s+=15;
+        else if(kw.indexOf(words[i])!==-1)s+=6;
+        else return -1;
+      }
+      return s;
+    }
+    function render(){
+      var q=input.value.trim().toLowerCase();
+      box.innerHTML='';active=-1;current=[];
+      if(q.length<2){box.hidden=true;input.setAttribute('aria-expanded','false');return;}
+      var words=q.split(/\s+/);
+      var hits=[];
+      INDEX.forEach(function(e){var s=score(e,q,words);if(s>=0)hits.push({e:e,s:s});});
+      hits.sort(function(a,b){return b.s-a.s||a.e.label.localeCompare(b.e.label);});
+      current=hits.slice(0,MAX).map(function(h){return h.e;});
+      if(!current.length){
+        var none=document.createElement('div');none.className='zsr-none';
+        none.textContent='No admin page matches. Try fewer words, or open Help / Map.';
+        box.appendChild(none);
+      }
+      current.forEach(function(e,i){
+        var a=document.createElement('a');a.href=e.url;a.setAttribute('role','option');a.id='zsr-'+i;
+        var strong=document.createElement('strong');strong.textContent=e.label;
+        var where=document.createElement('span');where.className='zsr-where';where.textContent=e.where;
+        a.appendChild(strong);a.appendChild(where);box.appendChild(a);
+      });
+      box.hidden=false;input.setAttribute('aria-expanded','true');
+    }
+    function setActive(n){
+      var links=box.querySelectorAll('a');
+      if(!links.length)return;
+      active=(n+links.length)%links.length;
+      links.forEach(function(a,i){a.classList.toggle('active',i===active);});
+      input.setAttribute('aria-activedescendant','zsr-'+active);
+      links[active].scrollIntoView({block:'nearest'});
+    }
+    input.addEventListener('input',render);
+    input.addEventListener('focus',render);
+    input.addEventListener('keydown',function(ev){
+      if(ev.key==='ArrowDown'){ev.preventDefault();setActive(active+1);}
+      else if(ev.key==='ArrowUp'){ev.preventDefault();setActive(active-1);}
+      else if(ev.key==='Enter'){
+        var links=box.querySelectorAll('a');
+        var target=links[active>=0?active:0];
+        if(target){ev.preventDefault();window.location.href=target.href;}
+      }
+      else if(ev.key==='Escape'){box.hidden=true;input.blur();}
+    });
+    document.addEventListener('click',function(ev){
+      if(!wrap.contains(ev.target))box.hidden=true;
+    });
+    document.addEventListener('keydown',function(ev){
+      if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){
+        ev.preventDefault();input.focus();input.select();
+      }
+    });
+  }
+  if(MAPON){
+    var help=document.createElement('a');help.id='zenx-admin-help-link';
+    help.href='index.php?cmd=zenx_admin_help';help.textContent='Help / Map';
+    help.title='Where is everything in this admin?';
+    wrap.appendChild(help);
+  }
+  if(host===document.body){document.body.insertBefore(wrap,document.body.firstChild);}
+  else{host.appendChild(wrap);}
+});
+})();
+JS
+            . '</script>' . "\n";
+    }
+
 }
 
 // Legacy class-name alias so companion plugins/templates that

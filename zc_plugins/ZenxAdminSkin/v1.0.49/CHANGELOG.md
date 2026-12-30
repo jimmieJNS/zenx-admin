@@ -199,3 +199,6 @@ fix fresh install (table constant), settings-form security-token check, array-sh
 ## v1.0.0 (2026-12-12)
 
 initial release
+## v1.0.49 (2026-12-30)
+
+Admin search box in the top header (Ctrl+K) finds modules, pages, tabs and settings by plain words; results only list pages the signed-in admin may open. New Tools > zenX Admin Help / Map page lists everything your login may open, grouped by menu, filterable and printable. Settings in Tools > zenX Admin > Search & Map: search on/off, Help/Map on/off, placeholder text, max results, extra keywords (defaults shown beside each field).

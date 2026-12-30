@@ -85,6 +85,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
     if (ZenxAdminSkinManager::$lastSaveOk) ZenxAdminSkinManager::saveListingIconColor(
         $zenxPostStr('listing_icon_color_mode', 'theme') === 'custom'
             ? $zenxPostStr('listing_icon_color', '') : '');
+    if (ZenxAdminSkinManager::$lastSaveOk) ZenxAdminSkinManager::saveSearchSettings([
+        'ZENX_ADMIN_SEARCH_ENABLED' => !empty($_POST['search_enabled']) ? '1' : '0',
+        'ZENX_ADMIN_MAP_ENABLED' => !empty($_POST['map_enabled']) ? '1' : '0',
+        'ZENX_ADMIN_SEARCH_PLACEHOLDER' => $zenxPostStr('search_placeholder', ''),
+        'ZENX_ADMIN_SEARCH_MAX_RESULTS' => $zenxPostStr('search_max_results', '12'),
+        'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS' => $zenxPostStr('search_extra_keywords', ''),
+    ]);
     if (!ZenxAdminSkinManager::$lastSaveOk) {
         $messageStack->add_session('zenX Admin settings were NOT saved: the settings table is missing or out of date. Nothing was changed. Do not uninstall: that removes every admin\'s settings and favorites. Press \'Repair settings table\' on this page, then save again.', 'error');
     } elseif ($zenxLoginCssOk) {
@@ -95,13 +102,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
         // of silently keeping the old background (v1.0.41).
         $messageStack->add_session('zenX Admin settings saved, but the login background stylesheet could not be written. Check that the plugin css folder (zc_plugins/ZenxAdminSkin/<version>/admin/includes/css) is writable by the web server, then save again.', 'warning');
     }
-    $zenxTab = in_array($_POST['zenx_tab'] ?? '', ['appearance', 'layout', 'dashboard', 'favorites'], true) ? $_POST['zenx_tab'] : 'appearance';
+    $zenxTab = in_array($_POST['zenx_tab'] ?? '', ['appearance', 'layout', 'dashboard', 'favorites', 'searchmap'], true) ? $_POST['zenx_tab'] : 'appearance';
     zen_redirect(zen_href_link(FILENAME_ZENX_ADMIN_SKIN) . '#' . $zenxTab);
 }
 $prefs = ZenxAdminSkinManager::getPrefs($adminId);
 $prefs['login_background'] = ZenxAdminSkinManager::getLoginBackground();
 $zenxListingIconSetting = ZenxAdminSkinManager::listingIconColorSetting();
 $zenxListingIconResolved = ZenxAdminSkinManager::listingIconColor($prefs['accent']);
+$zenxSearchSettings = ZenxAdminSkinManager::searchSettings();
 $presets = ZenxAdminSkinManager::presets();
 ?>
 <!doctype html>
@@ -177,6 +185,7 @@ body.zenx-admin-skin.zenx-dark .zenx-as .zas-unsaved{color:#fde68a;background:#4
     <button type="button" data-zas-tab="layout">Layout</button>
     <button type="button" data-zas-tab="dashboard">Dashboard</button>
     <button type="button" data-zas-tab="favorites">Favorites</button>
+    <button type="button" data-zas-tab="searchmap">Search &amp; Map</button>
   </nav>
   <div class="zas-toolbar">
     <input type="search" class="form-control" id="zenxSettingsSearch" placeholder="Search settings..." aria-label="Search settings">
@@ -847,3 +856,31 @@ window.__zenxFavConfig.favorites = <?php echo json_encode($prefs['favorites'] ??
 </body>
 </html>
 <?php require DIR_WS_INCLUDES . 'application_bottom.php'; ?>
+  <div class="zas-panel" data-zas-panel="searchmap">
+    <details class="zas-section" open>
+      <summary>Admin search &amp; Help/Map (shop-wide)</summary>
+      <div class="zas-rows">
+        <div class="zas-row" data-search="admin search box header find pages settings ctrl k">
+          <div><span class="zas-label">Search box in header</span><div class="zas-help">Finds modules, pages, tabs and settings by plain words (box, expiry, check, fraud, sample, banner...). Only pages the signed-in admin may open are listed. Default: on.</div></div>
+          <div class="zas-choices"><label><input type="checkbox" name="search_enabled" value="1" <?php echo $zenxSearchSettings['enabled'] ? 'checked' : ''; ?>> Show search box</label></div>
+        </div>
+        <div class="zas-row" data-search="help map where is everything guide">
+          <div><span class="zas-label">Help / Map page</span><div class="zas-help">Tools &gt; zenX Admin Help / Map lists everything your login may open. Default: on.</div></div>
+          <div class="zas-choices"><label><input type="checkbox" name="map_enabled" value="1" <?php echo $zenxSearchSettings['map_enabled'] ? 'checked' : ''; ?>> Show Help / Map</label></div>
+        </div>
+        <div class="zas-row" data-search="search placeholder text wording">
+          <div><span class="zas-label">Search placeholder text</span><div class="zas-help">Default: Search admin pages &amp; settings...</div></div>
+          <div><input type="text" class="form-control" name="search_placeholder" maxlength="120" value="<?php echo htmlspecialchars($zenxSearchSettings['placeholder'], ENT_QUOTES, 'UTF-8'); ?>"></div>
+        </div>
+        <div class="zas-row" data-search="search max results number">
+          <div><span class="zas-label">Max search results</span><div class="zas-help">Default: 12 (3 to 50).</div></div>
+          <div><input type="number" class="form-control" name="search_max_results" min="3" max="50" value="<?php echo (int)$zenxSearchSettings['max_results']; ?>"></div>
+        </div>
+        <div class="zas-row" data-search="extra keywords synonyms custom words">
+          <div><span class="zas-label">Extra keywords</span><div class="zas-help">One per line: <code>plain words = cmd&amp;tab=settings | Label shown</code>. Default: blank.</div></div>
+          <div><textarea class="form-control" name="search_extra_keywords" rows="4"><?php echo htmlspecialchars($zenxSearchSettings['extra_keywords'], ENT_QUOTES, 'UTF-8'); ?></textarea></div>
+        </div>
+      </div>
+    </details>
+  </div>
+
