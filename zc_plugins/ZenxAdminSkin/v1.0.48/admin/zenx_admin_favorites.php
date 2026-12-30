@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && !is_file('includes/application_top.php')) { die('Illegal Access'); }
 /**
  * zenX Admin favorites endpoint: pin/unpin admin menu links for the
  * signed-in admin only. POST + security token, JSON in/out.

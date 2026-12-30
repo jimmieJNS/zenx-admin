@@ -4,7 +4,7 @@
 
 1. Unzip the package and copy its `zc_plugins/ZenxAdminSkin` folder
    into your store's `zc_plugins/` folder, so the plugin sits at
-   `zc_plugins/ZenxAdminSkin/v1.0.47/` .
+   `zc_plugins/ZenxAdminSkin/v1.0.48/` .
 2. Admin > Modules > Plugin Manager > zenX Admin > Install. This creates
    the `<prefix>zenx_admin_skin_prefs` table if needed and registers
    Tools > zenX Admin for the Superuser profile only (that page can
@@ -318,3 +318,8 @@ page changes are now one step - the previous page stays on screen until the next
   listing and the next release's notes.
 - Full changelog moved from `manifest.php` to `CHANGELOG.md`.
   Adds the heading style and heading color settings (two new columns in the settings table).
+
+
+## v1.0.48 (2026-12-30)
+
+- Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.

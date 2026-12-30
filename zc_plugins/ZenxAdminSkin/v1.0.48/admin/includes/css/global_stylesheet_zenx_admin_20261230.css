@@ -3236,3 +3236,28 @@ body.zenx-admin-skin.zenx-dark .txt-black{color:#e8eef6!important}
 }
 /* Dark mode: heading cells must not paint over a Theme / Gradient / Solid bar. */
 body.zenx-admin-skin.zenx-dark:is(.zenx-heading-theme,.zenx-heading-gradient,.zenx-heading-solid):not(#_) .dataTableHeadingRow>:is(th,td){background-color:transparent!important}
+/* 2026-12-28 popover/tooltip contrast (Jimmie, products_price_manager
+   wholesale help popover): Bootstrap popovers keep a white background,
+   so in dark mode they inherited the light body text = white-on-white,
+   readable only when highlighted. Give popovers/tooltips explicit
+   background + text colours in both modes, arrows to match. */
+body.zenx-admin-skin .popover{background:#fff;color:#222;border-color:rgba(0,0,0,.2)}
+body.zenx-admin-skin .popover-title{background:#f7f7f7;color:#222;border-bottom-color:#ebebeb}
+body.zenx-admin-skin .popover-content{color:#222}
+body.zenx-admin-skin .tooltip-inner{background:#111;color:#fff}
+body.zenx-admin-skin.zenx-dark .popover{background:#1e242e!important;color:#dde3ea!important;border-color:#3a4452!important;box-shadow:0 5px 16px rgba(0,0,0,.55)}
+body.zenx-admin-skin.zenx-dark .popover-title{background:#232b36!important;color:#fff!important;border-bottom-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .popover-content{color:#dde3ea!important}
+body.zenx-admin-skin.zenx-dark .popover.top>.arrow:after{border-top-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .popover.bottom>.arrow:after{border-bottom-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .popover.left>.arrow:after{border-left-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .popover.right>.arrow:after{border-right-color:#1e242e!important}
+body.zenx-admin-skin.zenx-dark .popover.top>.arrow{border-top-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .popover.bottom>.arrow{border-bottom-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .popover.left>.arrow{border-left-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .popover.right>.arrow{border-right-color:#3a4452!important}
+body.zenx-admin-skin.zenx-dark .tooltip-inner{background:#0d1015!important;color:#e8eef6!important;border:1px solid #3a4452}
+body.zenx-admin-skin.zenx-dark .tooltip.top .tooltip-arrow{border-top-color:#0d1015!important}
+body.zenx-admin-skin.zenx-dark .tooltip.bottom .tooltip-arrow{border-bottom-color:#0d1015!important}
+body.zenx-admin-skin.zenx-dark .tooltip.left .tooltip-arrow{border-left-color:#0d1015!important}
+body.zenx-admin-skin.zenx-dark .tooltip.right .tooltip-arrow{border-right-color:#0d1015!important}

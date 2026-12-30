@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 /** zenX Admin: filenames + tables (admin). */
 if (!defined('FILENAME_ZENX_ADMIN_SKIN')) define('FILENAME_ZENX_ADMIN_SKIN', 'zenx_admin_skin');
 if (!defined('FILENAME_ZENX_ADMIN_FAVORITES')) define('FILENAME_ZENX_ADMIN_FAVORITES', 'zenx_admin_favorites');

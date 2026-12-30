@@ -41,7 +41,7 @@ Download: Zen Cart Plugins Library (zenX Admin, latest release). Support: a zenX
 
 1. Unzip the package and copy its `zc_plugins/ZenxAdminSkin` folder
    into your store's `zc_plugins/` folder, so the plugin sits at
-   `zc_plugins/ZenxAdminSkin/v1.0.47/` .
+   `zc_plugins/ZenxAdminSkin/v1.0.48/` .
 2. Admin > Modules > Plugin Manager > zenX Admin > Install.
 3. Admin > Tools > zenX Admin - pick your theme/colors/mode, Save.
 
@@ -53,7 +53,7 @@ their profiles access in Admin > Tools > Admin Profiles.
 ## Upgrade
 
 Copy the new version folder into `zc_plugins/ZenxAdminSkin/` (for
-example `zc_plugins/ZenxAdminSkin/v1.0.47/` alongside the old one), then
+example `zc_plugins/ZenxAdminSkin/v1.0.48/` alongside the old one), then
 Admin > Modules > Plugin Manager > zenX Admin > Upgrade when
 prompted. Upgrading runs the same idempotent schema step as
 installing and preserves every admin's saved preferences and the
@@ -386,3 +386,8 @@ page changes are now one step - the previous page stays on screen until the next
   listing and the next release's notes.
 - Full changelog moved from `manifest.php` to `CHANGELOG.md`.
   Adds the heading style and heading color settings (two new columns in the settings table).
+
+
+## v1.0.48 (2026-12-30)
+
+- Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.
