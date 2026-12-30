@@ -1,6 +1,7 @@
 <?php
 /** zenX Admin: filenames + tables (admin). */
 if (!defined('FILENAME_ZENX_ADMIN_SKIN')) define('FILENAME_ZENX_ADMIN_SKIN', 'zenx_admin_skin');
+if (!defined('FILENAME_ZENX_ADMIN_FAVORITES')) define('FILENAME_ZENX_ADMIN_FAVORITES', 'zenx_admin_favorites');
 if (!defined('TABLE_ZENX_ADMIN_SKIN_PREFS')) define('TABLE_ZENX_ADMIN_SKIN_PREFS', DB_PREFIX . 'zenx_admin_skin_prefs');
 // Legacy constant alias (pre-rename name) for companion plugins/templates.
 if (!defined('FILENAME_JNS_ADMIN_SKIN')) define('FILENAME_JNS_ADMIN_SKIN', 'zenx_admin_skin');

@@ -3,8 +3,14 @@
  * zenX Admin - per-admin skin preferences.
  * @license GNU General Public License v2.0
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 class ZenxAdminSkinManager
 {
+    /** False when the last savePrefs() could not write the settings row. */
+    public static $lastSaveOk = true;
+
     public static function presets(): array
     {
         return [
@@ -33,6 +39,19 @@ class ZenxAdminSkinManager
                 'minimal' => 'Minimal', 'dark' => 'Dark'];
     }
 
+    /**
+     * Table / page heading style choices (per-admin). 'theme' is
+     * the original look: the blue primary-to-accent gradient bar
+     * over table headings, panel headings and page headings. The
+     * other styles use the heading colour below, set separately
+     * from the header/topbar style and the theme colours.
+     */
+    public static function headingStyles(): array
+    {
+        return ['theme' => 'Theme', 'gradient' => 'Gradient', 'solid' => 'Solid',
+                'glass' => 'Glass', 'minimal' => 'Minimal', 'dark' => 'Dark'];
+    }
+
     /** Login-screen background choices (global: login is pre-auth). */
     public static function loginBackgrounds(): array
     {
@@ -45,7 +64,8 @@ class ZenxAdminSkinManager
         return ['enabled' => 1, 'preset' => 'navy', 'primary' => '#1b3a5c',
                 'accent' => '#2f80ed', 'mode' => 'light', 'cards' => 1, 'stock_widgets' => 1, 'panels' => 1, 'panel_style' => 'cards',
                 'widgets' => self::widgetDefaults(), 'menu_position' => 'left',
-                'login_background' => 'splash', 'topbar_style' => 'gradient'];
+                'login_background' => 'splash', 'topbar_style' => 'gradient',
+                'heading_style' => 'theme', 'heading_color' => '', 'favorites' => []];
     }
 
     /**
@@ -54,8 +74,8 @@ class ZenxAdminSkinManager
      * columns that are missing (existing rows keep their saved
      * preferences; new columns take their defaults).
      *
-     * Called ONLY from the installer's executeInstall() and
-     * executeUpgrade() - never at runtime. Ordinary admin page loads
+     * Called from the installer's executeInstall() and executeUpgrade(),
+     * and from the settings page's Repair button - never on page loads. Ordinary admin page loads
      * must not run DDL; the read paths below fail soft to defaults if
      * the table is missing or not yet upgraded.
      */
@@ -83,6 +103,9 @@ class ZenxAdminSkinManager
             'menu_position' => "varchar(8) NOT NULL DEFAULT 'left'",
             'login_background' => "varchar(16) NOT NULL DEFAULT 'splash'",
             'topbar_style' => "varchar(16) NOT NULL DEFAULT 'gradient'",
+            'heading_style' => "varchar(16) NOT NULL DEFAULT 'theme'",
+            'heading_color' => "varchar(7) NOT NULL DEFAULT ''",
+            'favorites' => 'text',
             'date_modified' => 'datetime DEFAULT NULL',
         ];
         $defs = [];
@@ -111,6 +134,15 @@ class ZenxAdminSkinManager
         }
     }
 
+    /** Is the settings table there with every column the save needs? */
+    public static function schemaOk(): bool
+    {
+        return self::prefsColumnsExist(['admin_id', 'enabled', 'preset', 'primary_color',
+            'accent_color', 'mode', 'cards', 'stock_widgets', 'panels', 'panel_style', 'widgets',
+            'menu_position', 'login_background', 'topbar_style', 'heading_style', 'heading_color',
+            'favorites', 'date_modified']);
+    }
+
     /**
      * Normalize widget on/off values. With $submitted = false (reading
      * stored prefs) missing keys take the all-on defaults. With
@@ -131,6 +163,162 @@ class ZenxAdminSkinManager
             }
         }
         return $out;
+    }
+
+
+    /**
+     * Normalize a favorites list (array, or its stored JSON string).
+     * Each favorite is a menu link the admin pinned: label + relative
+     * admin href + the menu section it came from. Only relative admin
+     * links are kept - no scheme, no protocol-relative URL, no
+     * session/security tokens (they go stale and must never be
+     * stored), no duplicates, capped so the flyout stays usable.
+     */
+    public static function cleanFavorites($v): array
+    {
+        if (is_string($v)) {
+            // Zen Cart's admin strict sanitizer htmlspecialchars()es
+            // every POST value, so the favorites JSON arrives with
+            // &quot; instead of quotes and json_decode() would fail,
+            // silently wiping the list. Decode first (the values are
+            // re-validated field by field below).
+            $v = json_decode(htmlspecialchars_decode($v, ENT_QUOTES), true);
+        }
+        $out = [];
+        $seen = [];
+        if (!is_array($v)) {
+            return $out;
+        }
+        foreach ($v as $item) {
+            if (!is_array($item)) continue;
+            // Same strict-sanitizer encoding as above: a label with
+            // & or quotes arrives as &amp;/&quot; - store the real
+            // text, it is printed via textContent / hex-escaped JSON.
+            $label = trim(preg_replace('/\s+/', ' ', htmlspecialchars_decode(self::str($item['label'] ?? ''), ENT_QUOTES)));
+            $href = trim(htmlspecialchars_decode(self::str($item['href'] ?? ''), ENT_QUOTES));
+            $section = trim(preg_replace('/\s+/', ' ', htmlspecialchars_decode(self::str($item['section'] ?? ''), ENT_QUOTES)));
+            if ($label === '' || $href === '') continue;
+            // Strip session / CSRF params wherever they sit.
+            $href = preg_replace('/([?&])(zenAdminID|securityToken)=[^&]*/', '$1', $href);
+            $href = preg_replace('/\?&/', '?', $href);
+            $href = preg_replace('/&&+/', '&', $href);
+            $href = rtrim($href, '?&');
+            // Only a plain admin script link is pinnable:
+            // "index.php?cmd=orders" (or another admin .php page).
+            // Any scheme (http:, javascript:, data:, ...),
+            // protocol-relative //host, absolute path, backslash or
+            // parent-directory hop is refused, and the length is
+            // capped so the stored JSON always fits its column.
+            if (strlen($href) > 500) continue;
+            if (!preg_match('#^[A-Za-z0-9_-]+\.php(?:\?[A-Za-z0-9_\-\.=&%\+,;:]*)?$#', $href)) continue;
+            if (isset($seen[$href])) continue;
+            $seen[$href] = true;
+            // Character-safe truncation (v1.0.41): byte substr()
+            // could cut a multibyte letter in half, json_encode()
+            // then failed and an empty list overwrote the whole
+            // favorites list. Scrub invalid UTF-8 and cut on
+            // character boundaries instead.
+            $out[] = ['label' => self::utf8Substr(self::utf8Scrub($label), 120),
+                      'href' => $href,
+                      'section' => self::utf8Substr(self::utf8Scrub($section), 60)];
+            if (count($out) >= 50) break;
+        }
+        return $out;
+    }
+
+    /** Drop invalid UTF-8 sequences so json_encode() cannot fail on them. */
+    private static function utf8Scrub(string $s): string
+    {
+        if (function_exists('mb_scrub')) {
+            return mb_scrub($s, 'UTF-8');
+        }
+        $clean = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $s);
+        return $clean === null ? '' : $clean;
+    }
+
+    /** First $chars characters (not bytes) of a UTF-8 string. */
+    private static function utf8Substr(string $s, int $chars): string
+    {
+        if (function_exists('mb_substr')) {
+            return mb_substr($s, 0, $chars, 'UTF-8');
+        }
+        if (preg_match_all('/./us', $s, $m)) {
+            return implode('', array_slice($m[0], 0, $chars));
+        }
+        return substr($s, 0, $chars);
+    }
+
+    /**
+     * JSON for a cleaned favorites list, or null when it cannot be
+     * encoded / stored. Callers must NOT save on null: saving an
+     * empty value over a good list is the v1.0.40 data-loss bug.
+     * Unescaped unicode keeps long non-Latin labels inside the
+     * TEXT column; if the list still does not fit, trailing items
+     * are dropped rather than letting the column truncate the JSON.
+     */
+    private static function encodeFavorites(array $clean): ?string
+    {
+        while (true) {
+            $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($json === false) {
+                return null;
+            }
+            if (strlen($json) <= 60000 || $clean === []) {
+                return $json;
+            }
+            array_pop($clean);
+        }
+    }
+
+    /** This admin's own stored favorites (no global-row fallback). */
+    private static function ownFavorites(int $adminId): array
+    {
+        global $db;
+        if (!self::prefsTableExists()) return [];
+        try {
+            $q = $db->Execute("SELECT * FROM " . TABLE_ZENX_ADMIN_SKIN_PREFS .
+                " WHERE admin_id = " . (int)$adminId);
+            if (!$q->EOF) return self::cleanFavorites($q->fields['favorites'] ?? null);
+        } catch (Throwable $e) {
+        }
+        return [];
+    }
+
+    /**
+     * Save only the favorites for one admin, leaving every other
+     * preference untouched. Creates the admin's row (defaults for
+     * the rest) if they have never saved settings. Returns the
+     * cleaned list actually stored, or null if the table is not
+     * upgraded yet (run Plugin Manager > Upgrade).
+     */
+    public static function saveFavorites(int $adminId, $favorites): ?array
+    {
+        global $db;
+        $clean = self::cleanFavorites($favorites);
+        try {
+            if (!self::prefsColumnsExist(['admin_id', 'favorites', 'date_modified'])) {
+                return null;
+            }
+            $encoded = self::encodeFavorites($clean);
+            if ($encoded === null) {
+                return null;
+            }
+            $json = zen_db_input($encoded);
+            $q = $db->Execute("SELECT admin_id FROM " . TABLE_ZENX_ADMIN_SKIN_PREFS .
+                " WHERE admin_id = " . (int)$adminId);
+            if ($q->EOF) {
+                $db->Execute("INSERT INTO " . TABLE_ZENX_ADMIN_SKIN_PREFS .
+                    " (admin_id, favorites, date_modified) VALUES (" .
+                    (int)$adminId . ", '" . $json . "', NOW())");
+            } else {
+                $db->Execute("UPDATE " . TABLE_ZENX_ADMIN_SKIN_PREFS .
+                    " SET favorites = '" . $json . "', date_modified = NOW()" .
+                    " WHERE admin_id = " . (int)$adminId);
+            }
+        } catch (Throwable $e) {
+            return null;
+        }
+        return $clean;
     }
 
     /** Scalar string from untrusted input; arrays/objects become ''. */
@@ -157,7 +345,10 @@ class ZenxAdminSkinManager
                 'widgets' => self::cleanWidgets(isset($r['widgets']) && is_string($r['widgets']) ? json_decode($r['widgets'], true) : null),
                 'menu_position' => in_array(self::str($r['menu_position'] ?? ''), ['left','right','top','bottom'], true) ? self::str($r['menu_position']) : 'left',
                 'login_background' => isset(self::loginBackgrounds()[self::str($r['login_background'] ?? '')]) ? self::str($r['login_background']) : 'splash',
-                'topbar_style' => isset(self::topbarStyles()[self::str($r['topbar_style'] ?? '')]) ? self::str($r['topbar_style']) : 'gradient'];
+                'topbar_style' => isset(self::topbarStyles()[self::str($r['topbar_style'] ?? '')]) ? self::str($r['topbar_style']) : 'gradient',
+                'heading_style' => isset(self::headingStyles()[self::str($r['heading_style'] ?? '')]) ? self::str($r['heading_style']) : 'theme',
+                'heading_color' => preg_match('/^#[0-9a-fA-F]{6}$/', trim(self::str($r['heading_color'] ?? ''))) ? strtolower(trim(self::str($r['heading_color']))) : '',
+                'favorites' => self::cleanFavorites($r['favorites'] ?? null)];
     }
 
     /**
@@ -183,7 +374,13 @@ class ZenxAdminSkinManager
         return self::defaults();
     }
 
-    public static function savePrefs(int $adminId, array $p): void
+    /**
+     * Save one admin's preferences. Returns false when the login
+     * background stylesheet could not be written (folder not
+     * writable), so the settings page can warn instead of the
+     * failure staying silent.
+     */
+    public static function savePrefs(int $adminId, array $p): bool
     {
         global $db;
         // No schema work here: the table is created/migrated by the
@@ -206,11 +403,11 @@ class ZenxAdminSkinManager
         try {
             if (!self::prefsColumnsExist(['admin_id', 'enabled', 'preset', 'primary_color',
                     'accent_color', 'mode', 'cards', 'stock_widgets', 'panels', 'panel_style',
-                    'widgets', 'menu_position', 'login_background', 'topbar_style', 'date_modified'])) {
+                    'widgets', 'menu_position', 'login_background', 'topbar_style', 'heading_style', 'heading_color', 'favorites', 'date_modified'])) {
                 throw new RuntimeException('zenX Admin prefs table missing or not upgraded');
             }
             $db->Execute("REPLACE INTO " . TABLE_ZENX_ADMIN_SKIN_PREFS .
-                " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, login_background, topbar_style, date_modified) VALUES (" .
+                " (admin_id, enabled, preset, primary_color, accent_color, mode, cards, stock_widgets, panels, panel_style, widgets, menu_position, login_background, topbar_style, heading_style, heading_color, favorites, date_modified) VALUES (" .
                 (int)$adminId . ", " . (!empty($p['enabled']) ? 1 : 0) . ", '" . zen_db_input($preset) . "', '" .
                 $primary . "', '" . $accent . "', '" . (self::str($p['mode'] ?? '') === 'dark' ? 'dark' : 'light') . "', " .
                 (!empty($p['cards']) ? 1 : 0) . ", " . (!isset($p['stock_widgets']) || !empty($p['stock_widgets']) ? 1 : 0) . ", " .
@@ -223,10 +420,25 @@ class ZenxAdminSkinManager
                     : self::widgetDefaults())) . "', '" .
                 (in_array(self::str($p['menu_position'] ?? ''), ['left','right','top','bottom'], true) ? self::str($p['menu_position']) : 'left') . "', '" .
                 (isset(self::loginBackgrounds()[self::str($p['login_background'] ?? '')]) ? self::str($p['login_background']) : 'splash') . "', '" .
-                (isset(self::topbarStyles()[self::str($p['topbar_style'] ?? '')]) ? self::str($p['topbar_style']) : 'gradient') . "', NOW())");
+                (isset(self::topbarStyles()[self::str($p['topbar_style'] ?? '')]) ? self::str($p['topbar_style']) : 'gradient') . "', '" .
+                (isset(self::headingStyles()[self::str($p['heading_style'] ?? '')]) ? self::str($p['heading_style']) : 'theme') . "', '" .
+                (preg_match('/^#[0-9a-fA-F]{6}$/', trim(self::str($p['heading_color'] ?? ''))) ? strtolower(trim(self::str($p['heading_color']))) : '') . "', '" .
+                // Favorites ride along untouched unless the caller
+                // submitted a new list (the settings Favorites tab).
+                // An empty string is not a list - it means the tab
+                // script never ran - so it keeps the stored list
+                // instead of wiping it on a skin-only save. An
+                // intentional clear-all submits '[]' / [].
+                zen_db_input(self::encodeFavorites(array_key_exists('favorites', $p) && $p['favorites'] !== null
+                    && !(is_string($p['favorites']) && trim($p['favorites']) === '')
+                    ? self::cleanFavorites($p['favorites'])
+                    : self::ownFavorites($adminId)) ?? self::encodeFavorites(self::ownFavorites($adminId)) ?? '[]') . "', NOW())");
+            self::$lastSaveOk = true;
         } catch (Throwable $e) {
+            self::$lastSaveOk = false;
+            return true; // nothing else is changed when the save fails
         }
-        self::saveLoginBackground($p['login_background'] ?? 'splash');
+        return self::saveLoginBackground($p['login_background'] ?? 'splash');
     }
 
     /**
@@ -258,7 +470,8 @@ class ZenxAdminSkinManager
      * stylesheet the (pre-auth) login page auto-loads. The choice is
      * in the filename, so switching is never stuck behind CSS cache.
      */
-    public static function saveLoginBackground($choice): void
+    /** Returns false when the generated stylesheet could not be written. */
+    public static function saveLoginBackground($choice): bool
     {
         global $db;
         $choice = self::str($choice);
@@ -280,10 +493,20 @@ class ZenxAdminSkinManager
             }
         } catch (Throwable $e) {
         }
-        self::writeLoginBackgroundCss($choice);
+        return self::writeLoginBackgroundCss($choice);
     }
 
-    public static function writeLoginBackgroundCss($choice): void
+    /**
+     * Write the chosen login background stylesheet into THIS
+     * version's css folder and remove the other choices' files.
+     * Called on settings save AND by the installer on install /
+     * upgrade (v1.0.41), so an upgrade - or the move from the old
+     * JnsAdminSkin plugin - keeps the saved background instead of
+     * reverting to the shipped Splash file. Returns false (and
+     * logs) when a file cannot be written/removed; errors are
+     * never hidden behind @.
+     */
+    public static function writeLoginBackgroundCss($choice): bool
     {
         $choice = self::str($choice);
         if (!isset(self::loginBackgrounds()[$choice])) $choice = 'splash';
@@ -297,20 +520,202 @@ class ZenxAdminSkinManager
             'dark' => "html body#login { background:radial-gradient(720px 460px at 12% -8%, rgba(47,128,237,.28), rgba(47,128,237,0) 62%), linear-gradient(145deg,#05080d 0%,#0b1119 55%,#101a26 100%) !important; }\n" .
                 "html body#login::before, html body#login::after { content:none !important; }\n",
         ];
+        $ok = true;
         foreach (array_keys(self::loginBackgrounds()) as $key) {
             $file = $dir . '/global_stylesheet_zenx_login_' . $key . '.css';
             if ($key === $choice) {
-                @file_put_contents($file, $rules[$key]);
-            } elseif (file_exists($file)) {
-                @unlink($file);
+                if (!is_dir($dir) || !is_writable($dir)
+                    || file_put_contents($file, $rules[$key]) === false) {
+                    error_log('zenX Admin: could not write login background stylesheet ' . $file
+                        . ' - check the plugin css folder is writable by the web server.');
+                    $ok = false;
+                }
+            } elseif (file_exists($file) && !unlink($file)) {
+                error_log('zenX Admin: could not remove old login background stylesheet ' . $file);
+                $ok = false;
             }
         }
+        return $ok;
     }
 
     public static function cleanColor($c, string $fallback): string
     {
         $c = trim(self::str($c));
         return preg_match('/^#[0-9a-fA-F]{6}$/', $c) ? strtolower($c) : $fallback;
+    }
+
+    /**
+     * Preset choices for the product-listing active-icon colour
+     * (v1.0.33). The first entry is the default: follow the theme
+     * accent (navy theme blue #2f80ed, the admin primary-button
+     * blue). Any other hex can be picked with the colour picker.
+     */
+    public static function listingIconColorPresets(): array
+    {
+        return ['' => 'Theme accent (default)',
+                '#2f80ed' => 'Theme blue', '#1b3a5c' => 'Navy',
+                '#157347' => 'Green', '#14b8a6' => 'Teal',
+                '#8e6fd8' => 'Purple', '#c0395e' => 'Burgundy',
+                '#f39c12' => 'Amber', '#c0392b' => 'Red'];
+    }
+
+    /**
+     * The shop's stored listing-icon colour: '' = follow the theme
+     * accent, or a #rrggbb hex the shop picked. Shop-wide (the
+     * configuration table, key ZENX_ADMIN_LISTING_ICON_COLOR, added
+     * by the installer), unlike the per-login theme colours, so
+     * every admin sees the same active-icon colour. Read from the
+     * auto-loaded constant; anything malformed reads as ''.
+     */
+    public static function listingIconColorSetting(): string
+    {
+        if (!defined('ZENX_ADMIN_LISTING_ICON_COLOR')) {
+            return '';
+        }
+        $v = trim(self::str(ZENX_ADMIN_LISTING_ICON_COLOR));
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $v) ? strtolower($v) : '';
+    }
+
+    /**
+     * Resolved active-icon colour for a page: the shop's picked
+     * colour, or the signed-in admin's theme accent when the
+     * setting is '' (the default).
+     */
+    public static function listingIconColor(string $accent): string
+    {
+        $setting = self::listingIconColorSetting();
+        return $setting !== '' ? $setting : self::cleanColor($accent, '#2f80ed');
+    }
+
+    /**
+     * Readable icon/text colour on a filled chip of $hex: white on
+     * dark colours, near-black on light ones (relative luminance,
+     * WCAG formula), so any picked colour stays readable in light
+     * and dark mode.
+     */
+    private static function lum(string $hex): float
+    {
+        $lum = 0.0;
+        foreach ([0.2126, 0.7152, 0.0722] as $i => $weight) {
+            $c = hexdec(substr($hex, 1 + $i * 2, 2)) / 255;
+            $lum += $weight * ($c <= 0.03928 ? $c / 12.92 : pow(($c + 0.055) / 1.055, 2.4));
+        }
+        return $lum;
+    }
+
+    private static function ratio(string $a, string $b): float
+    {
+        $x = self::lum($a);
+        $y = self::lum($b);
+        return (max($x, $y) + 0.05) / (min($x, $y) + 0.05);
+    }
+
+    /** $a mixed toward $b; $t = 0..1 share of $b. */
+    private static function mix(string $a, string $b, float $t): string
+    {
+        $out = '#';
+        for ($i = 1; $i < 7; $i += 2) {
+            $v = hexdec(substr($a, $i, 2)) * (1 - $t) + hexdec(substr($b, $i, 2)) * $t;
+            $out .= str_pad(dechex((int)round($v)), 2, '0', STR_PAD_LEFT);
+        }
+        return $out;
+    }
+
+    /** $color moved toward $toward until it reads against every $against. */
+    private static function readable(string $color, array $against, string $toward): string
+    {
+        for ($t = 0.0; $t <= 1.0; $t += 0.04) {
+            $c = self::mix($color, $toward, $t);
+            foreach ($against as $other) {
+                if (self::ratio($c, $other) < 4.6) {
+                    continue 2;
+                }
+            }
+            return $c;
+        }
+        return $toward;
+    }
+
+    /**
+     * CSS variables for heading bars, the header bar and links, each
+     * adjusted to at least 4.5:1 (WCAG AA) whatever colour was picked.
+     */
+    public static function readableVars(string $primary, string $accent, string $heading): string
+    {
+        $text = self::ratio($heading, '#ffffff') >= 3.5 ? '#ffffff' : '#101318';
+        $away = $text === '#ffffff' ? '#000000' : '#ffffff';
+        $a = self::readable($heading, [$text], $away);
+        $b = self::readable($accent, [$text], $away);
+        $g = self::readable(self::mix($a, $text, 0.22), [$text], $away);
+        $lightTint = self::mix('#f4f6f9', $heading, 0.18);
+        $darkTint = self::mix('#1e242e', $heading, 0.18);
+        $vars = [
+            'bar-a' => $a,
+            'bar-b' => $b,
+            'bar-g' => $g,
+            'bar-text' => $text,
+            'primary' => self::readable($primary, ['#ffffff', '#eef3f9'], '#000000'),
+            'ink' => self::readable($heading, ['#f4f6f9', $lightTint], '#000000'),
+            'ink-dark' => self::readable($heading, ['#1e242e', $darkTint], '#ffffff'),
+            'top-a' => self::readable($primary, ['#ffffff'], '#000000'),
+            'top-b' => self::readable($accent, ['#ffffff'], '#000000'),
+            'link' => self::readable($accent, ['#f4f6f9', '#e9eef5'], '#000000'),
+        ];
+        $css = '';
+        foreach ($vars as $name => $value) {
+            $css .= '--zenx-' . $name . ':' . $value . ';';
+        }
+        return $css;
+    }
+
+    public static function contrastText(string $hex): string
+    {
+        $hex = self::cleanColor($hex, '#2f80ed');
+        $lum = 0.0;
+        foreach ([0.2126, 0.7152, 0.0722] as $i => $weight) {
+            $c = hexdec(substr($hex, 1 + $i * 2, 2)) / 255;
+            $lum += $weight * ($c <= 0.03928 ? $c / 12.92
+                : pow(($c + 0.055) / 1.055, 2.4));
+        }
+        return $lum > 0.35 ? '#14181f' : '#ffffff';
+    }
+
+    /**
+     * Save the shop-wide listing-icon colour ('' = theme accent, or
+     * #rrggbb). Updates the configuration row the installer added;
+     * inserts it if an upgrade has not run yet, so saving from the
+     * settings page always persists. Returns the value stored.
+     */
+    public static function saveListingIconColor($value): string
+    {
+        global $db;
+        $v = trim(self::str($value));
+        $v = preg_match('/^#[0-9a-fA-F]{6}$/', $v) ? strtolower($v) : '';
+        try {
+            $table = defined('TABLE_CONFIGURATION') ? TABLE_CONFIGURATION
+                : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'configuration';
+            $q = $db->Execute("SELECT configuration_id FROM " . $table .
+                " WHERE configuration_key = 'ZENX_ADMIN_LISTING_ICON_COLOR'");
+            if (!$q->EOF) {
+                $db->Execute("UPDATE " . $table . " SET configuration_value = '" .
+                    zen_db_input($v) . "', last_modified = NOW()" .
+                    " WHERE configuration_key = 'ZENX_ADMIN_LISTING_ICON_COLOR'");
+            } else {
+                $g = $db->Execute("SELECT configuration_group_id FROM " . $table .
+                    " WHERE configuration_key = 'STORE_NAME'");
+                $groupId = !$g->EOF ? (int)$g->fields['configuration_group_id'] : 1;
+                $db->Execute("INSERT INTO " . $table . " (configuration_title," .
+                    " configuration_key, configuration_value, configuration_description," .
+                    " configuration_group_id, sort_order, last_modified, date_added," .
+                    " use_function, set_function) VALUES ('zenX Admin Listing Icon Color'," .
+                    " 'ZENX_ADMIN_LISTING_ICON_COLOR', '" . zen_db_input($v) . "'," .
+                    " 'Filled colour of active product-listing action icons (A, $, *, image)." .
+                    " Empty = follow the theme accent. Set it in Tools > zenX Admin.', " .
+                    $groupId . ", 0, NOW(), NOW(), NULL, NULL)");
+            }
+        } catch (Throwable $e) {
+        }
+        return $v;
     }
 
     /**
@@ -332,10 +737,24 @@ class ZenxAdminSkinManager
         try {
             $code = preg_replace('/[^A-Za-z]/', '', (string)DEFAULT_CURRENCY);
             if ($code !== '') {
-                $q = $db->Execute("SELECT symbol_left FROM " . TABLE_CURRENCIES .
+                $q = $db->Execute("SELECT symbol_left, symbol_right FROM " . TABLE_CURRENCIES .
                     " WHERE code = '" . $code . "' LIMIT 1");
-                if (!$q->EOF && trim((string)$q->fields['symbol_left']) !== '') {
-                    $symbol = trim((string)$q->fields['symbol_left']);
+                if (!$q->EOF) {
+                    // Zen Cart stores e.g. &euro; / &pound; - decode
+                    // to the real character so escaping the value
+                    // for output does not double-escape it into a
+                    // literal "&euro;" on the dashboard (v1.0.41).
+                    // A right-only symbol is used rather than
+                    // falling back to a wrong '$'.
+                    $left = trim(html_entity_decode(
+                        (string)($q->fields['symbol_left'] ?? ''), ENT_QUOTES, 'UTF-8'));
+                    $right = trim(html_entity_decode(
+                        (string)($q->fields['symbol_right'] ?? ''), ENT_QUOTES, 'UTF-8'));
+                    $picked = $left !== '' ? $left : $right;
+                    $picked = trim(strip_tags($picked));
+                    if ($picked !== '') {
+                        $symbol = self::utf8Substr($picked, 8);
+                    }
                 }
             }
         } catch (Throwable $e) {
@@ -355,7 +774,13 @@ class ZenxAdminSkinManager
             ? self::str($prefs['menu_position']) : 'left';
         $topbar = isset(self::topbarStyles()[self::str($prefs['topbar_style'] ?? '')])
             ? self::str($prefs['topbar_style']) : 'gradient';
-        $classes = ['zenx-admin-skin', 'zenx-menu-' . $menuPos, 'zenx-topbar-' . $topbar];
+        $heading = isset(self::headingStyles()[self::str($prefs['heading_style'] ?? '')])
+            ? self::str($prefs['heading_style']) : 'theme';
+        $classes = ['zenx-admin-skin', 'zenx-menu-' . $menuPos, 'zenx-topbar-' . $topbar,
+                    'zenx-heading-' . $heading];
+        if (preg_match('/^#[0-9a-fA-F]{6}$/', trim(self::str($prefs['heading_color'] ?? '')))) {
+            $classes[] = 'zenx-heading-custom';
+        }
         if (($prefs['mode'] ?? '') === 'dark') {
             $classes[] = 'zenx-dark';
         }
@@ -401,29 +826,122 @@ class ZenxAdminSkinManager
         return $classes;
     }
 
+    /**
+     * May the signed-in admin open the page named by a FILENAME_*
+     * constant? Superusers may open everything; everyone else is
+     * checked against their profile with check_page(), exactly as
+     * Zen Cart's own dashboard widgets do. Fail closed: an unknown
+     * page or a missing check_page() means no.
+     */
+    public static function canViewAdminPageConstant(string $const): bool
+    {
+        static $cache = [];
+        if (array_key_exists($const, $cache)) {
+            return $cache[$const];
+        }
+        $allowed = false;
+        try {
+            if (function_exists('zen_is_superuser') && zen_is_superuser()) {
+                $allowed = true;
+            } elseif (defined($const) && function_exists('check_page')) {
+                $allowed = (bool)check_page((string)constant($const), '');
+            }
+        } catch (Throwable $e) {
+            $allowed = false;
+        }
+        return $cache[$const] = $allowed;
+    }
+
+    /** May the signed-in admin open any of these FILENAME_* pages? */
+    public static function canViewAnyAdminPageConstant(array $consts): bool
+    {
+        foreach ($consts as $const) {
+            if (self::canViewAdminPageConstant($const)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Which dashboard data groups this admin's profile may see
+     * (v1.0.41). Dashboard cards/panels must never show sales,
+     * tax, customer or House Credit data to an admin whose profile
+     * cannot open the matching page - and the queries for a group
+     * are skipped entirely when the answer is no.
+     */
+    public static function dashboardPermissions(): array
+    {
+        // Zen Cart's own sales report page is
+        // FILENAME_STATS_SALES_REPORT_GRAPHS (the name its
+        // SalesReportDashboardWidget checks) - v1.0.41 checked only
+        // FILENAME_STATS_SALES_REPORT, which stock Zen Cart does
+        // not define, so non-superusers with the sales report in
+        // their profile never saw the sales cards or tax panel.
+        // The old name stays beside it: a separate sales-report
+        // add-on may define it (v1.0.42).
+        $salesReport = ['FILENAME_STATS_SALES_REPORT_GRAPHS',
+                        'FILENAME_STATS_SALES_REPORT',
+                        'FILENAME_ZENX_SALES_REPORT'];
+        return [
+            'orders' => self::canViewAdminPageConstant('FILENAME_ORDERS'),
+            'sales' => self::canViewAnyAdminPageConstant($salesReport),
+            'customers' => self::canViewAdminPageConstant('FILENAME_CUSTOMERS'),
+            // The product list is FILENAME_CATEGORY_PRODUCT_LISTING
+            // (Catalog > Categories/Products); FILENAME_CATEGORIES
+            // is the single-category edit page. Both are accepted
+            // here so no profile that saw the card loses it.
+            'low_stock' => self::canViewAnyAdminPageConstant(
+                ['FILENAME_STATS_PRODUCTS_LOWSTOCK',
+                 'FILENAME_CATEGORY_PRODUCT_LISTING',
+                 'FILENAME_CATEGORIES']),
+            // Tax set-aside reads Zen Books transfers when that
+            // plugin is installed, so it follows Zen Books access
+            // then; without it, it is a sales-report figure.
+            'tax' => defined('FILENAME_ZENX_CHECKS')
+                ? self::canViewAdminPageConstant('FILENAME_ZENX_CHECKS')
+                : self::canViewAnyAdminPageConstant(
+                    ['FILENAME_STATS_SALES_REPORT_GRAPHS',
+                     'FILENAME_STATS_SALES_REPORT']),
+            'house_credit' => self::canViewAdminPageConstant('FILENAME_ZENX_HOUSE_CREDIT'),
+        ];
+    }
+
     /** Dashboard card data from existing store tables only. */
     public static function dashboardData(): array
     {
         global $db;
         // zenX dashboard replaces the stock KPI bars (hidden by CSS).
+        $perm = self::dashboardPermissions();
         $d = ['orders_today' => 0, 'sales_today' => 0.0, 'customers_today' => 0,
-              'orders_week' => 0, 'sales_week' => 0.0, 'low_stock' => 0, 'recent' => []];
+              'orders_week' => 0, 'sales_week' => 0.0, 'low_stock' => 0, 'recent' => [],
+              'permissions' => $perm];
         try {
-            $q = $db->Execute("SELECT COUNT(*) c, COALESCE(SUM(order_total),0) s FROM " . TABLE_ORDERS .
-                " WHERE date_purchased >= CURDATE()");
-            $d['orders_today'] = (int)$q->fields['c']; $d['sales_today'] = (float)$q->fields['s'];
-            $q = $db->Execute("SELECT COUNT(*) c FROM " . TABLE_CUSTOMERS_INFO .
-                " WHERE customers_info_date_account_created >= CURDATE()");
-            $d['customers_today'] = (int)$q->fields['c'];
-            $q = $db->Execute("SELECT COUNT(*) c, COALESCE(SUM(order_total),0) s FROM " . TABLE_ORDERS .
-                " WHERE date_purchased >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)");
-            $d['orders_week'] = (int)$q->fields['c']; $d['sales_week'] = (float)$q->fields['s'];
-            $q = $db->Execute("SELECT COUNT(*) c FROM " . TABLE_PRODUCTS .
-                " WHERE products_status = 1 AND products_quantity BETWEEN 1 AND 5");
-            $d['low_stock'] = (int)$q->fields['c'];
-            $q = $db->Execute("SELECT orders_id, customers_name, order_total, date_purchased FROM " . TABLE_ORDERS .
-                " ORDER BY orders_id DESC LIMIT 5");
-            while (!$q->EOF) { $d['recent'][] = $q->fields; $q->MoveNext(); }
+            if ($perm['orders'] || $perm['sales']) {
+                $q = $db->Execute("SELECT COUNT(*) c, COALESCE(SUM(order_total),0) s FROM " . TABLE_ORDERS .
+                    " WHERE date_purchased >= CURDATE()");
+                if ($perm['orders']) $d['orders_today'] = (int)$q->fields['c'];
+                if ($perm['sales']) $d['sales_today'] = (float)$q->fields['s'];
+                $q = $db->Execute("SELECT COUNT(*) c, COALESCE(SUM(order_total),0) s FROM " . TABLE_ORDERS .
+                    " WHERE date_purchased >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)");
+                if ($perm['orders']) $d['orders_week'] = (int)$q->fields['c'];
+                if ($perm['sales']) $d['sales_week'] = (float)$q->fields['s'];
+            }
+            if ($perm['customers']) {
+                $q = $db->Execute("SELECT COUNT(*) c FROM " . TABLE_CUSTOMERS_INFO .
+                    " WHERE customers_info_date_account_created >= CURDATE()");
+                $d['customers_today'] = (int)$q->fields['c'];
+            }
+            if ($perm['low_stock']) {
+                $q = $db->Execute("SELECT COUNT(*) c FROM " . TABLE_PRODUCTS .
+                    " WHERE products_status = 1 AND products_quantity BETWEEN 1 AND 5");
+                $d['low_stock'] = (int)$q->fields['c'];
+            }
+            if ($perm['orders']) {
+                $q = $db->Execute("SELECT orders_id, customers_name, order_total, date_purchased FROM " . TABLE_ORDERS .
+                    " ORDER BY orders_id DESC LIMIT 5");
+                while (!$q->EOF) { $d['recent'][] = $q->fields; $q->MoveNext(); }
+            }
         } catch (Throwable $e) {
         }
         return $d;
@@ -610,8 +1128,13 @@ class ZenxAdminSkinManager
     public static function dashboardPanels(): array
     {
         global $db;
-        $p = ['tax' => null, 'house_credit' => null, 'low_stock' => [], 'recent_customers' => []];
+        $perm = self::dashboardPermissions();
+        $p = ['tax' => null, 'house_credit' => null, 'low_stock' => [], 'recent_customers' => [],
+              'permissions' => $perm];
         try {
+            if (!$perm['tax']) {
+                throw new RuntimeException('no tax panel permission');
+            }
             // Sales tax collected (orders.order_tax), Mon-Sun week + month.
             $today = new DateTime('today');
             $weekStart = (clone $today)->modify('monday this week')->format('Y-m-d');
@@ -650,6 +1173,9 @@ class ZenxAdminSkinManager
         } catch (Throwable $e) {
         }
         try {
+            if (!$perm['house_credit']) {
+                throw new RuntimeException('no house credit panel permission');
+            }
             $hcAccounts = self::resolvedTable('zenx_house_credit_accounts');
             $hcLedger = self::resolvedTable('zenx_house_credit_ledger');
             if ($hcAccounts !== '' && $hcLedger !== '') {
@@ -682,6 +1208,9 @@ class ZenxAdminSkinManager
         } catch (Throwable $e) {
         }
         try {
+            if (!$perm['low_stock']) {
+                throw new RuntimeException('no low stock panel permission');
+            }
             // Product names in the resolved language (session, else
             // DEFAULT_LANGUAGE, else first language), falling back to
             // the name in any language when there is no description in
@@ -697,6 +1226,12 @@ class ZenxAdminSkinManager
                 " WHERE p.products_status = 1 AND p.products_quantity BETWEEN 1 AND 5" .
                 " ORDER BY p.products_quantity ASC, p.products_id ASC LIMIT 8");
             while (!$q->EOF) { $p['low_stock'][] = $q->fields; $q->MoveNext(); }
+        } catch (Throwable $e) {
+        }
+        try {
+            if (!$perm['customers']) {
+                throw new RuntimeException('no recent customers panel permission');
+            }
             $q = $db->Execute("SELECT c.customers_id, c.customers_firstname, c.customers_lastname," .
                 " c.customers_email_address, ci.customers_info_date_account_created AS created" .
                 " FROM " . TABLE_CUSTOMERS . " c" .

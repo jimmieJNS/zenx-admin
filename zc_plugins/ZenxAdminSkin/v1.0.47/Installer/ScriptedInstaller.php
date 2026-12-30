@@ -57,6 +57,39 @@ class ScriptedInstaller extends ScriptedInstallBase
         zen_register_admin_page('toolsZenxAdminSkin', 'BOX_TOOLS_ZENX_ADMIN_SKIN',
             'FILENAME_ZENX_ADMIN_SKIN', '', 'tools', 'Y', 23);
         $this->zenxGrantSuperuser();
+        $this->zenxRegisterFavoritesPage();
+    }
+
+    /**
+     * Register the favorites endpoint hidden (not on any menu) and
+     * grant it to every admin profile: favorites are per-login, so
+     * every admin - not just superusers - must be able to pin links
+     * for their own list. It only ever reads/writes the signed-in
+     * admin's own favorites row.
+     */
+    private function zenxRegisterFavoritesPage(): void
+    {
+        global $db;
+        zen_deregister_admin_pages(['toolsZenxAdminFavorites']);
+        zen_register_admin_page('toolsZenxAdminFavorites', 'BOX_TOOLS_ZENX_ADMIN_FAVORITES',
+            'FILENAME_ZENX_ADMIN_FAVORITES', '', 'tools', 'N', 24);
+        // Every profile that exists now - read from the profiles
+        // table itself, so a profile with no other grants yet is
+        // not missed (v1.0.41). A profile created AFTER install
+        // needs the favorites page granted in Admin > Tools >
+        // Admin Profiles (or any later zenX Admin upgrade, which
+        // re-runs this grant for every profile then existing).
+        $db->Execute("INSERT IGNORE INTO " . TABLE_ADMIN_PAGES_TO_PROFILES . " (profile_id, page_key)"
+            . " SELECT profile_id, 'toolsZenxAdminFavorites' FROM " . TABLE_ADMIN_PROFILES);
+        $this->zenxGrantSuperuserFavorites();
+    }
+
+    private function zenxGrantSuperuserFavorites(): void
+    {
+        global $db;
+        $db->Execute("INSERT IGNORE INTO " . TABLE_ADMIN_PAGES_TO_PROFILES . " (profile_id, page_key)
+            SELECT profile_id, 'toolsZenxAdminFavorites' FROM " . TABLE_ADMIN_PROFILES . "
+            WHERE profile_id = 1 OR profile_name = 'Superuser'");
     }
 
 
@@ -162,6 +195,50 @@ class ScriptedInstaller extends ScriptedInstallBase
         }
     }
 
+    /**
+     * Shop-wide listing active-icon colour (v1.0.33): one
+     * configuration row, '' = follow the theme accent (default,
+     * navy theme blue). Idempotent - an existing value the shop
+     * picked is never overwritten on upgrade.
+     */
+    private function zenxEnsureListingIconColorConfig(): void
+    {
+        global $db;
+        $table = defined('TABLE_CONFIGURATION') ? TABLE_CONFIGURATION
+            : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'configuration';
+        $q = $db->Execute("SELECT configuration_id FROM " . $table .
+            " WHERE configuration_key = 'ZENX_ADMIN_LISTING_ICON_COLOR'");
+        if (!$q->EOF) {
+            return;
+        }
+        $g = $db->Execute("SELECT configuration_group_id FROM " . $table .
+            " WHERE configuration_key = 'STORE_NAME'");
+        $groupId = !$g->EOF ? (int)$g->fields['configuration_group_id'] : 1;
+        $db->Execute("INSERT INTO " . $table . " (configuration_title," .
+            " configuration_key, configuration_value, configuration_description," .
+            " configuration_group_id, sort_order, last_modified, date_added," .
+            " use_function, set_function) VALUES ('zenX Admin Listing Icon Color'," .
+            " 'ZENX_ADMIN_LISTING_ICON_COLOR', ''," .
+            " 'Filled colour of active product-listing action icons (A, $, *, image)." .
+            " Empty = follow the theme accent. Set it in Tools > zenX Admin.', " .
+            $groupId . ", 0, NOW(), NOW(), NULL, NULL)");
+    }
+
+    /**
+     * Rewrite the login-background stylesheet in THIS version's
+     * folder from the saved choice (v1.0.41). The package ships
+     * only the Splash file, so without this an upgrade - or an
+     * install over the old JnsAdminSkin plugin, whose preferences
+     * table is kept - silently reverted the login page to Splash
+     * while settings still showed the saved choice. A write
+     * failure is logged by the manager, never fatal to install.
+     */
+    private function zenxRestoreLoginBackground(): void
+    {
+        ZenxAdminSkinManager::writeLoginBackgroundCss(
+            ZenxAdminSkinManager::getLoginBackground());
+    }
+
     protected function executeInstall()
     {
         $this->migrateRenamedPlugin();
@@ -171,7 +248,9 @@ class ScriptedInstaller extends ScriptedInstallBase
         // columns. Existing preference rows (e.g. from an earlier
         // version that kept them) are preserved.
         ZenxAdminSkinManager::ensureSchema();
+        $this->zenxEnsureListingIconColorConfig();
         $this->zenxRegisterAdminPage();
+        $this->zenxRestoreLoginBackground();
         parent::executeInstall();
     }
 
@@ -187,7 +266,9 @@ class ScriptedInstaller extends ScriptedInstallBase
         // install (or the shop owner) set them; the Superuser grant
         // is re-asserted so a superuser can always reach the page.
         ZenxAdminSkinManager::ensureSchema();
+        $this->zenxEnsureListingIconColorConfig();
         $this->zenxRegisterAdminPage();
+        $this->zenxRestoreLoginBackground();
         parent::executeUpgrade($oldVersion);
     }
 
@@ -199,12 +280,17 @@ class ScriptedInstaller extends ScriptedInstallBase
         //    zen_deregister_admin_pages() removes only the
         //    admin_pages row, not the grants).
         $db->Execute("DELETE FROM " . TABLE_ADMIN_PAGES_TO_PROFILES . "
-            WHERE page_key = 'toolsZenxAdminSkin'");
-        // 2. The settings page registration.
-        zen_deregister_admin_pages(['toolsZenxAdminSkin']);
+            WHERE page_key IN ('toolsZenxAdminSkin', 'toolsZenxAdminFavorites')");
+        // 2. The settings page + favorites endpoint registrations.
+        zen_deregister_admin_pages(['toolsZenxAdminSkin', 'toolsZenxAdminFavorites']);
         // 3. The preferences table - every admin's saved theme,
         //    colors and mode are deleted with it.
         $db->Execute("DROP TABLE IF EXISTS " . $this->zenxPrefsTable());
+        // 3b. The shop-wide listing-icon colour setting.
+        $configTable = defined('TABLE_CONFIGURATION') ? TABLE_CONFIGURATION
+            : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'configuration';
+        $db->Execute("DELETE FROM " . $configTable .
+            " WHERE configuration_key = 'ZENX_ADMIN_LISTING_ICON_COLOR'");
         // 4. The generated login-background stylesheet(s) in the
         //    plugin folder. The shipped splash placeholder is
         //    restored to its as-shipped content (saving the splash
@@ -213,14 +299,16 @@ class ScriptedInstaller extends ScriptedInstallBase
         $cssDir = dirname(__DIR__) . '/admin/includes/css';
         foreach (['gradient', 'plain', 'dark'] as $key) {
             $file = $cssDir . '/global_stylesheet_zenx_login_' . $key . '.css';
-            if (file_exists($file)) {
-                @unlink($file);
+            if (file_exists($file) && !unlink($file)) {
+                error_log('zenX Admin uninstall: could not remove ' . $file);
             }
         }
-        @file_put_contents(
+        if (file_put_contents(
             $cssDir . '/global_stylesheet_zenx_login_splash.css',
             "/* zenX Admin login background: splash (default rules live in the main stylesheet) */\n"
-        );
+        ) === false) {
+            error_log('zenX Admin uninstall: could not restore the splash login stylesheet in ' . $cssDir);
+        }
         parent::executeUninstall();
     }
 }

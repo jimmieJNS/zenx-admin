@@ -42,7 +42,7 @@ if ($zenxActivityTimeout < 30) {
   'use strict';
   if (window.zenxAdminActivity) { return; }
 
-  var scope = location.hostname + <?php echo json_encode($zenxActivityScope); ?>;
+  var scope = location.hostname + <?php echo json_encode($zenxActivityScope, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
   var activityKey = 'zenx-admin-activity:' + scope;
   var timeoutMs = <?php echo (int)$zenxActivityTimeout; ?> * 1000;
   var lastSeen = 0;
