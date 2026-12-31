@@ -279,16 +279,16 @@ body.zenx-admin-skin.zenx-dark .zenx-hc th,body.zenx-admin-skin.zenx-dark .zenx-
         ?>
           <tr>
             <td><strong><?php echo $zenxHcEsc($def['label']); ?></strong>
-              <?php if (!$d['installed']) { ?><span class="zhc-default">not installed on this store</span><?php } ?>
+              <?php if (!$d['installed']) { ?><span class="zhc-default"><?php echo $zenxHcEsc($d['reason'] !== '' ? $d['reason'] : 'not installed on this store'); ?> - row disabled, nothing is queried for it</span><?php } ?>
               <?php if ($d['installed']) { ?><span class="zhc-default"><?php echo (int)$d['total']; ?> records now<?php echo $d['already_archived'] ? ', ' . (int)$d['already_archived'] . ' already archived' : ''; ?></span><?php } ?>
             </td>
-            <td><input type="number" min="0" max="36500" name="mod[<?php echo $key; ?>][archive_days]" value="<?php echo (int)$s['archive_days']; ?>">
+            <td><input type="number" min="0" max="36500" name="mod[<?php echo $key; ?>][archive_days]" value="<?php echo (int)$s['archive_days']; ?>"<?php echo $d['installed'] ? '' : ' disabled'; ?>>
               <span class="zhc-default">Default: <?php echo (int)$def['archive']; ?></span></td>
-            <td><input type="number" min="0" max="36500" name="mod[<?php echo $key; ?>][purge_days]" value="<?php echo (int)$s['purge_days']; ?>">
+            <td><input type="number" min="0" max="36500" name="mod[<?php echo $key; ?>][purge_days]" value="<?php echo (int)$s['purge_days']; ?>"<?php echo $d['installed'] ? '' : ' disabled'; ?>>
               <span class="zhc-default">Default: <?php echo (int)$def['purge']; ?></span></td>
-            <td><label class="zhc-switch"><input type="checkbox" name="mod[<?php echo $key; ?>][purge_enabled]" value="1" <?php echo $s['purge_enabled'] ? 'checked' : ''; ?>> On</label>
+            <td><label class="zhc-switch"><input type="checkbox" name="mod[<?php echo $key; ?>][purge_enabled]" value="1" <?php echo $s['purge_enabled'] ? 'checked' : ''; ?><?php echo $d['installed'] ? '' : ' disabled'; ?>> On</label>
               <span class="zhc-default">Default: off (destructive)</span></td>
-            <td><label class="zhc-switch"><input type="checkbox" name="mod[<?php echo $key; ?>][export_before_purge]" value="1" <?php echo $s['export_before_purge'] ? 'checked' : ''; ?>> On</label>
+            <td><label class="zhc-switch"><input type="checkbox" name="mod[<?php echo $key; ?>][export_before_purge]" value="1" <?php echo $s['export_before_purge'] ? 'checked' : ''; ?><?php echo $d['installed'] ? '' : ' disabled'; ?>> On</label>
               <span class="zhc-default">Default: on</span></td>
             <td class="zhc-count"><?php echo $d['installed']
                 ? (int)$d['archive'] . ' would archive<br>' . (int)$d['purge'] . ' would purge'

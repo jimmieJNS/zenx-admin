@@ -4,7 +4,7 @@
 
 1. Unzip the package and copy its `zc_plugins/ZenxAdminSkin` folder
    into your store's `zc_plugins/` folder, so the plugin sits at
-   `zc_plugins/ZenxAdminSkin/v1.0.53/` .
+   `zc_plugins/ZenxAdminSkin/v1.0.54/` .
 2. Admin > Modules > Plugin Manager > zenX Admin > Install. This creates
    the `<prefix>zenx_admin_skin_prefs` table if needed and registers
    Tools > zenX Admin for the Superuser profile only (that page can
@@ -335,8 +335,65 @@ Admin search box in the top header (Ctrl+K) finds modules, pages, tabs and setti
 
 - Help / Map is now a floating bubble on every admin page (bottom-right above the order alerts by default, or bottom-left), draggable to anywhere, with an x to hide it for the session. Bubble on/off and position are settings in Tools > zenX Admin > Search & Map. The header Help / Map pill is gone, and the admin search box keeps a usable width so its placeholder stays readable on one header row.
 
-## v1.0.53 (2026-12-30)
+## v1.0.52 (2026-12-30)
 
 - New Tools > zenX House Cleaning page (data retention, Superuser only, findable in admin search by retention/archive/purge/cleanup/old quotes): per module - Quotes, Returns, Fraud Guard, Cart Abandonment history, Expiry batches, Sample Orders, Check drafts, Logs, db_cache - archive after days, purge after days, purge on/off (default OFF), export before purge on/off (default ON), defaults beside every field, and a read-only dry-run count of what would archive/purge today. Conservative defaults: quotes archive 365 / purge 1095 (drafts never sent purge after 365), cleared fraud 365/1095, expiry purge 365 after expiry, sample orders 365/1095, cart history kept 14 days, logs 30 days, db_cache 7 days. Never purged, shown plainly on the page: orders, order payments/refunds, Zen Books bills/payments/payroll, saved checks, house credit ledger, returns tied to a refund, converted quotes, fraud blocklist. Settings are ZENX_RETENTION_* configuration keys. Every save/run/archive/purge/skip writes an audit row shown on the page. Cron-ready runner at cron/zenx_house_cleaning_cron.php (dry-run by default; --run archives/purges only when the master switch and each module's purge switch are on, exports first where set, at most 500 records per module per run). Installing/upgrading deletes nothing and leaves every purge switch off.
 
 Review before deleting: Tools > zenX House Cleaning > Review records on a module row. Check the Would purge tab, export CSV if wanted, uncheck anything to keep, then Confirm reviewed purge records. Only confirmed records can purge.
+
+## House Cleaning providers (for other module authors)
+
+House Cleaning works with only the modules a store has installed.
+A module that is absent, disabled, or whose table is missing
+columns House Cleaning needs is shown as not installed, its row is
+disabled, and it is never queried - no errors. That applies to the
+built-in rows and to registered providers alike.
+
+To plug your own module in, add ONE file to your plugin:
+
+`zc_plugins/<YourPlugin>/<version>/admin/includes/extra_datafiles/zenx_house_cleaning_provider.php`
+
+It is only read while your plugin is enabled in Plugin Manager
+(and it also works from the House Cleaning cron runner). Return:
+
+```php
+<?php
+return [
+    'key' => 'WIDGETS',              // A-Z 0-9 _, max 24 chars; settings become ZENX_RETENTION_WIDGETS_*
+    'label' => 'Widgets',
+    'table' => 'zenx_widgets',       // without DB prefix
+    'id' => 'widget_id',
+    'archive' => 365,                // default archive-after days
+    'purge' => 1095,                 // default purge-after days (purge switch still defaults OFF)
+    'note' => 'Finished widgets only. Widgets tied to an order are never purged.',
+    'statuses' => ['completed', 'cancelled'],   // eligible statuses
+    'status_column' => 'status',
+    'date_columns' => ['completed_date', 'date_added'], // COALESCE, age counts from here
+    'never_purge_where' => 'orders_id > 0',     // SQL fragment; matching rows never purge
+    'extra_where' => '',                          // optional extra eligibility SQL
+    'columns' => ['orders_id'],                   // every column your fragments/review use
+    'children' => [['zenx_widget_items', 'widget_id']], // deleted with the parent on purge
+    'review' => [                                 // Review records list fields (column or SQL expression)
+        'reference' => 'widget_number',
+        'date' => 'COALESCE(completed_date, date_added)',
+        'status' => 'status',
+        'customer' => "CONCAT_WS(' ', customer_name, customer_email)",
+        'amount' => 'total',
+        'detail' => 'memo',
+    ],
+];
+```
+
+That is all: your module gets a House Cleaning row with archive /
+purge days, purge switch (default off), export-before-purge,
+dry-run counts, Review records with exclude/confirm, audit entries
+and the cron runner - no House Cleaning code edits. Declare every
+column your SQL fragments touch in `columns` (plain review columns
+and date/status columns are added automatically); if any is missing
+on a store, your row is skipped instead of erroring. For criteria
+the declarative fields cannot express, return a
+`'where' => function (string $kind, int $days): string { ... }`
+callable returning the eligibility WHERE instead. An observer on
+`NOTIFY_ZENX_HOUSE_CLEANING_PROVIDERS` adding the same array to
+`$providers` also works in admin requests, but the file is
+preferred because cron reads it too.

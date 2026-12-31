@@ -10,7 +10,7 @@
  * switch on (both default OFF). Export-before-purge and the audit
  * log apply exactly as on the settings page. Schedule --run daily,
  * for example:
- *   20 3 * * * www-data /usr/bin/php /path/to/zc_plugins/ZenxAdminSkin/v1.0.53/cron/zenx_house_cleaning_cron.php --run >> /path/to/private/house-cleaning.log 2>&1
+ *   20 3 * * * www-data /usr/bin/php /path/to/zc_plugins/ZenxAdminSkin/v1.0.54/cron/zenx_house_cleaning_cron.php --run >> /path/to/private/house-cleaning.log 2>&1
  *
  * @license GNU General Public License v2.0
  */
