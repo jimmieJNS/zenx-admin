@@ -41,7 +41,7 @@ Download: Zen Cart Plugins Library (zenX Admin, latest release). Support: a zenX
 
 1. Unzip the package and copy its `zc_plugins/ZenxAdminSkin` folder
    into your store's `zc_plugins/` folder, so the plugin sits at
-   `zc_plugins/ZenxAdminSkin/v1.0.49/` .
+   `zc_plugins/ZenxAdminSkin/v1.0.50/` .
 2. Admin > Modules > Plugin Manager > zenX Admin > Install.
 3. Admin > Tools > zenX Admin - pick your theme/colors/mode, Save.
 
@@ -53,7 +53,7 @@ their profiles access in Admin > Tools > Admin Profiles.
 ## Upgrade
 
 Copy the new version folder into `zc_plugins/ZenxAdminSkin/` (for
-example `zc_plugins/ZenxAdminSkin/v1.0.49/` alongside the old one), then
+example `zc_plugins/ZenxAdminSkin/v1.0.50/` alongside the old one), then
 Admin > Modules > Plugin Manager > zenX Admin > Upgrade when
 prompted. Upgrading runs the same idempotent schema step as
 installing and preserves every admin's saved preferences and the
@@ -391,6 +391,10 @@ page changes are now one step - the previous page stays on screen until the next
 ## v1.0.48 (2026-12-30)
 
 - Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.
+## v1.0.50 (2026-12-30)
+
+- Top header stays on one row at desktop widths: the admin search box shrinks to fit and Help / Map sits inline, so alert banners below the header are never covered. Narrow widths wrap cleanly, with page padding matched to the real header height.
+
 ## v1.0.49 (2026-12-30)
 
 Admin search box in the top header (Ctrl+K) finds modules, pages, tabs and settings by plain words; results only list pages the signed-in admin may open. New Tools > zenX Admin Help / Map page lists everything your login may open, grouped by menu, filterable and printable. Settings in Tools > zenX Admin > Search & Map: search on/off, Help/Map on/off, placeholder text, max results, extra keywords (defaults shown beside each field).
