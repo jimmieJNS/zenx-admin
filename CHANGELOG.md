@@ -206,3 +206,7 @@ initial release
 ## v1.0.49 (2026-12-30)
 
 Admin search box in the top header (Ctrl+K) finds modules, pages, tabs and settings by plain words; results only list pages the signed-in admin may open. New Tools > zenX Admin Help / Map page lists everything your login may open, grouped by menu, filterable and printable. Settings in Tools > zenX Admin > Search & Map: search on/off, Help/Map on/off, placeholder text, max results, extra keywords (defaults shown beside each field).
+
+## v1.0.51 (2026-12-30)
+
+- Help / Map is now a floating bubble on every admin page (bottom-right above the order alerts by default, or bottom-left), draggable to anywhere, with an x to hide it for the session. Bubble on/off and position are settings in Tools > zenX Admin > Search & Map. The header Help / Map pill is gone, and the admin search box keeps a usable width so its placeholder stays readable on one header row.

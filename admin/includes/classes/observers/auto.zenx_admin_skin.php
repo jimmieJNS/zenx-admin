@@ -1806,7 +1806,7 @@ JS;
             . '})();</script>' . "\n";
     }
     /**
-     * Admin search box + Help/Map link in the top header (v1.0.49, single-row layout v1.0.50).
+     * Admin search box in the top header + floating Help/Map bubble (v1.0.49, single-row layout v1.0.50, bubble v1.0.51).
      * Works skin on or off (like Favorites / the Zen Books pill),
      * carries its own inline styles, and only ever lists pages the
      * signed-in admin may open (index is permission-filtered in
@@ -1834,18 +1834,24 @@ JS;
             && defined('FILENAME_ZENX_ADMIN_HELP')
             && ((function_exists('zen_is_superuser') && zen_is_superuser())
                 || (function_exists('check_page') && check_page(FILENAME_ZENX_ADMIN_HELP, '')));
+        $bubbleOn = $mapOn && !empty($settings['bubble_enabled']);
+        $bubblePos = (string)($settings['bubble_position'] ?? 'bottom-right');
         echo '<style>'
-            // v1.0.50: single-row header. Search + Help/Map live in the
-            // brand block; make that block a nowrap flex row, let the
-            // brand ellipsize and the search shrink, so nothing wraps
-            // to a second row inside the fixed header and covers the
-            // alert banners below it. Narrow widths may wrap, and the
-            // script below keeps body padding matched to the real
-            // header height so banners always start below it.
+            // v1.0.51: single-row header. Search lives in the brand
+            // block with a usable minimum width so its placeholder
+            // stays readable (Help/Map used to sit inside the
+            // search wrapper and squeeze the input to an empty
+            // oval; it is now a floating bubble in the bottom
+            // corner, above order alerts, draggable, dismissible
+            // for the session). Brand ellipsizes, pills
+            // stay put, nothing wraps to a second row inside the
+            // fixed header or covers the alert banners below it.
+            // Narrow widths may wrap, and the script below keeps
+            // body padding matched to the real header height.
             . '.top-tier.zenx-has-admin-search .navbar-header{display:flex;align-items:center;flex-wrap:nowrap;min-width:0;gap:2px}'
             . '.top-tier.zenx-has-admin-search .navbar-brand{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
             . '.top-tier.zenx-has-admin-search .navbar-header>a,.top-tier.zenx-has-admin-search .navbar-header>button{flex:0 0 auto;white-space:nowrap}'
-            . '#zenx-admin-search{position:relative;display:flex;align-items:center;flex:1 1 190px;min-width:118px;max-width:340px;margin:6px 8px 6px 0}'
+            . '#zenx-admin-search{position:relative;display:flex;align-items:center;flex:1 1 260px;min-width:230px;max-width:340px;margin:6px 8px 6px 0}'
             . '#zenx-admin-search input{flex:1 1 auto;width:100%;min-width:0;padding:7px 12px;border-radius:999px;border:2px solid #2b6cb0;background:#fff;color:#1c2733;font-size:14px;box-sizing:border-box}'
             . '#zenx-admin-search input:focus{outline:3px solid rgba(47,128,237,.45);outline-offset:1px}'
             . 'body.zenx-admin-skin.zenx-dark #zenx-admin-search input{background:#232b36;color:#e2e8f0;border-color:#8fc1f0}'
@@ -1856,19 +1862,27 @@ JS;
             . '#zenx-admin-search-results a.active,#zenx-admin-search-results a:hover{background:#e8f1fa}'
             . 'body.zenx-admin-skin.zenx-dark #zenx-admin-search-results a.active,body.zenx-admin-skin.zenx-dark #zenx-admin-search-results a:hover{background:#27313f}'
             . '#zenx-admin-search-results .zsr-none{padding:10px 11px;opacity:.75}'
-            . '#zenx-admin-help-link{display:inline-block;flex:0 0 auto;white-space:nowrap;vertical-align:middle;margin:6px 0 6px 8px;padding:7px 14px;border-radius:999px;border:2px solid #2b6cb0;color:#2b6cb0;background:#fff;font-weight:700;text-decoration:none}'
-            . 'body.zenx-admin-skin.zenx-dark #zenx-admin-help-link{background:#232b36;color:#8fc1f0;border-color:#8fc1f0}'
-            . '@media(max-width:1600px){#zenx-admin-search{flex-basis:160px;max-width:260px}}'
-            . '@media(max-width:1320px){#zenx-admin-search{flex-basis:130px;max-width:200px}#zenx-admin-help-link{padding:7px 10px}}'
+            . '#zenx-help-bubble{position:fixed;z-index:2900;display:flex;align-items:center;gap:2px;background:#1b5fae;color:#fff;border:2px solid #8fc1f0;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.35);padding:4px 6px 4px 14px;touch-action:none;user-select:none}'
+            . '#zenx-help-bubble.zenx-bubble-bottom-right{right:18px;bottom:calc(74px + env(safe-area-inset-bottom,0px))}'
+            . '#zenx-help-bubble.zenx-bubble-bottom-left{left:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}'
+            . '#zenx-help-bubble a{color:#fff!important;font-weight:700;text-decoration:none;white-space:nowrap;padding:5px 2px;cursor:grab}'
+            . '#zenx-help-bubble a .fa{margin-right:6px}'
+            . '#zenx-help-bubble button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;width:26px;height:26px;line-height:1;font-size:15px;cursor:pointer;padding:0}'
+            . '#zenx-help-bubble button:hover,#zenx-help-bubble button:focus{background:rgba(255,255,255,.35);outline:2px solid #fff}'
+            . 'body.zenx-admin-skin.zenx-dark #zenx-help-bubble{background:#232b36;border-color:#8fc1f0}'
+            . '@media(max-width:767px){#zenx-help-bubble{padding:3px 5px 3px 11px;font-size:13px}#zenx-help-bubble.zenx-bubble-bottom-right{right:10px;bottom:calc(68px + env(safe-area-inset-bottom,0px))}#zenx-help-bubble.zenx-bubble-bottom-left{left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}}'
+            . '@media print{#zenx-help-bubble{display:none}}'
+            . '@media(max-width:1600px){#zenx-admin-search{flex-basis:220px;min-width:200px;max-width:280px}}'
+            . '@media(max-width:1320px){#zenx-admin-search{flex-basis:180px;min-width:165px;max-width:220px}}'
             . '@media(max-width:991px){.top-tier.zenx-has-admin-search .navbar-header{flex-wrap:wrap}#zenx-admin-search{flex:1 1 150px;max-width:none}}'
             . '</style>' . "\n";
         echo '<script>(function(){'
-            . 'var INDEX=' . $json . ';var MAX=' . $max . ';var MAPON=' . ($mapOn ? 'true' : 'false') . ';'
+            . 'var INDEX=' . $json . ';var MAX=' . $max . ';var MAPON=' . ($bubbleOn ? 'true' : 'false') . ';var BUBBLEPOS=' . json_encode($bubblePos) . ';'
             . 'var PH=' . json_encode((string)$settings['placeholder']) . ';'
             . <<<'JS'
 function ready(fn){if(document.readyState!=='loading')fn();else document.addEventListener('DOMContentLoaded',fn);}
 ready(function(){
-  if(document.getElementById('zenx-admin-search'))return;
+  if(document.getElementById('zenx-admin-search')&&document.getElementById('zenx-admin-help-link'))return;
   var host=document.querySelector('.top-tier .navbar-header')||document.querySelector('.top-tier')||document.body;
   var wrap=document.createElement('span');wrap.id='zenx-admin-search';
   if(INDEX.length){
@@ -1941,14 +1955,66 @@ ready(function(){
       }
     });
   }
-  if(MAPON){
-    var help=document.createElement('a');help.id='zenx-admin-help-link';
-    help.href='index.php?cmd=zenx_admin_help';help.textContent='Help / Map';
-    help.title='Where is everything in this admin?';
-    wrap.appendChild(help);
+  if(INDEX.length&&!document.getElementById('zenx-admin-search')){
+    if(host===document.body){document.body.insertBefore(wrap,document.body.firstChild);}
+    else{host.appendChild(wrap);}
   }
-  if(host===document.body){document.body.insertBefore(wrap,document.body.firstChild);}
-  else{host.appendChild(wrap);}
+  if(MAPON&&!document.getElementById('zenx-help-bubble')){
+    var dismissed=false;
+    try{dismissed=sessionStorage.getItem('zenx-help-bubble-dismissed')==='1';}catch(e){}
+    if(!dismissed){
+      var bubble=document.createElement('div');bubble.id='zenx-help-bubble';
+      bubble.className='zenx-bubble-'+(BUBBLEPOS==='bottom-left'?'bottom-left':'bottom-right');
+      var help=document.createElement('a');help.id='zenx-admin-help-link';
+      help.href='index.php?cmd=zenx_admin_help';
+      help.title='Where is everything in this admin? Drag to move.';
+      help.innerHTML='<i class="fa fa-question-circle" aria-hidden="true"></i>Help / Map';
+      var close=document.createElement('button');close.type='button';
+      close.setAttribute('aria-label','Hide Help / Map bubble for this session');
+      close.title='Hide for this session';close.innerHTML='&times;';
+      close.addEventListener('click',function(ev){
+        ev.preventDefault();ev.stopPropagation();
+        try{sessionStorage.setItem('zenx-help-bubble-dismissed','1');}catch(e){}
+        bubble.remove();
+      });
+      bubble.appendChild(help);bubble.appendChild(close);
+      document.body.appendChild(bubble);
+      // Restore a dragged position (this browser only).
+      try{
+        var saved=JSON.parse(localStorage.getItem('zenx-help-bubble-pos')||'null');
+        if(saved&&typeof saved.left==='number'&&typeof saved.top==='number'){
+          bubble.style.left=Math.max(0,Math.min(saved.left,window.innerWidth-60))+'px';
+          bubble.style.top=Math.max(0,Math.min(saved.top,window.innerHeight-50))+'px';
+          bubble.style.right='auto';bubble.style.bottom='auto';
+        }
+      }catch(e){}
+      // Drag to move; a plain click still opens Help / Map.
+      var drag=null,moved=false;
+      help.addEventListener('pointerdown',function(ev){
+        var r=bubble.getBoundingClientRect();
+        drag={x:ev.clientX-r.left,y:ev.clientY-r.top};moved=false;
+      });
+      document.addEventListener('pointermove',function(ev){
+        if(!drag)return;
+        var left=ev.clientX-drag.x,top=ev.clientY-drag.y;
+        if(Math.abs(left-bubble.getBoundingClientRect().left)>4||Math.abs(top-bubble.getBoundingClientRect().top)>4)moved=true;
+        if(!moved)return;
+        bubble.style.left=Math.max(0,Math.min(left,window.innerWidth-bubble.offsetWidth))+'px';
+        bubble.style.top=Math.max(0,Math.min(top,window.innerHeight-bubble.offsetHeight))+'px';
+        bubble.style.right='auto';bubble.style.bottom='auto';
+      });
+      document.addEventListener('pointerup',function(){
+        if(drag&&moved){
+          var r=bubble.getBoundingClientRect();
+          try{localStorage.setItem('zenx-help-bubble-pos',JSON.stringify({left:r.left,top:r.top}));}catch(e){}
+        }
+        drag=null;
+      });
+      help.addEventListener('click',function(ev){
+        if(moved){ev.preventDefault();moved=false;}
+      });
+    }
+  }
   var nav=document.querySelector('.top-tier');
   if(nav){
     nav.classList.add('zenx-has-admin-search');

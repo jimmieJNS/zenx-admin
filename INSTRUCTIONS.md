@@ -4,7 +4,7 @@
 
 1. Unzip the package and copy its `zc_plugins/ZenxAdminSkin` folder
    into your store's `zc_plugins/` folder, so the plugin sits at
-   `zc_plugins/ZenxAdminSkin/v1.0.50/` .
+   `zc_plugins/ZenxAdminSkin/v1.0.51/` .
 2. Admin > Modules > Plugin Manager > zenX Admin > Install. This creates
    the `<prefix>zenx_admin_skin_prefs` table if needed and registers
    Tools > zenX Admin for the Superuser profile only (that page can
@@ -330,3 +330,7 @@ page changes are now one step - the previous page stays on screen until the next
 ## v1.0.49 (2026-12-30)
 
 Admin search box in the top header (Ctrl+K) finds modules, pages, tabs and settings by plain words; results only list pages the signed-in admin may open. New Tools > zenX Admin Help / Map page lists everything your login may open, grouped by menu, filterable and printable. Settings in Tools > zenX Admin > Search & Map: search on/off, Help/Map on/off, placeholder text, max results, extra keywords (defaults shown beside each field).
+
+## v1.0.51 (2026-12-30)
+
+- Help / Map is now a floating bubble on every admin page (bottom-right above the order alerts by default, or bottom-left), draggable to anywhere, with an x to hide it for the session. Bubble on/off and position are settings in Tools > zenX Admin > Search & Map. The header Help / Map pill is gone, and the admin search box keeps a usable width so its placeholder stays readable on one header row.

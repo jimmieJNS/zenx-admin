@@ -88,6 +88,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_admin_save'])) {
     if (ZenxAdminSkinManager::$lastSaveOk) ZenxAdminSkinManager::saveSearchSettings([
         'ZENX_ADMIN_SEARCH_ENABLED' => !empty($_POST['search_enabled']) ? '1' : '0',
         'ZENX_ADMIN_MAP_ENABLED' => !empty($_POST['map_enabled']) ? '1' : '0',
+        'ZENX_ADMIN_MAP_BUBBLE_ENABLED' => !empty($_POST['bubble_enabled']) ? '1' : '0',
+        'ZENX_ADMIN_MAP_BUBBLE_POSITION' => $zenxPostStr('bubble_position', 'bottom-right'),
         'ZENX_ADMIN_SEARCH_PLACEHOLDER' => $zenxPostStr('search_placeholder', ''),
         'ZENX_ADMIN_SEARCH_MAX_RESULTS' => $zenxPostStr('search_max_results', '12'),
         'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS' => $zenxPostStr('search_extra_keywords', ''),
@@ -867,6 +869,17 @@ window.__zenxFavConfig.favorites = <?php echo json_encode($prefs['favorites'] ??
         <div class="zas-row" data-search="help map where is everything guide">
           <div><span class="zas-label">Help / Map page</span><div class="zas-help">Tools &gt; zenX Admin Help / Map lists everything your login may open. Default: on.</div></div>
           <div class="zas-choices"><label><input type="checkbox" name="map_enabled" value="1" <?php echo $zenxSearchSettings['map_enabled'] ? 'checked' : ''; ?>> Show Help / Map</label></div>
+        </div>
+        <div class="zas-row" data-search="help map floating bubble button corner">
+          <div><span class="zas-label">Floating Help / Map bubble</span><div class="zas-help">A Help / Map bubble on every admin page, stacked above the order alerts. Drag it anywhere; the &times; hides it for this session. Default: on.</div></div>
+          <div class="zas-choices"><label><input type="checkbox" name="bubble_enabled" value="1" <?php echo $zenxSearchSettings['bubble_enabled'] ? 'checked' : ''; ?>> Show bubble</label></div>
+        </div>
+        <div class="zas-row" data-search="help map bubble position corner left right">
+          <div><span class="zas-label">Bubble position</span><div class="zas-help">Default: bottom-right (above order alerts).</div></div>
+          <div><select class="form-control" name="bubble_position">
+            <option value="bottom-right" <?php echo $zenxSearchSettings['bubble_position'] === 'bottom-right' ? 'selected' : ''; ?>>Bottom right</option>
+            <option value="bottom-left" <?php echo $zenxSearchSettings['bubble_position'] === 'bottom-left' ? 'selected' : ''; ?>>Bottom left</option>
+          </select></div>
         </div>
         <div class="zas-row" data-search="search placeholder text wording">
           <div><span class="zas-label">Search placeholder text</span><div class="zas-help">Default: Search admin pages &amp; settings...</div></div>

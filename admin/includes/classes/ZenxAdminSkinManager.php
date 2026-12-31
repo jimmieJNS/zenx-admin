@@ -1252,6 +1252,8 @@ class ZenxAdminSkinManager
         return [
             'ZENX_ADMIN_SEARCH_ENABLED' => '1',
             'ZENX_ADMIN_MAP_ENABLED' => '1',
+            'ZENX_ADMIN_MAP_BUBBLE_ENABLED' => '1',
+            'ZENX_ADMIN_MAP_BUBBLE_POSITION' => 'bottom-right',
             'ZENX_ADMIN_SEARCH_PLACEHOLDER' => 'Search admin pages & settings...',
             'ZENX_ADMIN_SEARCH_MAX_RESULTS' => '12',
             'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS' => '',
@@ -1268,6 +1270,9 @@ class ZenxAdminSkinManager
         }
         $out['enabled'] = $out['ZENX_ADMIN_SEARCH_ENABLED'] !== '0';
         $out['map_enabled'] = $out['ZENX_ADMIN_MAP_ENABLED'] !== '0';
+        $out['bubble_enabled'] = $out['ZENX_ADMIN_MAP_BUBBLE_ENABLED'] !== '0';
+        $out['bubble_position'] = in_array($out['ZENX_ADMIN_MAP_BUBBLE_POSITION'], ['bottom-right', 'bottom-left'], true)
+            ? $out['ZENX_ADMIN_MAP_BUBBLE_POSITION'] : 'bottom-right';
         $out['placeholder'] = trim($out['ZENX_ADMIN_SEARCH_PLACEHOLDER']) !== ''
             ? trim($out['ZENX_ADMIN_SEARCH_PLACEHOLDER'])
             : 'Search admin pages & settings...';
@@ -1287,6 +1292,8 @@ class ZenxAdminSkinManager
         $titles = [
             'ZENX_ADMIN_SEARCH_ENABLED' => 'zenX Admin search box on',
             'ZENX_ADMIN_MAP_ENABLED' => 'zenX Admin Help/Map page on',
+            'ZENX_ADMIN_MAP_BUBBLE_ENABLED' => 'zenX Admin Help/Map floating bubble on',
+            'ZENX_ADMIN_MAP_BUBBLE_POSITION' => 'zenX Admin Help/Map bubble position',
             'ZENX_ADMIN_SEARCH_PLACEHOLDER' => 'zenX Admin search placeholder text',
             'ZENX_ADMIN_SEARCH_MAX_RESULTS' => 'zenX Admin search max results',
             'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS' => 'zenX Admin search extra keywords',
@@ -1299,8 +1306,11 @@ class ZenxAdminSkinManager
             if ($key === 'ZENX_ADMIN_SEARCH_MAX_RESULTS') {
                 $value = (string)max(3, min(50, (int)$value));
             }
-            if ($key === 'ZENX_ADMIN_SEARCH_ENABLED' || $key === 'ZENX_ADMIN_MAP_ENABLED') {
+            if (in_array($key, ['ZENX_ADMIN_SEARCH_ENABLED', 'ZENX_ADMIN_MAP_ENABLED', 'ZENX_ADMIN_MAP_BUBBLE_ENABLED'], true)) {
                 $value = $value === '1' ? '1' : '0';
+            }
+            if ($key === 'ZENX_ADMIN_MAP_BUBBLE_POSITION') {
+                $value = in_array($value, ['bottom-right', 'bottom-left'], true) ? $value : 'bottom-right';
             }
             $q = $db->Execute("SELECT configuration_id FROM " . $table .
                 " WHERE configuration_key = '" . zen_db_input($key) . "'");
