@@ -4,7 +4,7 @@
 
 1. Unzip the package and copy its `zc_plugins/ZenxAdminSkin` folder
    into your store's `zc_plugins/` folder, so the plugin sits at
-   `zc_plugins/ZenxAdminSkin/v1.0.52/` .
+   `zc_plugins/ZenxAdminSkin/v1.0.53/` .
 2. Admin > Modules > Plugin Manager > zenX Admin > Install. This creates
    the `<prefix>zenx_admin_skin_prefs` table if needed and registers
    Tools > zenX Admin for the Superuser profile only (that page can
@@ -335,6 +335,8 @@ Admin search box in the top header (Ctrl+K) finds modules, pages, tabs and setti
 
 - Help / Map is now a floating bubble on every admin page (bottom-right above the order alerts by default, or bottom-left), draggable to anywhere, with an x to hide it for the session. Bubble on/off and position are settings in Tools > zenX Admin > Search & Map. The header Help / Map pill is gone, and the admin search box keeps a usable width so its placeholder stays readable on one header row.
 
-## v1.0.52 (2026-12-30)
+## v1.0.53 (2026-12-30)
 
 - New Tools > zenX House Cleaning page (data retention, Superuser only, findable in admin search by retention/archive/purge/cleanup/old quotes): per module - Quotes, Returns, Fraud Guard, Cart Abandonment history, Expiry batches, Sample Orders, Check drafts, Logs, db_cache - archive after days, purge after days, purge on/off (default OFF), export before purge on/off (default ON), defaults beside every field, and a read-only dry-run count of what would archive/purge today. Conservative defaults: quotes archive 365 / purge 1095 (drafts never sent purge after 365), cleared fraud 365/1095, expiry purge 365 after expiry, sample orders 365/1095, cart history kept 14 days, logs 30 days, db_cache 7 days. Never purged, shown plainly on the page: orders, order payments/refunds, Zen Books bills/payments/payroll, saved checks, house credit ledger, returns tied to a refund, converted quotes, fraud blocklist. Settings are ZENX_RETENTION_* configuration keys. Every save/run/archive/purge/skip writes an audit row shown on the page. Cron-ready runner at cron/zenx_house_cleaning_cron.php (dry-run by default; --run archives/purges only when the master switch and each module's purge switch are on, exports first where set, at most 500 records per module per run). Installing/upgrading deletes nothing and leaves every purge switch off.
+
+Review before deleting: Tools > zenX House Cleaning > Review records on a module row. Check the Would purge tab, export CSV if wanted, uncheck anything to keep, then Confirm reviewed purge records. Only confirmed records can purge.

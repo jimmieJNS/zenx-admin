@@ -341,6 +341,8 @@ class ScriptedInstaller extends ScriptedInstallBase
         ZenxHouseCleaning::removeConfig();
         $db->Execute("DROP TABLE IF EXISTS " . ZenxHouseCleaning::auditTable());
         $db->Execute("DROP TABLE IF EXISTS " . ZenxHouseCleaning::archivedTable());
+        $db->Execute("DROP TABLE IF EXISTS " . ZenxHouseCleaning::excludedTable());
+        $db->Execute("DROP TABLE IF EXISTS " . ZenxHouseCleaning::reviewedTable());
         // 4. The generated login-background stylesheet(s) in the
         //    plugin folder. The shipped splash placeholder is
         //    restored to its as-shipped content (saving the splash

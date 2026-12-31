@@ -1,7 +1,7 @@
 <?php
 if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 /**
- * zenX House Cleaning (data retention) - v1.0.52.
+ * zenX House Cleaning (data retention) - v1.0.53.
  *
  * One settings page (Tools > zenX House Cleaning) that decides how
  * long each module's old records stay in the working lists:
@@ -116,6 +116,16 @@ class ZenxHouseCleaning
         return self::prefix() . 'zenx_house_cleaning_archived';
     }
 
+    public static function excludedTable(): string
+    {
+        return self::prefix() . 'zenx_house_cleaning_excluded';
+    }
+
+    public static function reviewedTable(): string
+    {
+        return self::prefix() . 'zenx_house_cleaning_reviewed';
+    }
+
     /** Create audit + archived tables if missing (install/upgrade/page repair). */
     public static function ensureSchema(): void
     {
@@ -141,11 +151,27 @@ class ZenxHouseCleaning
             archived_at DATETIME NOT NULL,
             PRIMARY KEY (module, record_id)
         ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4");
+        $db->Execute("CREATE TABLE IF NOT EXISTS " . self::excludedTable() . " (
+            module VARCHAR(32) NOT NULL,
+            kind VARCHAR(16) NOT NULL,
+            record_key VARCHAR(191) NOT NULL,
+            excluded_at DATETIME NOT NULL,
+            actor VARCHAR(64) NOT NULL DEFAULT '',
+            PRIMARY KEY (module, kind, record_key)
+        ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4");
+        $db->Execute("CREATE TABLE IF NOT EXISTS " . self::reviewedTable() . " (
+            module VARCHAR(32) NOT NULL,
+            kind VARCHAR(16) NOT NULL,
+            record_key VARCHAR(191) NOT NULL,
+            reviewed_at DATETIME NOT NULL,
+            actor VARCHAR(64) NOT NULL DEFAULT '',
+            PRIMARY KEY (module, kind, record_key)
+        ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4");
     }
 
     public static function schemaOk(): bool
     {
-        return self::tableExists(self::auditTable()) && self::tableExists(self::archivedTable());
+        return self::tableExists(self::auditTable()) && self::tableExists(self::archivedTable()) && self::tableExists(self::excludedTable()) && self::tableExists(self::reviewedTable());
     }
 
     private static function tableExists(string $table): bool
@@ -165,7 +191,10 @@ class ZenxHouseCleaning
     /** All settings with defaults applied. */
     public static function settings(): array
     {
-        $out = ['master_enabled' => self::configValue('ZENX_RETENTION_ENABLED', '0') === '1', 'modules' => []];
+        $out = ['master_enabled' => self::configValue('ZENX_RETENTION_ENABLED', '0') === '1', 'modules' => [],
+            'review_per_page' => max(5, min(200, (int)self::configValue('ZENX_RETENTION_REVIEW_PER_PAGE', '25'))),
+            'review_valid_days' => max(1, min(365, (int)self::configValue('ZENX_RETENTION_REVIEW_VALID_DAYS', '30'))),
+            'require_review' => self::configValue('ZENX_RETENTION_REQUIRE_REVIEW', '1') === '1'];
         foreach (self::modules() as $key => $def) {
             $out['modules'][$key] = [
                 'archive_days' => max(0, (int)self::configValue('ZENX_RETENTION_' . $key . '_ARCHIVE_DAYS', (string)$def['archive'])),
@@ -206,7 +235,10 @@ class ZenxHouseCleaning
         $table = defined('TABLE_CONFIGURATION') ? TABLE_CONFIGURATION : self::prefix() . 'configuration';
         $g = $db->Execute("SELECT configuration_group_id FROM " . $table . " WHERE configuration_key='STORE_NAME'");
         $groupId = !$g->EOF ? (int)$g->fields['configuration_group_id'] : 1;
-        $rows = ['ZENX_RETENTION_ENABLED' => ['zenX House Cleaning runner on', '0']];
+        $rows = ['ZENX_RETENTION_ENABLED' => ['zenX House Cleaning runner on', '0'],
+            'ZENX_RETENTION_REVIEW_PER_PAGE' => ['House Cleaning review records per page', '25'],
+            'ZENX_RETENTION_REVIEW_VALID_DAYS' => ['House Cleaning purge review valid days', '30'],
+            'ZENX_RETENTION_REQUIRE_REVIEW' => ['House Cleaning require review before purge', '1']];
         foreach (self::modules() as $key => $def) {
             $rows['ZENX_RETENTION_' . $key . '_ARCHIVE_DAYS'] = ['House Cleaning ' . $def['label'] . ' archive after days', (string)$def['archive']];
             $rows['ZENX_RETENTION_' . $key . '_PURGE_DAYS'] = ['House Cleaning ' . $def['label'] . ' purge after days', (string)$def['purge']];
@@ -248,6 +280,9 @@ class ZenxHouseCleaning
                 . "', last_modified=now() WHERE configuration_key='" . zen_db_input($key) . "'");
         };
         $set('ZENX_RETENTION_ENABLED', !empty($values['master_enabled']) ? '1' : '0');
+        if (isset($values['review_per_page'])) { $set('ZENX_RETENTION_REVIEW_PER_PAGE', (string)max(5, min(200, (int)$values['review_per_page']))); }
+        if (isset($values['review_valid_days'])) { $set('ZENX_RETENTION_REVIEW_VALID_DAYS', (string)max(1, min(365, (int)$values['review_valid_days']))); }
+        if (isset($values['require_review'])) { $set('ZENX_RETENTION_REQUIRE_REVIEW', !empty($values['require_review']) ? '1' : '0'); }
         foreach (self::modules() as $key => $def) {
             $m = is_array($values['modules'][$key] ?? null) ? $values['modules'][$key] : [];
             $set('ZENX_RETENTION_' . $key . '_ARCHIVE_DAYS', (string)max(0, min(36500, (int)($m['archive_days'] ?? $def['archive']))));
@@ -491,6 +526,12 @@ class ZenxHouseCleaning
             return $deleted;
         }
         if ($key === 'DBCACHE') {
+            if ($ids !== []) {
+                $names = implode(',', array_map(static fn($v) => "'" . zen_db_input((string)$v) . "'", $ids));
+                $before = self::countWhere($prefix . 'db_cache', "cache_entry_name IN (" . $names . ") AND cache_entry_created < UNIX_TIMESTAMP() - " . ($purgeDays * 86400));
+                $db->Execute("DELETE FROM " . $prefix . "db_cache WHERE cache_entry_name IN (" . $names . ") AND cache_entry_created < UNIX_TIMESTAMP() - " . ($purgeDays * 86400));
+                return $before;
+            }
             $before = self::countWhere($prefix . 'db_cache', 'cache_entry_created < UNIX_TIMESTAMP() - ' . ($purgeDays * 86400));
             $db->Execute("DELETE FROM " . $prefix . "db_cache WHERE cache_entry_created < UNIX_TIMESTAMP() - " . ($purgeDays * 86400));
             return $before;
@@ -520,6 +561,163 @@ class ZenxHouseCleaning
         return count($ids);
     }
 
+    /** Display columns per module: reference/date/status/customer/amount/detail SQL expressions. */
+    private static function reviewColumns(string $key): array
+    {
+        switch ($key) {
+            case 'QUOTES': return ['quote_number', 'COALESCE(last_modified, date_added)', 'status', "CONCAT_WS(' ', customer_name, customer_email)", 'total', 'fulfillment'];
+            case 'RETURNS': return ['rma_number', 'COALESCE(completed_date, last_modified, date_added)', 'status', "CONCAT_WS(' ', customer_name, customer_email)", 'items_total', "CONCAT_WS(' ', resolution, CONCAT('order ', orders_id))"];
+            case 'FRAUD': return ["CONCAT('order ', orders_id)", 'COALESCE(reviewed_at, last_modified, date_added)', 'status', 'customers_email', 'order_total', "CONCAT_WS(' ', level, CONCAT('score ', score))"];
+            case 'CART': return ['history_id', 'date_added', 'status', 'email_address', "''", "CONCAT_WS(' ', step, detail)"];
+            case 'EXPIRY': return ["CONCAT('product ', products_id)", 'expiry_date', 'status', "''", 'batch_qty', "CONCAT_WS(' ', expiry_label, location)"];
+            case 'SAMPLE': return ['sample_order_id', 'COALESCE(date_modified, date_added)', 'status', "CONCAT_WS(' ', customer_name, customer_email)", 'total', 'fulfillment'];
+            case 'CHECKDRAFTS': return ['draft_number', 'COALESCE(last_modified, date_added)', 'status', "CONCAT_WS(' ', customer_name, payee_name)", 'amount', 'memo'];
+        }
+        return ["''", "''", "''", "''", "''", "''"];
+    }
+
+    private static function excludedKeys(string $key, string $kind): array
+    {
+        global $db; $out = [];
+        if (!isset($db) || !self::tableExists(self::excludedTable())) { return $out; }
+        try {
+            $r = $db->Execute("SELECT record_key FROM " . self::excludedTable() . " WHERE module='" . zen_db_input($key) . "' AND kind='" . zen_db_input($kind) . "'");
+            while (!$r->EOF) { $out[(string)$r->fields['record_key']] = true; $r->MoveNext(); }
+        } catch (Throwable $e) {}
+        return $out;
+    }
+
+    private static function reviewedKeys(string $key, string $kind): array
+    {
+        global $db; $out = [];
+        if (!isset($db) || !self::tableExists(self::reviewedTable())) { return $out; }
+        $valid = self::settings()['review_valid_days'];
+        try {
+            $r = $db->Execute("SELECT record_key FROM " . self::reviewedTable() . " WHERE module='" . zen_db_input($key) . "' AND kind='" . zen_db_input($kind)
+                . "' AND reviewed_at >= DATE_SUB(NOW(), INTERVAL " . $valid . " DAY)");
+            while (!$r->EOF) { $out[(string)$r->fields['record_key']] = true; $r->MoveNext(); }
+        } catch (Throwable $e) {}
+        return $out;
+    }
+
+    /**
+     * Exact records that would archive/purge today, paginated + searchable.
+     * Returns rows + total (matching search) + eligible total.
+     */
+    public static function reviewRecords(string $key, string $kind, string $search = '', int $page = 1, int $perPage = 25): array
+    {
+        global $db;
+        $kind = $kind === 'purge' ? 'purge' : 'archive';
+        $perPage = max(5, min(5000, $perPage));
+        $page = max(1, $page);
+        $settings = self::settings();
+        $days = $kind === 'purge' ? $settings['modules'][$key]['purge_days'] : $settings['modules'][$key]['archive_days'];
+        $excluded = self::excludedKeys($key, $kind);
+        $reviewed = self::reviewedKeys($key, $kind);
+        $rows = [];
+        if ($key === 'LOGS') {
+            foreach (self::logFilesOlderThan($days) as $path) {
+                $name = basename($path);
+                $rows[] = ['record_key' => $name, 'reference' => $name, 'date' => date('Y-m-d H:i:s', (int)filemtime($path)),
+                    'status' => 'log file', 'customer' => '', 'amount' => '', 'detail' => number_format((int)@filesize($path)) . ' bytes'];
+            }
+        } elseif ($key === 'DBCACHE') {
+            if (isset($db) && self::tableExists(self::prefix() . 'db_cache')) {
+                try {
+                    $r = $db->Execute("SELECT cache_entry_name, cache_entry_created FROM " . self::prefix() . "db_cache"
+                        . " WHERE cache_entry_created < UNIX_TIMESTAMP() - " . ($days * 86400) . " ORDER BY cache_entry_created ASC");
+                    while (!$r->EOF) {
+                        $rows[] = ['record_key' => (string)$r->fields['cache_entry_name'], 'reference' => (string)$r->fields['cache_entry_name'],
+                            'date' => date('Y-m-d H:i:s', (int)$r->fields['cache_entry_created']), 'status' => 'cache entry',
+                            'customer' => '', 'amount' => '', 'detail' => 'Regenerable query cache'];
+                        $r->MoveNext();
+                    }
+                } catch (Throwable $e) {}
+            }
+        } else {
+            $def = self::modules()[$key];
+            if (isset($db) && $def['table'] !== null && $def['id'] !== null && self::tableExists(self::prefix() . $def['table'])) {
+                [$ref, $date, $status, $customer, $amount, $detail] = self::reviewColumns($key);
+                try {
+                    $r = $db->Execute("SELECT " . $def['id'] . " AS rid, (" . $ref . ") AS reference, (" . $date . ") AS rdate,"
+                        . " (" . $status . ") AS status, (" . $customer . ") AS customer, (" . $amount . ") AS amount, (" . $detail . ") AS detail"
+                        . " FROM " . self::prefix() . $def['table'] . " WHERE " . self::eligibleWhere($key, $kind, $days)
+                        . " ORDER BY " . $def['id'] . " ASC");
+                    while (!$r->EOF) {
+                        $rows[] = ['record_key' => (string)(int)$r->fields['rid'], 'reference' => (string)($r->fields['reference'] ?? ''),
+                            'date' => (string)($r->fields['rdate'] ?? ''), 'status' => (string)($r->fields['status'] ?? ''),
+                            'customer' => trim((string)($r->fields['customer'] ?? '')), 'amount' => (string)($r->fields['amount'] ?? ''),
+                            'detail' => trim((string)($r->fields['detail'] ?? ''))];
+                        $r->MoveNext();
+                    }
+                } catch (Throwable $e) {}
+            }
+        }
+        $eligibleTotal = count($rows);
+        if ($search !== '') {
+            $needle = strtolower($search);
+            $rows = array_values(array_filter($rows, static function ($row) use ($needle) {
+                return strpos(strtolower(implode(' ', $row)), $needle) !== false;
+            }));
+        }
+        $total = count($rows);
+        foreach ($rows as &$row) {
+            $row['excluded'] = isset($excluded[$row['record_key']]);
+            $row['reviewed'] = isset($reviewed[$row['record_key']]);
+        }
+        unset($row);
+        $pages = max(1, (int)ceil($total / $perPage));
+        $page = min($page, $pages);
+        return ['rows' => array_slice($rows, ($page - 1) * $perPage, $perPage), 'total' => $total,
+            'eligible_total' => $eligibleTotal, 'page' => $page, 'pages' => $pages, 'per_page' => $perPage, 'days' => $days];
+    }
+
+    /** Include/exclude exact records from archive/purge. Excluded records are never touched. */
+    public static function setExcluded(string $key, string $kind, array $recordKeys, bool $excluded, string $actor): int
+    {
+        global $db;
+        if (!isset($db)) { return 0; }
+        self::ensureSchema();
+        $kind = $kind === 'purge' ? 'purge' : 'archive';
+        $n = 0;
+        foreach ($recordKeys as $rk) {
+            $rk = substr((string)$rk, 0, 255);
+            if ($rk === '') { continue; }
+            if ($excluded) {
+                $db->Execute("INSERT INTO " . self::excludedTable() . " (module, kind, record_key, excluded_at, actor) VALUES ('"
+                    . zen_db_input($key) . "', '" . zen_db_input($kind) . "', '" . zen_db_input($rk) . "', now(), '" . zen_db_input(substr($actor,0,64)) . "')"
+                    . " ON DUPLICATE KEY UPDATE excluded_at=now(), actor=VALUES(actor)");
+                // Excluding also cancels any earlier review confirmation for it.
+                $db->Execute("DELETE FROM " . self::reviewedTable() . " WHERE module='" . zen_db_input($key) . "' AND kind='" . zen_db_input($kind) . "' AND record_key='" . zen_db_input($rk) . "'");
+            } else {
+                $db->Execute("DELETE FROM " . self::excludedTable() . " WHERE module='" . zen_db_input($key) . "' AND kind='" . zen_db_input($kind) . "' AND record_key='" . zen_db_input($rk) . "'");
+            }
+            $n++;
+        }
+        self::audit($actor, $key, $excluded ? 'exclude' : 'include', $n, '', ($excluded ? 'Excluded from ' : 'Included back into ') . $kind . ' after review.');
+        return $n;
+    }
+
+    /** Mark exact purge records as reviewed/confirmed. Only these may purge. */
+    public static function confirmReviewed(string $key, array $recordKeys, string $actor): int
+    {
+        global $db;
+        if (!isset($db)) { return 0; }
+        self::ensureSchema();
+        $excluded = self::excludedKeys($key, 'purge');
+        $n = 0;
+        foreach ($recordKeys as $rk) {
+            $rk = substr((string)$rk, 0, 255);
+            if ($rk === '' || isset($excluded[$rk])) { continue; }
+            $db->Execute("INSERT INTO " . self::reviewedTable() . " (module, kind, record_key, reviewed_at, actor) VALUES ('"
+                . zen_db_input($key) . "', 'purge', '" . zen_db_input($rk) . "', now(), '" . zen_db_input(substr($actor,0,64)) . "')"
+                . " ON DUPLICATE KEY UPDATE reviewed_at=now(), actor=VALUES(actor)");
+            $n++;
+        }
+        self::audit($actor, $key, 'review-confirm', $n, '', 'Purge list reviewed and confirmed; only these records may purge.');
+        return $n;
+    }
+
     /**
      * Scheduled/manual runner. Does nothing unless the master switch
      * is on; purging additionally needs each module's purge switch.
@@ -540,7 +738,9 @@ class ZenxHouseCleaning
             $result = ['archived' => 0, 'purged' => 0, 'export_file' => '', 'note' => ''];
             // Archive step (record modules only).
             if ($def['id'] !== null) {
-                $ids = self::eligibleIds($key, 'archive', $s['archive_days'], self::BATCH_LIMIT);
+                $exclA = self::excludedKeys($key, 'archive');
+                $ids = array_values(array_filter(self::eligibleIds($key, 'archive', $s['archive_days'], self::BATCH_LIMIT),
+                    static fn($id) => !isset($exclA[(string)$id])));
                 foreach ($ids as $id) {
                     $db->Execute("INSERT IGNORE INTO " . self::archivedTable()
                         . " (module, record_id, archived_at) VALUES ('" . zen_db_input($key) . "', " . $id . ", now())");
@@ -554,14 +754,31 @@ class ZenxHouseCleaning
             if ($s['purge_enabled']) {
                 if ($key === 'LOGS') {
                     $targets = array_slice(self::logFilesOlderThan($s['purge_days']), 0, self::BATCH_LIMIT);
+                    $targetKeys = array_map(static fn($path) => basename((string)$path), $targets);
                 } elseif ($key === 'DBCACHE') {
-                    $targets = [];
+                    $targets = array_column(self::reviewRecords($key, 'purge', '', 1, self::BATCH_LIMIT)['rows'], 'record_key');
+                    $targetKeys = $targets;
                 } else {
                     $targets = self::eligibleIds($key, 'purge', $s['purge_days'], self::BATCH_LIMIT);
+                    $targetKeys = array_map(static fn($id) => (string)$id, $targets);
                 }
-                $hasWork = $key === 'DBCACHE'
-                    ? self::countWhere(self::prefix() . 'db_cache', 'cache_entry_created < UNIX_TIMESTAMP() - ' . ($s['purge_days'] * 86400)) > 0
-                    : $targets !== [];
+                // Review gate: excluded records never purge; with require-review
+                // on (default) only exact records confirmed on Review records purge.
+                $exclP = self::excludedKeys($key, 'purge');
+                $revP = self::reviewedKeys($key, 'purge');
+                $kept = []; $skippedUnreviewed = 0;
+                foreach ($targets as $i => $target) {
+                    $rk = $targetKeys[$i];
+                    if (isset($exclP[$rk])) { continue; }
+                    if (!empty($settings['require_review']) && !isset($revP[$rk])) { $skippedUnreviewed++; continue; }
+                    $kept[] = $target;
+                }
+                $targets = $kept;
+                if ($skippedUnreviewed > 0) {
+                    $result['note'] = $skippedUnreviewed . ' purge record(s) skipped: not reviewed/confirmed yet.';
+                    self::audit($actor, $key, 'purge-skipped-unreviewed', $skippedUnreviewed, '', 'Purge skipped: records not confirmed on Review records.');
+                }
+                $hasWork = $targets !== [];
                 if ($hasWork) {
                     if ($s['export_before_purge']) {
                         $result['export_file'] = self::exportBeforePurge($key, $targets);
@@ -573,6 +790,13 @@ class ZenxHouseCleaning
                         }
                     }
                     $result['purged'] = self::purgeModule($key, $targets, $s['purge_days']);
+                    if (self::tableExists(self::reviewedTable())) {
+                        $rkList = $key === 'LOGS' ? array_map(static fn($path) => basename((string)$path), $targets) : array_map(static fn($v) => (string)$v, $targets);
+                        if ($rkList !== []) {
+                            $db->Execute("DELETE FROM " . self::reviewedTable() . " WHERE module='" . zen_db_input($key) . "' AND kind='purge' AND record_key IN ("
+                                . implode(',', array_map(static fn($v) => "'" . zen_db_input($v) . "'", $rkList)) . ")");
+                        }
+                    }
                     self::audit($actor, $key, 'purge', $result['purged'], $result['export_file'],
                         'Purged after ' . $s['purge_days'] . ' days' . ($s['export_before_purge'] ? ' (export first).' : ' (export off).'));
                 }

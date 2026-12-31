@@ -3,7 +3,7 @@
 A modern skin for the Zen Cart admin: color themes, your own colors,
 light/dark mode, and dashboard cards - without touching core files.
 
-Version 1.0.52, for Zen Cart 2.0.0 - 2.2.3.
+Version 1.0.53, for Zen Cart 2.0.0 - 2.2.3.
 Download: Zen Cart Plugins Library (zenX Admin, latest release). Support: a zenX Admin support thread will be opened on the Zen Cart forum once this release is approved, and its link will be added to the Library listing and the next release's notes - no support thread is linked yet.
 
 ## What it does
@@ -47,7 +47,7 @@ Download: Zen Cart Plugins Library (zenX Admin, latest release). Support: a zenX
 
 1. Unzip the package and copy its `zc_plugins/ZenxAdminSkin` folder
    into your store's `zc_plugins/` folder, so the plugin sits at
-   `zc_plugins/ZenxAdminSkin/v1.0.52/` .
+   `zc_plugins/ZenxAdminSkin/v1.0.53/` .
 2. Admin > Modules > Plugin Manager > zenX Admin > Install.
 3. Admin > Tools > zenX Admin - pick your theme/colors/mode, Save.
 
@@ -59,7 +59,7 @@ their profiles access in Admin > Tools > Admin Profiles.
 ## Upgrade
 
 Copy the new version folder into `zc_plugins/ZenxAdminSkin/` (for
-example `zc_plugins/ZenxAdminSkin/v1.0.52/` alongside the old one), then
+example `zc_plugins/ZenxAdminSkin/v1.0.53/` alongside the old one), then
 Admin > Modules > Plugin Manager > zenX Admin > Upgrade when
 prompted. Upgrading runs the same idempotent schema step as
 installing and preserves every admin's saved preferences and the
@@ -411,6 +411,8 @@ Admin search box in the top header (Ctrl+K) finds modules, pages, tabs and setti
 
 - Help / Map is now a floating bubble on every admin page (bottom-right above the order alerts by default, or bottom-left), draggable to anywhere, with an x to hide it for the session. Bubble on/off and position are settings in Tools > zenX Admin > Search & Map. The header Help / Map pill is gone, and the admin search box keeps a usable width so its placeholder stays readable on one header row.
 
-## v1.0.52 (2026-12-30)
+## v1.0.53 (2026-12-30)
 
 - New Tools > zenX House Cleaning page (data retention, Superuser only, findable in admin search by retention/archive/purge/cleanup/old quotes): per module - Quotes, Returns, Fraud Guard, Cart Abandonment history, Expiry batches, Sample Orders, Check drafts, Logs, db_cache - archive after days, purge after days, purge on/off (default OFF), export before purge on/off (default ON), defaults beside every field, and a read-only dry-run count of what would archive/purge today. Conservative defaults: quotes archive 365 / purge 1095 (drafts never sent purge after 365), cleared fraud 365/1095, expiry purge 365 after expiry, sample orders 365/1095, cart history kept 14 days, logs 30 days, db_cache 7 days. Never purged, shown plainly on the page: orders, order payments/refunds, Zen Books bills/payments/payroll, saved checks, house credit ledger, returns tied to a refund, converted quotes, fraud blocklist. Settings are ZENX_RETENTION_* configuration keys. Every save/run/archive/purge/skip writes an audit row shown on the page. Cron-ready runner at cron/zenx_house_cleaning_cron.php (dry-run by default; --run archives/purges only when the master switch and each module's purge switch are on, exports first where set, at most 500 records per module per run). Installing/upgrading deletes nothing and leaves every purge switch off.
+
+House Cleaning Review records: each module row has a Review records button showing the exact records that would archive or purge (separate tabs), searchable and paginated, with CSV export. Uncheck a record to exclude/keep it. Purge only deletes records confirmed with Confirm reviewed (require-review setting, default on; confirmation valid days setting, default 30). Run now shows counts and asks for confirmation first.
