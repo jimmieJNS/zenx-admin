@@ -1,6 +1,9 @@
+## v1.0.55 - 2026-12-30
+- House Cleaning split out.
+
 # zenX Admin - Changelog
 
-## v1.0.54 (2026-12-30)
+## v1.0.55 (2026-12-30)
 
 - House Cleaning partial-install guards: a module that is absent, disabled, or whose table is missing columns House Cleaning queries is shown not installed, its row is disabled, and it is never queried (table AND column checks - Zen Cart dies on a bad-column query). Saving settings preserves not-installed modules' stored values. New provider registry: other plugins plug into House Cleaning with one zenx_house_cleaning_provider.php file (or the NOTIFY_ZENX_HOUSE_CLEANING_PROVIDERS observer) declaring table guard, archive/purge criteria, never-purge guard, review fields, children and defaults - see README example. No Library upload in this build note.
 

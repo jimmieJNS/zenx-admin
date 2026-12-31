@@ -47,7 +47,7 @@ Download: Zen Cart Plugins Library (zenX Admin, latest release). Support: a zenX
 
 1. Unzip the package and copy its `zc_plugins/ZenxAdminSkin` folder
    into your store's `zc_plugins/` folder, so the plugin sits at
-   `zc_plugins/ZenxAdminSkin/v1.0.54/` .
+   `zc_plugins/ZenxAdminSkin/v1.0.55/` .
 2. Admin > Modules > Plugin Manager > zenX Admin > Install.
 3. Admin > Tools > zenX Admin - pick your theme/colors/mode, Save.
 
@@ -59,7 +59,7 @@ their profiles access in Admin > Tools > Admin Profiles.
 ## Upgrade
 
 Copy the new version folder into `zc_plugins/ZenxAdminSkin/` (for
-example `zc_plugins/ZenxAdminSkin/v1.0.54/` alongside the old one), then
+example `zc_plugins/ZenxAdminSkin/v1.0.55/` alongside the old one), then
 Admin > Modules > Plugin Manager > zenX Admin > Upgrade when
 prompted. Upgrading runs the same idempotent schema step as
 installing and preserves every admin's saved preferences and the

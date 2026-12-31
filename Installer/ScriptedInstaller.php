@@ -60,7 +60,6 @@ class ScriptedInstaller extends ScriptedInstallBase
         $this->zenxGrantSuperuser();
         $this->zenxRegisterFavoritesPage();
         $this->zenxRegisterHelpPage();
-        $this->zenxRegisterHouseCleaningPage();
     }
 
     /**
@@ -111,26 +110,6 @@ class ScriptedInstaller extends ScriptedInstallBase
             . " SELECT profile_id, 'toolsZenxAdminHelp' FROM " . TABLE_ADMIN_PROFILES);
     }
 
-    /**
-     * Register zenX House Cleaning (data retention) on the Tools
-     * menu, Superuser profile only: it holds the purge switches.
-     * Also creates its audit/archive tables and seeds the
-     * ZENX_RETENTION_* settings (purge defaults OFF, existing
-     * values are never overwritten).
-     */
-    private function zenxRegisterHouseCleaningPage(): void
-    {
-        global $db;
-        zen_deregister_admin_pages(['toolsZenxHouseCleaning']);
-        zen_register_admin_page('toolsZenxHouseCleaning', 'BOX_TOOLS_ZENX_HOUSE_CLEANING',
-            'FILENAME_ZENX_HOUSE_CLEANING', '', 'tools', 'Y', 26);
-        $db->Execute("INSERT IGNORE INTO " . TABLE_ADMIN_PAGES_TO_PROFILES . " (profile_id, page_key)
-            SELECT profile_id, 'toolsZenxHouseCleaning' FROM " . TABLE_ADMIN_PROFILES . "
-            WHERE profile_id = 1 OR profile_name = 'Superuser'");
-        require_once dirname(__DIR__) . '/admin/includes/classes/ZenxHouseCleaning.php';
-        ZenxHouseCleaning::ensureSchema();
-        ZenxHouseCleaning::seedConfig();
-    }
 
     /** Rename legacy (pre-zenx_) tables to zenx_ names, preserving data.
      *  Runs on install/upgrade before schema creation. If both legacy and
@@ -322,9 +301,9 @@ class ScriptedInstaller extends ScriptedInstallBase
         //    zen_deregister_admin_pages() removes only the
         //    admin_pages row, not the grants).
         $db->Execute("DELETE FROM " . TABLE_ADMIN_PAGES_TO_PROFILES . "
-            WHERE page_key IN ('toolsZenxAdminSkin', 'toolsZenxAdminFavorites', 'toolsZenxAdminHelp', 'toolsZenxHouseCleaning')");
+            WHERE page_key IN ('toolsZenxAdminSkin', 'toolsZenxAdminFavorites', 'toolsZenxAdminHelp')");
         // 2. The settings page + favorites endpoint registrations.
-        zen_deregister_admin_pages(['toolsZenxAdminSkin', 'toolsZenxAdminFavorites', 'toolsZenxAdminHelp', 'toolsZenxHouseCleaning']);
+        zen_deregister_admin_pages(['toolsZenxAdminSkin', 'toolsZenxAdminFavorites', 'toolsZenxAdminHelp']);
         // 3. The preferences table - every admin's saved theme,
         //    colors and mode are deleted with it.
         $db->Execute("DROP TABLE IF EXISTS " . $this->zenxPrefsTable());
@@ -336,13 +315,9 @@ class ScriptedInstaller extends ScriptedInstallBase
             'ZENX_ADMIN_SEARCH_ENABLED', 'ZENX_ADMIN_MAP_ENABLED',
             'ZENX_ADMIN_SEARCH_PLACEHOLDER', 'ZENX_ADMIN_SEARCH_MAX_RESULTS',
             'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS')");
-        // 3c. House Cleaning: retention settings + audit/archive tables.
-        require_once dirname(__DIR__) . '/admin/includes/classes/ZenxHouseCleaning.php';
-        ZenxHouseCleaning::removeConfig();
-        $db->Execute("DROP TABLE IF EXISTS " . ZenxHouseCleaning::auditTable());
-        $db->Execute("DROP TABLE IF EXISTS " . ZenxHouseCleaning::archivedTable());
-        $db->Execute("DROP TABLE IF EXISTS " . ZenxHouseCleaning::excludedTable());
-        $db->Execute("DROP TABLE IF EXISTS " . ZenxHouseCleaning::reviewedTable());
+        // House Cleaning is its own plugin (zenX House Cleaning) since
+        // v1.0.55: uninstalling zenX Admin must not touch its page,
+        // settings or tables.
         // 4. The generated login-background stylesheet(s) in the
         //    plugin folder. The shipped splash placeholder is
         //    restored to its as-shipped content (saving the splash

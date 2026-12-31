@@ -4,7 +4,7 @@
 
 1. Unzip the package and copy its `zc_plugins/ZenxAdminSkin` folder
    into your store's `zc_plugins/` folder, so the plugin sits at
-   `zc_plugins/ZenxAdminSkin/v1.0.54/` .
+   `zc_plugins/ZenxAdminSkin/v1.0.55/` .
 2. Admin > Modules > Plugin Manager > zenX Admin > Install. This creates
    the `<prefix>zenx_admin_skin_prefs` table if needed and registers
    Tools > zenX Admin for the Superuser profile only (that page can
