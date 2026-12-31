@@ -1356,8 +1356,6 @@ class ZenxAdminSkinManager
             'email' => 'mail newsletter message',
             'report' => 'reports statistics stats',
             'store rules' => 'rules policies free shipping threshold wording',
-            'house cleaning' => 'data retention archive purge cleanup old quotes returns fraud cart expiry sample check drafts logs db_cache delete old records',
-            'retention' => 'house cleaning archive purge cleanup old records',
         ];
     }
 
@@ -1406,11 +1404,6 @@ class ZenxAdminSkinManager
             ['label' => 'Admin Help / Map', 'cmd' => 'zenx_admin_help', 'params' => '',
              'where' => 'Tools > zenX Admin Help / Map',
              'keywords' => 'help map where is everything guide'],
-            // Separate plugin; only offered when its page is registered
-            // and the signed-in admin may open it (see adminSearchIndex).
-            ['label' => 'zenX House Cleaning', 'cmd' => 'zenx_house_cleaning', 'params' => '',
-             'where' => 'Tools > zenX House Cleaning',
-             'keywords' => 'house cleaning data retention archive purge cleanup old quotes returns fraud cart abandonment expiry sample orders check drafts logs db_cache delete old records'],
         ];
     }
 

@@ -119,22 +119,10 @@ class ScriptedInstaller extends ScriptedInstallBase
     private function zenxRemoveOldHouseCleaningPage(): void
     {
         global $db;
-        // The separate zenX House Cleaning plugin registers this same
-        // page key. If it is installed, the menu entry is its own -
-        // never deregister it from here.
-        $pluginTable = defined('TABLE_PLUGIN_CONTROL')
-            ? TABLE_PLUGIN_CONTROL
-            : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'plugin_control';
-        try {
-            $check = $db->Execute("SHOW TABLES LIKE '" . str_replace('_', '\\_', $pluginTable) . "'");
-            if (!$check->EOF) {
-                $installed = $db->Execute("SELECT unique_key FROM `" . $pluginTable . "` WHERE unique_key = 'ZenxHouseCleaning'");
-                if (!$installed->EOF) {
-                    return;
-                }
-            }
-        } catch (Throwable $e) {
-            // Cannot prove House Cleaning is absent: leave the page.
+        // Guard: only the entry those builds made (their own page file name).
+        // A House Cleaning plugin's menu entry is never touched.
+        $old = $db->Execute("SELECT page_key FROM " . TABLE_ADMIN_PAGES . " WHERE page_key = 'toolsZenxHouseCleaning' AND main_page = 'FILENAME_ZENX_HOUSE_CLEANING'");
+        if ($old->EOF) {
             return;
         }
         $db->Execute("DELETE FROM " . TABLE_ADMIN_PAGES_TO_PROFILES . " WHERE page_key = 'toolsZenxHouseCleaning'");
@@ -321,30 +309,10 @@ class ScriptedInstaller extends ScriptedInstallBase
         ZenxAdminSkinManager::ensureSchema();
         $this->zenxEnsureListingIconColorConfig();
         $this->zenxRegisterAdminPage();
-        // 1.0.55 moved Help / Map into the header; the floating button
-        // is opt-in for new installs (default off), but an existing
-        // shop's saved bubble on/off choice is preserved on upgrade.
-        // Builds 1.0.51+ defaulted the bubble on with no config row,
-        // so seed that effective 'on' explicitly for those upgrades;
-        // a saved row (on or off) is never overwritten.
-        $old = ltrim((string)($oldVersion ?? ''), 'v');
-        if ($old !== '' && version_compare($old, '1.0.51', '>=')) {
-            $configTable = defined('TABLE_CONFIGURATION') ? TABLE_CONFIGURATION
-                : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'configuration';
-            $q = $db->Execute("SELECT configuration_id FROM " . $configTable .
-                " WHERE configuration_key = 'ZENX_ADMIN_MAP_BUBBLE_ENABLED'");
-            if ($q->EOF) {
-                $g = $db->Execute("SELECT configuration_group_id FROM " . $configTable .
-                    " WHERE configuration_key = 'STORE_NAME'");
-                $groupId = !$g->EOF ? (int)$g->fields['configuration_group_id'] : 1;
-                $db->Execute("INSERT INTO " . $configTable . " (configuration_title," .
-                    " configuration_key, configuration_value, configuration_description," .
-                    " configuration_group_id, sort_order, last_modified, date_added," .
-                    " use_function, set_function) VALUES ('zenX Admin Help/Map floating bubble on'," .
-                    " 'ZENX_ADMIN_MAP_BUBBLE_ENABLED', '1'," .
-                    " 'Set in Tools > zenX Admin > Search & Map. Default: 0', " .
-                    $groupId . ", 900, NOW(), NOW(), NULL, NULL)");
-            }
+        // 1.0.55 moved Help / Map into the header; the floating button,
+        // on by default in unreleased builds, is now opt-in.
+        if ($oldVersion === null || version_compare(ltrim((string)$oldVersion, 'v'), '1.0.55', '<')) {
+            $db->Execute("UPDATE " . TABLE_CONFIGURATION . " SET configuration_value = '0' WHERE configuration_key = 'ZENX_ADMIN_MAP_BUBBLE_ENABLED'");
         }
         $this->zenxRestoreLoginBackground();
         parent::executeUpgrade($oldVersion);
