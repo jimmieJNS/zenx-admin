@@ -221,16 +221,43 @@ class zcObserverZenxAdminSkin extends base
     if(open)position();
   }
   var openTimer=null,closeTimer=null;
+  // With the bar at the top or bottom, the way to an open list can cross
+  // Favorites: while another list is open, only open once the pointer rests.
+  function otherOpen(){
+    var b=document.body.classList;
+    return (b.contains('zenx-menu-top')||b.contains('zenx-menu-bottom'))
+      &&!li.classList.contains('open')&&!!side.querySelector('li.dropdown.open');
+  }
+  function openSoon(){
+    if(openTimer)clearTimeout(openTimer);
+    openTimer=setTimeout(function(){
+      openTimer=null;
+      side.querySelectorAll('li.dropdown.open').forEach(function(x){if(x!==li)x.classList.remove('open');});
+      setOpen(true);
+    },otherOpen()?350:120);
+  }
+  li.addEventListener('mousemove',function(){
+    if(openTimer&&otherOpen())openSoon();
+  });
   li.addEventListener('mouseenter',function(){
     if(!inSidebar||!hoverOK||window.innerWidth<=991)return;
     if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
-    openTimer=setTimeout(function(){setOpen(true);},120);
+    openSoon();
   });
+  function barMenu(){
+    return document.body.classList.contains('zenx-menu-top')||document.body.classList.contains('zenx-menu-bottom');
+  }
+  function closeSoon(){
+    if(closeTimer)clearTimeout(closeTimer);
+    closeTimer=setTimeout(function(){closeTimer=null;setOpen(false);},barMenu()?900:250);
+  }
   li.addEventListener('mouseleave',function(){
     if(openTimer){clearTimeout(openTimer);openTimer=null;}
     if(!inSidebar||!hoverOK||window.innerWidth<=991)return;
-    closeTimer=setTimeout(function(){setOpen(false);},
-      document.body.classList.contains('zenx-menu-top')||document.body.classList.contains('zenx-menu-bottom')?900:250);
+    closeSoon();
+  });
+  if(side)side.addEventListener('mousemove',function(ev){
+    if(closeTimer&&barMenu()&&!li.contains(ev.target))closeSoon();
   });
   toggle.addEventListener('click',function(ev){
     ev.preventDefault();ev.stopPropagation();
@@ -838,15 +865,23 @@ JS;
       // flash every section open.
       openSoon();
     });
+    // Grace period so moving into the submenu (or briefly off
+    // the edge) does not slam it shut.
+    function closeSoon(){
+      if(closeTimer)clearTimeout(closeTimer);
+      closeTimer=setTimeout(function(){
+        closeTimer=null;setOpen(li,false);
+      },barMenu()?900:250);
+    }
     li.addEventListener('mouseleave',function(){
       suppress=false;
       if(openTimer){clearTimeout(openTimer);openTimer=null;}
       if(!hoverOK||window.innerWidth<=991)return;
-      // Grace period so moving into the submenu (or briefly off
-      // the edge) does not slam it shut.
-      closeTimer=setTimeout(function(){
-        closeTimer=null;setOpen(li,false);
-      },barMenu()?900:250);
+      closeSoon();
+    });
+    // A slow pointer still travelling along the bar to the list keeps it open.
+    side.addEventListener('mousemove',function(ev){
+      if(closeTimer&&barMenu()&&!li.contains(ev.target))closeSoon();
     });
     // Keyboard: tabbing into a section opens it, tabbing out closes.
     li.addEventListener('focusin',function(){
@@ -1877,7 +1912,7 @@ JS;
             . '@media(max-width:991px){.top-tier.zenx-has-admin-search .navbar-header{flex-wrap:wrap}#zenx-admin-search{flex:1 1 150px;max-width:none}}'
             . '</style>' . "\n";
         echo '<script>(function(){'
-            . 'var INDEX=' . $json . ';var MAX=' . $max . ';var MAPON=' . ($bubbleOn ? 'true' : 'false') . ';var BUBBLEPOS=' . json_encode($bubblePos) . ';'
+            . 'var INDEX=' . $json . ';var MAX=' . $max . ';var MAPLINK=' . ($mapOn ? 'true' : 'false') . ';var MAPON=' . ($bubbleOn ? 'true' : 'false') . ';var BUBBLEPOS=' . json_encode($bubblePos) . ';'
             . 'var PH=' . json_encode((string)$settings['placeholder']) . ';'
             . <<<'JS'
 function ready(fn){if(document.readyState!=='loading')fn();else document.addEventListener('DOMContentLoaded',fn);}
@@ -1958,6 +1993,21 @@ ready(function(){
   if(INDEX.length&&!document.getElementById('zenx-admin-search')){
     if(host===document.body){document.body.insertBefore(wrap,document.body.firstChild);}
     else{host.appendChild(wrap);}
+  }
+  // Help / Map in the header: the drop-down when the header has one,
+  // otherwise a link beside Account / Logoff.
+  if(MAPLINK&&!document.getElementById('zenx-help-menu-link')){
+    var menus=[].filter.call(document.querySelectorAll('.headerBar .dropdown-menu,.upperMenu .dropdown-menu,.top-tier .dropdown-menu'),
+      function(m){return !m.closest('#zenx-sidebar,nav.main-tier');});
+    var list=menus.length?menus[menus.length-1]:document.querySelector('.upperMenu');
+    if(list){
+      var item=document.createElement('li'),link=document.createElement('a');
+      link.id='zenx-help-menu-link';link.className='headerLink';
+      link.href='index.php?cmd=zenx_admin_help';link.textContent='Help / Map';
+      item.appendChild(link);
+      var out=list.querySelector('a[href*="cmd=logoff"]');
+      list.insertBefore(item,out&&out.parentNode.parentNode===list?out.parentNode:null);
+    }
   }
   if(MAPON&&!document.getElementById('zenx-help-bubble')){
     var dismissed=false;

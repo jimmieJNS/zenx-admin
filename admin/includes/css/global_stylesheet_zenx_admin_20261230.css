@@ -3261,3 +3261,9 @@ body.zenx-admin-skin.zenx-dark .tooltip.top .tooltip-arrow{border-top-color:#0d1
 body.zenx-admin-skin.zenx-dark .tooltip.bottom .tooltip-arrow{border-bottom-color:#0d1015!important}
 body.zenx-admin-skin.zenx-dark .tooltip.left .tooltip-arrow{border-left-color:#0d1015!important}
 body.zenx-admin-skin.zenx-dark .tooltip.right .tooltip-arrow{border-right-color:#0d1015!important}
+
+/* A menu list opened in a wide window keeps the height set for that
+   window; in the slide-in menu it must show every link. */
+@media (max-width:991px){
+  #zenx-sidebar .dropdown-menu{max-height:none!important}
+}

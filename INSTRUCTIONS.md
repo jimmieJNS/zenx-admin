@@ -112,7 +112,7 @@ Session timeout popup: the "Are you still there?" inactivity warning and the log
 
 ## Upgrading from v1.0.2 or earlier (plugin renamed in v1.0.3)
 
-Copy the `ZenxAdminSkin` folder into `zc_plugins/`, then install **zenX Admin** v1.0.47 from Admin > Modules > Plugin Manager. Do not uninstall the old plugin first. The installer migrates the old registration, admin page and profile grants; configuration keys, settings and data are unchanged. Once zenX Admin shows installed and enabled, delete the old plugin folder from `zc_plugins/`.
+Copy the `ZenxAdminSkin` folder into `zc_plugins/`, then install **zenX Admin** v1.0.55 from Admin > Modules > Plugin Manager. Do not uninstall the old plugin first. The installer migrates the old registration, admin page and profile grants; configuration keys, settings and data are unchanged. Once zenX Admin shows installed and enabled, delete the old plugin folder from `zc_plugins/`.
 Payment handling panels (Authorize.Net refund/capture/void on the admin
 order page) stay readable in dark mode (v1.0.12).
 
@@ -266,6 +266,21 @@ data changes.
   pin favorites (any later zenX Admin upgrade also re-grants it to
   every profile then existing).
 
+## v1.0.55 (2026-12-30)
+
+First release after 1.0.47; builds 1.0.48 - 1.0.54 were not published.
+
+- Admin search box in the header (Ctrl+K) and a Tools > zenX Admin Help / Map page, both limited to pages your login may open. Each can be turned off in Tools > zenX Admin > Search & Map.
+- Help / Map is linked in the header. The floating button is optional and off by default.
+- Header stays on one row at desktop widths.
+- Popovers and tooltips are readable in dark mode.
+- Opening a plugin PHP file by its web address shows "Illegal Access".
+- Fixed: a menu list opened in a wide window kept that height after the window was made narrow, hiding its last links.
+- Fixed: with the menu at the bottom or top, a slow mouse move to an open list could open Favorites instead.
+- Fixed: in narrow windows the round menu button and Help / Map button could cover save buttons; they now move up.
+- Fixed: when the database refuses a settings table repair, the plugin's own message is shown.
+- Fixed: uninstall now also removes the Help / Map button settings.
+
 ## v1.0.47 (2026-12-29)
 
 - With the menu at the bottom, Save and Cancel buttons that Zen Cart pins to the foot of the window now sit above the menu bar, as do the save bars on the product and settings pages.
@@ -319,81 +334,3 @@ page changes are now one step - the previous page stays on screen until the next
 - Full changelog moved from `manifest.php` to `CHANGELOG.md`.
   Adds the heading style and heading color settings (two new columns in the settings table).
 
-
-## v1.0.48 (2026-12-30)
-
-- Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.
-## v1.0.50 (2026-12-30)
-
-- Top header stays on one row at desktop widths: the admin search box shrinks to fit and Help / Map sits inline, so alert banners below the header are never covered. Narrow widths wrap cleanly, with page padding matched to the real header height.
-
-## v1.0.49 (2026-12-30)
-
-Admin search box in the top header (Ctrl+K) finds modules, pages, tabs and settings by plain words; results only list pages the signed-in admin may open. New Tools > zenX Admin Help / Map page lists everything your login may open, grouped by menu, filterable and printable. Settings in Tools > zenX Admin > Search & Map: search on/off, Help/Map on/off, placeholder text, max results, extra keywords (defaults shown beside each field).
-
-## v1.0.51 (2026-12-30)
-
-- Help / Map is now a floating bubble on every admin page (bottom-right above the order alerts by default, or bottom-left), draggable to anywhere, with an x to hide it for the session. Bubble on/off and position are settings in Tools > zenX Admin > Search & Map. The header Help / Map pill is gone, and the admin search box keeps a usable width so its placeholder stays readable on one header row.
-
-## v1.0.52 (2026-12-30)
-
-- New Tools > zenX House Cleaning page (data retention, Superuser only, findable in admin search by retention/archive/purge/cleanup/old quotes): per module - Quotes, Returns, Fraud Guard, Cart Abandonment history, Expiry batches, Sample Orders, Check drafts, Logs, db_cache - archive after days, purge after days, purge on/off (default OFF), export before purge on/off (default ON), defaults beside every field, and a read-only dry-run count of what would archive/purge today. Conservative defaults: quotes archive 365 / purge 1095 (drafts never sent purge after 365), cleared fraud 365/1095, expiry purge 365 after expiry, sample orders 365/1095, cart history kept 14 days, logs 30 days, db_cache 7 days. Never purged, shown plainly on the page: orders, order payments/refunds, Zen Books bills/payments/payroll, saved checks, house credit ledger, returns tied to a refund, converted quotes, fraud blocklist. Settings are ZENX_RETENTION_* configuration keys. Every save/run/archive/purge/skip writes an audit row shown on the page. Cron-ready runner at cron/zenx_house_cleaning_cron.php (dry-run by default; --run archives/purges only when the master switch and each module's purge switch are on, exports first where set, at most 500 records per module per run). Installing/upgrading deletes nothing and leaves every purge switch off.
-
-Review before deleting: Tools > zenX House Cleaning > Review records on a module row. Check the Would purge tab, export CSV if wanted, uncheck anything to keep, then Confirm reviewed purge records. Only confirmed records can purge.
-
-## House Cleaning providers (for other module authors)
-
-House Cleaning works with only the modules a store has installed.
-A module that is absent, disabled, or whose table is missing
-columns House Cleaning needs is shown as not installed, its row is
-disabled, and it is never queried - no errors. That applies to the
-built-in rows and to registered providers alike.
-
-To plug your own module in, add ONE file to your plugin:
-
-`zc_plugins/<YourPlugin>/<version>/admin/includes/extra_datafiles/zenx_house_cleaning_provider.php`
-
-It is only read while your plugin is enabled in Plugin Manager
-(and it also works from the House Cleaning cron runner). Return:
-
-```php
-<?php
-return [
-    'key' => 'WIDGETS',              // A-Z 0-9 _, max 24 chars; settings become ZENX_RETENTION_WIDGETS_*
-    'label' => 'Widgets',
-    'table' => 'zenx_widgets',       // without DB prefix
-    'id' => 'widget_id',
-    'archive' => 365,                // default archive-after days
-    'purge' => 1095,                 // default purge-after days (purge switch still defaults OFF)
-    'note' => 'Finished widgets only. Widgets tied to an order are never purged.',
-    'statuses' => ['completed', 'cancelled'],   // eligible statuses
-    'status_column' => 'status',
-    'date_columns' => ['completed_date', 'date_added'], // COALESCE, age counts from here
-    'never_purge_where' => 'orders_id > 0',     // SQL fragment; matching rows never purge
-    'extra_where' => '',                          // optional extra eligibility SQL
-    'columns' => ['orders_id'],                   // every column your fragments/review use
-    'children' => [['zenx_widget_items', 'widget_id']], // deleted with the parent on purge
-    'review' => [                                 // Review records list fields (column or SQL expression)
-        'reference' => 'widget_number',
-        'date' => 'COALESCE(completed_date, date_added)',
-        'status' => 'status',
-        'customer' => "CONCAT_WS(' ', customer_name, customer_email)",
-        'amount' => 'total',
-        'detail' => 'memo',
-    ],
-];
-```
-
-That is all: your module gets a House Cleaning row with archive /
-purge days, purge switch (default off), export-before-purge,
-dry-run counts, Review records with exclude/confirm, audit entries
-and the cron runner - no House Cleaning code edits. Declare every
-column your SQL fragments touch in `columns` (plain review columns
-and date/status columns are added automatically); if any is missing
-on a store, your row is skipped instead of erroring. For criteria
-the declarative fields cannot express, return a
-`'where' => function (string $kind, int $days): string { ... }`
-callable returning the eligibility WHERE instead. An observer on
-`NOTIFY_ZENX_HOUSE_CLEANING_PROVIDERS` adding the same array to
-`$providers` also works in admin requests, but the file is
-preferred because cron reads it too.

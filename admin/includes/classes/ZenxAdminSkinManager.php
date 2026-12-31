@@ -1252,7 +1252,7 @@ class ZenxAdminSkinManager
         return [
             'ZENX_ADMIN_SEARCH_ENABLED' => '1',
             'ZENX_ADMIN_MAP_ENABLED' => '1',
-            'ZENX_ADMIN_MAP_BUBBLE_ENABLED' => '1',
+            'ZENX_ADMIN_MAP_BUBBLE_ENABLED' => '0',
             'ZENX_ADMIN_MAP_BUBBLE_POSITION' => 'bottom-right',
             'ZENX_ADMIN_SEARCH_PLACEHOLDER' => 'Search admin pages & settings...',
             'ZENX_ADMIN_SEARCH_MAX_RESULTS' => '12',
@@ -1406,6 +1406,8 @@ class ZenxAdminSkinManager
             ['label' => 'Admin Help / Map', 'cmd' => 'zenx_admin_help', 'params' => '',
              'where' => 'Tools > zenX Admin Help / Map',
              'keywords' => 'help map where is everything guide'],
+            // Separate plugin; only offered when its page is registered
+            // and the signed-in admin may open it (see adminSearchIndex).
             ['label' => 'zenX House Cleaning', 'cmd' => 'zenx_house_cleaning', 'params' => '',
              'where' => 'Tools > zenX House Cleaning',
              'keywords' => 'house cleaning data retention archive purge cleanup old quotes returns fraud cart abandonment expiry sample orders check drafts logs db_cache delete old records'],

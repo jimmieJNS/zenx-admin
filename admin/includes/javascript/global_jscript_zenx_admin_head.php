@@ -188,5 +188,38 @@ html.zenx-pending body{visibility:hidden !important;}
   });
 })();</script>
 <?php } ?>
+<script>(function(){
+  // The round menu button and Help / Map bubble sit in a bottom corner.
+  // Move them up when a pinned save button is in the same spot.
+  var targets='a.btn,button.btn,input.btn,.save-button button,.save-button input,.floatButton button,.floatButton input,.floatButton a,.zenx-save-bar,.zas-savebar';
+  var queued=false;
+  function clear(el,taken){
+    el.style.removeProperty('bottom');
+    if(!el.offsetHeight)return;
+    for(var pass=0;pass<6;pass++){
+      var r=el.getBoundingClientRect(),top=null;
+      taken.forEach(function(q){
+        if(q.width&&q.height&&r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top){
+          top=top===null?q.top:Math.min(top,q.top);
+        }
+      });
+      if(top===null||top<r.height+60)break;
+      el.style.setProperty('bottom',(window.innerHeight-top+8)+'px','important');
+    }
+    taken.push(el.getBoundingClientRect());
+  }
+  function place(){
+    queued=false;
+    var taken=[].map.call(document.querySelectorAll(targets),function(e){return e.getBoundingClientRect();});
+    ['zenx-menu-btn','zenx-help-bubble'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el&&!el.style.top)clear(el,taken); // leave a dragged bubble where it was put
+    });
+  }
+  function soon(){if(!queued){queued=true;window.requestAnimationFrame(place);}}
+  window.addEventListener('load',function(){soon();setTimeout(soon,600);});
+  window.addEventListener('resize',soon);
+  window.addEventListener('scroll',soon,{passive:true});
+})();</script>
 <?php
 unset($zenxManager, $zenxPrefs, $zenxPrimary, $zenxAccent, $zenxListingIcon, $zenxListingIconText, $zenxHeading, $zenxHeadingText, $zenxDark, $zenxBg, $zenxMenuPos, $zenxClasses);

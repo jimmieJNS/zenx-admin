@@ -12,10 +12,20 @@ $adminId = (int)($_SESSION['admin_id'] ?? 0);
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['zenx_repair_table'])) {
     if (isset($_SESSION['securityToken'], $_POST['securityToken']) && is_string($_POST['securityToken'])
             && hash_equals((string)$_SESSION['securityToken'], $_POST['securityToken'])) {
+        // A refused CREATE/ALTER would normally stop on Zen Cart's error
+        // page; keep going so our own message can explain it.
+        $zenxDieOnErrors = $db->dieOnErrors;
+        $db->dieOnErrors = false;
         try {
             ZenxAdminSkinManager::ensureSchema();
-            $messageStack->add_session('zenX Admin settings table repaired. Saved settings were kept.', 'success');
+            $zenxRepaired = ZenxAdminSkinManager::schemaOk();
         } catch (Throwable $e) {
+            $zenxRepaired = false;
+        }
+        $db->dieOnErrors = $zenxDieOnErrors;
+        if ($zenxRepaired) {
+            $messageStack->add_session('zenX Admin settings table repaired. Saved settings were kept.', 'success');
+        } else {
             $messageStack->add_session('The settings table could not be repaired: the database user may not be allowed to create or alter tables.', 'error');
         }
     }
@@ -867,11 +877,11 @@ window.__zenxFavConfig.favorites = <?php echo json_encode($prefs['favorites'] ??
           <div class="zas-choices"><label><input type="checkbox" name="search_enabled" value="1" <?php echo $zenxSearchSettings['enabled'] ? 'checked' : ''; ?>> Show search box</label></div>
         </div>
         <div class="zas-row" data-search="help map where is everything guide">
-          <div><span class="zas-label">Help / Map page</span><div class="zas-help">Tools &gt; zenX Admin Help / Map lists everything your login may open. Default: on.</div></div>
+          <div><span class="zas-label">Help / Map page</span><div class="zas-help">A Help / Map link in the header, and a page listing everything your login may open. Default: on.</div></div>
           <div class="zas-choices"><label><input type="checkbox" name="map_enabled" value="1" <?php echo $zenxSearchSettings['map_enabled'] ? 'checked' : ''; ?>> Show Help / Map</label></div>
         </div>
         <div class="zas-row" data-search="help map floating bubble button corner">
-          <div><span class="zas-label">Floating Help / Map bubble</span><div class="zas-help">A Help / Map bubble on every admin page, stacked above the order alerts. Drag it anywhere; the &times; hides it for this session. Default: on.</div></div>
+          <div><span class="zas-label">Floating Help / Map bubble</span><div class="zas-help">An extra floating button on every admin page. Drag it anywhere; the &times; hides it for this session. Default: off.</div></div>
           <div class="zas-choices"><label><input type="checkbox" name="bubble_enabled" value="1" <?php echo $zenxSearchSettings['bubble_enabled'] ? 'checked' : ''; ?>> Show bubble</label></div>
         </div>
         <div class="zas-row" data-search="help map bubble position corner left right">

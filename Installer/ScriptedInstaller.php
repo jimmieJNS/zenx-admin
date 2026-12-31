@@ -60,6 +60,7 @@ class ScriptedInstaller extends ScriptedInstallBase
         $this->zenxGrantSuperuser();
         $this->zenxRegisterFavoritesPage();
         $this->zenxRegisterHelpPage();
+        $this->zenxRemoveOldHouseCleaningPage();
     }
 
     /**
@@ -110,6 +111,35 @@ class ScriptedInstaller extends ScriptedInstallBase
             . " SELECT profile_id, 'toolsZenxAdminHelp' FROM " . TABLE_ADMIN_PROFILES);
     }
 
+    /**
+     * Unreleased builds 1.0.52 - 1.0.54 carried House Cleaning inside
+     * this plugin. It is now its own plugin, so drop the old menu entry.
+     * Its settings and tables are left for that plugin to reuse.
+     */
+    private function zenxRemoveOldHouseCleaningPage(): void
+    {
+        global $db;
+        // The separate zenX House Cleaning plugin registers this same
+        // page key. If it is installed, the menu entry is its own -
+        // never deregister it from here.
+        $pluginTable = defined('TABLE_PLUGIN_CONTROL')
+            ? TABLE_PLUGIN_CONTROL
+            : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'plugin_control';
+        try {
+            $check = $db->Execute("SHOW TABLES LIKE '" . str_replace('_', '\\_', $pluginTable) . "'");
+            if (!$check->EOF) {
+                $installed = $db->Execute("SELECT unique_key FROM `" . $pluginTable . "` WHERE unique_key = 'ZenxHouseCleaning'");
+                if (!$installed->EOF) {
+                    return;
+                }
+            }
+        } catch (Throwable $e) {
+            // Cannot prove House Cleaning is absent: leave the page.
+            return;
+        }
+        $db->Execute("DELETE FROM " . TABLE_ADMIN_PAGES_TO_PROFILES . " WHERE page_key = 'toolsZenxHouseCleaning'");
+        zen_deregister_admin_pages(['toolsZenxHouseCleaning']);
+    }
 
     /** Rename legacy (pre-zenx_) tables to zenx_ names, preserving data.
      *  Runs on install/upgrade before schema creation. If both legacy and
@@ -228,7 +258,8 @@ class ScriptedInstaller extends ScriptedInstallBase
             " WHERE configuration_key IN ('ZENX_ADMIN_LISTING_ICON_COLOR',
             'ZENX_ADMIN_SEARCH_ENABLED', 'ZENX_ADMIN_MAP_ENABLED',
             'ZENX_ADMIN_SEARCH_PLACEHOLDER', 'ZENX_ADMIN_SEARCH_MAX_RESULTS',
-            'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS')");
+            'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS',
+            'ZENX_ADMIN_MAP_BUBBLE_ENABLED', 'ZENX_ADMIN_MAP_BUBBLE_POSITION')");
         if (!$q->EOF) {
             return;
         }
@@ -277,6 +308,7 @@ class ScriptedInstaller extends ScriptedInstallBase
 
     protected function executeUpgrade($oldVersion = null)
     {
+        global $db;
         $this->migrateRenamedPlugin();
         $this->zenxRenameLegacyTables();
         $this->zenxLoadManager();
@@ -289,6 +321,31 @@ class ScriptedInstaller extends ScriptedInstallBase
         ZenxAdminSkinManager::ensureSchema();
         $this->zenxEnsureListingIconColorConfig();
         $this->zenxRegisterAdminPage();
+        // 1.0.55 moved Help / Map into the header; the floating button
+        // is opt-in for new installs (default off), but an existing
+        // shop's saved bubble on/off choice is preserved on upgrade.
+        // Builds 1.0.51+ defaulted the bubble on with no config row,
+        // so seed that effective 'on' explicitly for those upgrades;
+        // a saved row (on or off) is never overwritten.
+        $old = ltrim((string)($oldVersion ?? ''), 'v');
+        if ($old !== '' && version_compare($old, '1.0.51', '>=')) {
+            $configTable = defined('TABLE_CONFIGURATION') ? TABLE_CONFIGURATION
+                : (defined('DB_PREFIX') ? DB_PREFIX : '') . 'configuration';
+            $q = $db->Execute("SELECT configuration_id FROM " . $configTable .
+                " WHERE configuration_key = 'ZENX_ADMIN_MAP_BUBBLE_ENABLED'");
+            if ($q->EOF) {
+                $g = $db->Execute("SELECT configuration_group_id FROM " . $configTable .
+                    " WHERE configuration_key = 'STORE_NAME'");
+                $groupId = !$g->EOF ? (int)$g->fields['configuration_group_id'] : 1;
+                $db->Execute("INSERT INTO " . $configTable . " (configuration_title," .
+                    " configuration_key, configuration_value, configuration_description," .
+                    " configuration_group_id, sort_order, last_modified, date_added," .
+                    " use_function, set_function) VALUES ('zenX Admin Help/Map floating bubble on'," .
+                    " 'ZENX_ADMIN_MAP_BUBBLE_ENABLED', '1'," .
+                    " 'Set in Tools > zenX Admin > Search & Map. Default: 0', " .
+                    $groupId . ", 900, NOW(), NOW(), NULL, NULL)");
+            }
+        }
         $this->zenxRestoreLoginBackground();
         parent::executeUpgrade($oldVersion);
     }
@@ -314,10 +371,8 @@ class ScriptedInstaller extends ScriptedInstallBase
             " WHERE configuration_key IN ('ZENX_ADMIN_LISTING_ICON_COLOR',
             'ZENX_ADMIN_SEARCH_ENABLED', 'ZENX_ADMIN_MAP_ENABLED',
             'ZENX_ADMIN_SEARCH_PLACEHOLDER', 'ZENX_ADMIN_SEARCH_MAX_RESULTS',
-            'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS')");
-        // House Cleaning is its own plugin (zenX House Cleaning) since
-        // v1.0.55: uninstalling zenX Admin must not touch its page,
-        // settings or tables.
+            'ZENX_ADMIN_SEARCH_EXTRA_KEYWORDS',
+            'ZENX_ADMIN_MAP_BUBBLE_ENABLED', 'ZENX_ADMIN_MAP_BUBBLE_POSITION')");
         // 4. The generated login-background stylesheet(s) in the
         //    plugin folder. The shipped splash placeholder is
         //    restored to its as-shipped content (saving the splash

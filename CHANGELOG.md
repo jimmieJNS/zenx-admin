@@ -1,15 +1,19 @@
-## v1.0.55 - 2026-12-30
-- House Cleaning split out.
-
 # zenX Admin - Changelog
 
 ## v1.0.55 (2026-12-30)
 
-- House Cleaning partial-install guards: a module that is absent, disabled, or whose table is missing columns House Cleaning queries is shown not installed, its row is disabled, and it is never queried (table AND column checks - Zen Cart dies on a bad-column query). Saving settings preserves not-installed modules' stored values. New provider registry: other plugins plug into House Cleaning with one zenx_house_cleaning_provider.php file (or the NOTIFY_ZENX_HOUSE_CLEANING_PROVIDERS observer) declaring table guard, archive/purge criteria, never-purge guard, review fields, children and defaults - see README example. No Library upload in this build note.
+First release after 1.0.47; builds 1.0.48 - 1.0.54 were not published.
 
-
-Newest first. The manifest carries only the latest entry; the full
-history lives here (moved out of manifest.php in v1.0.42).
+- Admin search box in the header (Ctrl+K) and a Tools > zenX Admin Help / Map page, both limited to pages your login may open. Each can be turned off in Tools > zenX Admin > Search & Map.
+- Help / Map is linked in the header. The floating button is optional (off by default on new installs; an existing shop's saved on/off choice is kept on upgrade).
+- Header stays on one row at desktop widths.
+- Popovers and tooltips are readable in dark mode.
+- Opening a plugin PHP file by its web address shows "Illegal Access".
+- Fixed: a menu list opened in a wide window kept that height after the window was made narrow, hiding its last links.
+- Fixed: with the menu at the bottom or top, a slow mouse move to an open list could open Favorites instead.
+- Fixed: in narrow windows the round menu button and Help / Map button could cover save buttons; they now move up.
+- Fixed: when the database refuses a settings table repair, the plugin's own message is shown.
+- Fixed: uninstall now also removes the Help / Map button settings.
 
 ## v1.0.47 (2026-12-29)
 
@@ -207,21 +211,3 @@ fix fresh install (table constant), settings-form security-token check, array-sh
 ## v1.0.0 (2026-12-12)
 
 initial release
-## v1.0.50 (2026-12-30)
-
-- Top header stays on one row at desktop widths: the admin search box shrinks to fit and Help / Map sits inline, so alert banners below the header are never covered. Narrow widths wrap cleanly, with page padding matched to the real header height.
-
-## v1.0.49 (2026-12-30)
-
-Admin search box in the top header (Ctrl+K) finds modules, pages, tabs and settings by plain words; results only list pages the signed-in admin may open. New Tools > zenX Admin Help / Map page lists everything your login may open, grouped by menu, filterable and printable. Settings in Tools > zenX Admin > Search & Map: search on/off, Help/Map on/off, placeholder text, max results, extra keywords (defaults shown beside each field).
-
-## v1.0.51 (2026-12-30)
-
-- Help / Map is now a floating bubble on every admin page (bottom-right above the order alerts by default, or bottom-left), draggable to anywhere, with an x to hide it for the session. Bubble on/off and position are settings in Tools > zenX Admin > Search & Map. The header Help / Map pill is gone, and the admin search box keeps a usable width so its placeholder stays readable on one header row.
-
-## v1.0.52 (2026-12-30)
-
-- New Tools > zenX House Cleaning page (data retention, Superuser only, findable in admin search by retention/archive/purge/cleanup/old quotes): per module - Quotes, Returns, Fraud Guard, Cart Abandonment history, Expiry batches, Sample Orders, Check drafts, Logs, db_cache - archive after days, purge after days, purge on/off (default OFF), export before purge on/off (default ON), defaults beside every field, and a read-only dry-run count of what would archive/purge today. Conservative defaults: quotes archive 365 / purge 1095 (drafts never sent purge after 365), cleared fraud 365/1095, expiry purge 365 after expiry, sample orders 365/1095, cart history kept 14 days, logs 30 days, db_cache 7 days. Never purged, shown plainly on the page: orders, order payments/refunds, Zen Books bills/payments/payroll, saved checks, house credit ledger, returns tied to a refund, converted quotes, fraud blocklist. Settings are ZENX_RETENTION_* configuration keys. Every save/run/archive/purge/skip writes an audit row shown on the page. Cron-ready runner at cron/zenx_house_cleaning_cron.php (dry-run by default; --run archives/purges only when the master switch and each module's purge switch are on, exports first where set, at most 500 records per module per run). Installing/upgrading deletes nothing and leaves every purge switch off.
-
-## v1.0.53 - 2026-12-30
-- House Cleaning Review records per module: exact would-archive/would-purge lists, search, pagination, CSV export, include/exclude, confirm-reviewed purge gate, Run confirm step with counts.
